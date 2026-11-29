@@ -30,6 +30,7 @@ beforeEach(async () => {
   await mkdir(baseEnv.DIRENV_CONFIG, { recursive: true });
 
   await plugin.setup({
+    location: { directory: root },
     shell: {
       async hook(name, callback) {
         expect(name).toBe("create.before");
@@ -158,17 +159,28 @@ test("leaves a clean directory's environment unchanged", async () => {
   expect(await environment(root)).toEqual(baseEnv);
 });
 
-test("rejects a relative cwd instead of loading the server directory", async () => {
-  await project("project", "export OPENCODE_DIRENV_WRONG=loaded\n");
+test("resolves a relative cwd against the location directory", async () => {
+  const directory = await project(
+    "project",
+    'export OPENCODE_DIRENV_RELATIVE="loaded"\nPATH_add bin\n',
+  );
+  await mkdir(join(directory, "bin"));
+
+  const env = await environment("project");
+  expect(env.OPENCODE_DIRENV_RELATIVE).toBe("loaded");
+  expect(env.PATH.split(":")[0]).toBe(join(directory, "bin"));
+});
+
+test("rejects a relative cwd that is not a directory under the location directory", async () => {
   const env = { ...baseEnv };
   const event = {
-    cwd: "project",
+    cwd: "missing",
     env,
     command: "true",
     shell: "/bin/sh",
     timeout: 120_000,
   };
 
-  await expect(hook(event)).rejects.toThrow("relative working directory");
+  await expect(hook(event)).rejects.toThrow("is not a directory");
   expect(env).toEqual(baseEnv);
 });

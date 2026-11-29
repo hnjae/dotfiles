@@ -4,28 +4,43 @@
 
 import type { Plugin } from "@opencode/plugin";
 import { execFile } from "node:child_process";
-import { isAbsolute } from "node:path";
+import { statSync } from "node:fs";
+import { isAbsolute, resolve } from "node:path";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
+
+function isDirectory(path: string): boolean {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+}
 
 export default {
   id: "direnv",
   async setup(ctx) {
     await ctx.shell.hook("create.before", async (event) => {
-      // OpenCode passes a relative workdir through unresolved, so a relative cwd
-      // would resolve against the server's own directory and load a wrong env.
-      if (!isAbsolute(event.cwd)) {
-        throw new Error(
-          `Cannot load direnv for the relative working directory "${event.cwd}". ` +
-            "Set the shell tool's workdir to an absolute path.",
-        );
+      // TEMP (2026-11-29, OpenCode 2.4.2): shell.create.before receives a
+      // relative workdir unresolved, so resolve it against the location
+      // directory. Remove this fallback once OpenCode passes an absolute cwd
+      // here; a shell command with a relative workdir is the check.
+      let cwd = event.cwd;
+      if (!isAbsolute(cwd)) {
+        cwd = resolve(ctx.location.directory, cwd);
+        if (!isDirectory(cwd)) {
+          throw new Error(
+            `Cannot load direnv for the relative working directory "${event.cwd}": ${cwd} is not a directory. ` +
+              "Set the shell tool's workdir to an absolute path.",
+          );
+        }
       }
 
       let stdout: string;
       try {
         ({ stdout } = await execFileAsync("direnv", ["export", "json"], {
-          cwd: event.cwd,
+          cwd,
           env: { ...process.env, ...event.env },
           encoding: "utf8",
           timeout: 60_000,
