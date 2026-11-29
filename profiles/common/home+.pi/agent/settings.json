@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.1",
+  "lastChangelogVersion": "1.7.0",
   "defaultProvider": "mistral",
   "defaultModel": "deepseek-v4-1-flash-1017",
   "packages": [

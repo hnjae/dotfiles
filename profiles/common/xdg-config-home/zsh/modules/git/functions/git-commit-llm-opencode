@@ -19,7 +19,7 @@ local commit_status
 local file_path
 local diff_bytes
 local diff_limit="${GIT_COMMIT_LLM_DIFF_LIMIT:-60000}"
-local oc_model="${GIT_COMMIT_LLM_MODEL:-zai-coding-plan/glm-5.3-flash}"
+local oc_model="${GIT_COMMIT_LLM_MODEL:-mistral/zai-glm-5-3-flash}"
 local oc_variant="${GIT_COMMIT_LLM_VARIANT:-low}"
 local -a oc_args
 local -a staged_files

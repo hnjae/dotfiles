@@ -35,12 +35,6 @@
         "type": "remote",
         "url": "https://mcp.deepwiki.com/mcp"
       },
-      // "codegraph": {
-      //   "type": "local",
-      //   "command": ["codegraph", "serve", "--mcp"],
-      //   "disabled": false,
-      //   "codemode": false
-      // }
       "nixos": {
         "type": "local",
         "command": ["uvx", "mcp-nixos"]
