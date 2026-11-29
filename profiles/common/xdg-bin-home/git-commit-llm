@@ -32,7 +32,7 @@ Subject line rules:
 - when a single dependency is added, name it
 
 Body rules:
-- add a body only when essential context cannot fit in the subject line
+- add a body when essential context cannot fit in the subject line
 - keep it short
 
 Output rules:
@@ -97,14 +97,16 @@ request_message() {
         --max-time 120
         --output "$tmpdir/response.json"
         --write-out '%{http_code}'
-        --header "Authorization: Bearer $key"
+        --header @-
         --header 'Content-Type: application/json'
         --header 'X-Title: git-commit-llm'
         --data-binary "@$tmpdir/request.json"
         "$endpoint"
     )
 
-    http_code=$(curl "${curl_args[@]}") || die 'the OpenRouter request failed'
+    # The key goes through stdin so it never appears in curl's argv.
+    http_code=$(curl "${curl_args[@]}" <<<"Authorization: Bearer $key") ||
+        die 'the OpenRouter request failed'
 
     if [[ $http_code != 200 ]]; then
         printf 'git-commit-llm: OpenRouter returned HTTP %s\n' "$http_code" >&2
@@ -113,6 +115,7 @@ request_message() {
     fi
 }
 
+# Arguments: the staged paths that had no unstaged change before committing.
 commit_staged() {
     local output
     local status=0
@@ -127,7 +130,7 @@ commit_staged() {
 
     # A hook can reformat a staged file after the index snapshot. Stage what it
     # touched and retry once: the abort happened before the commit object.
-    for path in "${clean[@]}"; do
+    for path in "$@"; do
         [[ -z $(git -C "$repo_root" diff --name-only -- "$path") ]] || touched+=("$path")
     done
 
@@ -272,7 +275,7 @@ main() {
 
     printf '%s\n' "$message" >"$tmpdir/message"
 
-    commit_staged
+    commit_staged "${clean[@]}"
 }
 
 main "$@"
