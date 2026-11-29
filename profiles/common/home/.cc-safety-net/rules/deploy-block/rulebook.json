@@ -1,0 +1,16 @@
+{
+  "rulebook_version": 1,
+  "name": "deploy-block",
+  "version": "1.0.0",
+  "description": "Block deploy-rs invocations that activate a remote host.",
+  "allowed_commands": ["deploy"],
+  "rules": [
+    {
+      "name": "block-deploy",
+      "command": "deploy",
+      "block_args": ["deploy"],
+      "reason": "deploy activates a Nix configuration on a remote host; run it yourself.",
+      "intent": "manual_only"
+    }
+  ]
+}

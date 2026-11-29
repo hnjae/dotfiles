@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/kenryu42/cc-safety-net/main/assets/cc-safety-net.schema.json",
   "version": 1,
   "rules": [
     "sops-decrypt-flag",
@@ -8,7 +9,8 @@
     "kwallet-query-read",
     "openssl-secret-read",
     "keyctl-read",
-    "op-secret-read"
+    "op-secret-read",
+    "deploy-block"
   ],
   "overrides": {},
   "transparent_wrappers": []
