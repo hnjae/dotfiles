@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 MadSoftwareDev
+// SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
 import type { Plugin } from "@opencode/plugin";
 import { execFile } from "node:child_process";
+import { isAbsolute } from "node:path";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
@@ -11,6 +13,15 @@ export default {
   id: "direnv",
   async setup(ctx) {
     await ctx.shell.hook("create.before", async (event) => {
+      // OpenCode passes a relative workdir through unresolved, so a relative cwd
+      // would resolve against the server's own directory and load a wrong env.
+      if (!isAbsolute(event.cwd)) {
+        throw new Error(
+          `Cannot load direnv for the relative working directory "${event.cwd}". ` +
+            "Set the shell tool's workdir to an absolute path.",
+        );
+      }
+
       let stdout: string;
       try {
         ({ stdout } = await execFileAsync("direnv", ["export", "json"], {

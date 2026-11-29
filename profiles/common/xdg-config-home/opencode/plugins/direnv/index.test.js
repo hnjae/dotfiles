@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 MadSoftwareDev
+// SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { execFile } from "node:child_process";
@@ -155,4 +156,19 @@ test("rejects unapproved and failing envrc files without exposing their output",
 
 test("leaves a clean directory's environment unchanged", async () => {
   expect(await environment(root)).toEqual(baseEnv);
+});
+
+test("rejects a relative cwd instead of loading the server directory", async () => {
+  await project("project", "export OPENCODE_DIRENV_WRONG=loaded\n");
+  const env = { ...baseEnv };
+  const event = {
+    cwd: "project",
+    env,
+    command: "true",
+    shell: "/bin/sh",
+    timeout: 120_000,
+  };
+
+  await expect(hook(event)).rejects.toThrow("relative working directory");
+  expect(env).toEqual(baseEnv);
 });

@@ -18,7 +18,7 @@ cd /path/to/project
 direnv allow
 ```
 
-Each shell invocation runs `direnv export json` in its actual working directory.
+Each shell invocation runs `direnv export json` in the command's working directory, which must be absolute: OpenCode hands the hook a relative `workdir` unresolved, so the plugin rejects a relative cwd instead of loading the server's own directory.
 direnv handles parent-directory lookup, watched files, PATH changes, variable
 removal, and unloading an inherited environment from another project. Values
 are applied only to that shell invocation, never to the shared service's
