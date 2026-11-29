@@ -6,8 +6,8 @@ typeset _hostname="$(hostname)"
 if [[ ${_hostname} == "hemera" || ${_hostname} == "nyx" ]]; then
     # cd to commonly used directories
     alias sp='cd "$HOME/Projects"'
-    alias sn='cd "$HOME/Projects/nix-config"'
-    alias so='cd "$HOME/Projects/notes"'
+    alias sl='cd "$HOME/Projects/homelab"'
+    alias sn='cd "$HOME/Projects/NOTES"'
 
     alias sf='cd "${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles"'
     alias sv='cd "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"'
