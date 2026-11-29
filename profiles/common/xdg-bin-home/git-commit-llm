@@ -1,0 +1,278 @@
+#!/usr/bin/env bash
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+
+# Generate one Conventional Commit message for the staged changes and commit
+# with it. The message comes from OpenRouter directly: the model receives the
+# staged context as text and has no tools, so it cannot read the repository or
+# run git.
+#
+# The staged patch is truncated at GIT_COMMIT_LLM_DIFF_LIMIT bytes (default
+# 60000, about 15k tokens). GIT_COMMIT_LLM_MODEL selects the model. Setting
+# GIT_COMMIT_LLM_API_KEY skips the `op read` lookup.
+
+set -euo pipefail
+
+readonly endpoint='https://openrouter.ai/api/v1/chat/completions'
+readonly key_ref='op://Personal/h6mnkqwoqnlvd3p5pfzlwdof4a/credential'
+readonly default_model='z-ai/glm-5.3-flash'
+readonly default_diff_limit=60000
+
+readonly system_prompt='You write exactly one Conventional Commit message for a staged Git change.
+
+You receive the staged change as a name-status list, a diffstat, a numstat, and the patch. Use only that text. The patch may stop in the middle.
+
+Subject line rules:
+- imperative mood, present tense
+- lowercase immediately after the colon
+- at most 72 characters
+- describe what changed, not why
+- prefer exact package, library, tool, or file names over broad categories
+- when a single dependency is added, name it
+
+Body rules:
+- add a body only when essential context cannot fit in the subject line
+- keep it short
+
+Output rules:
+- return the commit message and nothing else
+- no code fences, no explanation, no co-author trailer'
+
+usage() {
+    cat >&2 <<'EOF'
+Usage: git-commit-llm <type|auto> [scope|auto]
+
+  type   feat|fix|refactor|docs|test|style|perf|build|ci|chore, or auto
+  scope  a scope name, or auto to let the model choose one
+
+Examples:
+  git-commit-llm feat
+  git-commit-llm feat auth
+  git-commit-llm auto auto
+EOF
+}
+
+die() {
+    printf 'git-commit-llm: %s\n' "$*" >&2
+    exit 1
+}
+
+build_context() {
+    local diff_bytes
+    diff_bytes=$(git -C "$repo_root" diff --cached --no-ext-diff -- | wc -c | tr -d '[:space:]')
+
+    {
+        printf 'Repository: %s\n\n' "$repo_root"
+
+        printf 'Staged files (name-status):\n'
+        git -C "$repo_root" diff --cached --name-status --
+
+        printf '\nStaged diff stat:\n'
+        git -C "$repo_root" diff --cached --stat --summary --
+
+        printf '\nStaged numstat:\n'
+        git -C "$repo_root" diff --cached --numstat --
+
+        printf '\nStaged patch'
+        if ((diff_bytes > diff_limit)); then
+            printf ' (first %s bytes of %s bytes; truncated):\n' "$diff_limit" "$diff_bytes"
+            # git exits 141 on SIGPIPE once head has enough bytes.
+            git -C "$repo_root" diff --cached --no-ext-diff -- | head -c "$diff_limit" || true
+            printf '\n'
+        else
+            printf ':\n'
+            git -C "$repo_root" diff --cached --no-ext-diff --
+        fi
+    } >"$tmpdir/context"
+}
+
+request_message() {
+    local key=$1 http_code
+    local -a curl_args
+
+    curl_args=(
+        --silent
+        --show-error
+        --max-time 120
+        --output "$tmpdir/response.json"
+        --write-out '%{http_code}'
+        --header "Authorization: Bearer $key"
+        --header 'Content-Type: application/json'
+        --header 'X-Title: git-commit-llm'
+        --data-binary "@$tmpdir/request.json"
+        "$endpoint"
+    )
+
+    http_code=$(curl "${curl_args[@]}") || die 'the OpenRouter request failed'
+
+    if [[ $http_code != 200 ]]; then
+        printf 'git-commit-llm: OpenRouter returned HTTP %s\n' "$http_code" >&2
+        jq -r '.error.message? // empty' "$tmpdir/response.json" >&2 2>/dev/null || true
+        exit 1
+    fi
+}
+
+commit_staged() {
+    local output
+    local status=0
+    local path
+    local -a touched=()
+
+    output=$(git -C "$repo_root" commit --file "$tmpdir/message" 2>&1) || status=$?
+    if ((status == 0)); then
+        printf '%s\n' "$output"
+        return 0
+    fi
+
+    # A hook can reformat a staged file after the index snapshot. Stage what it
+    # touched and retry once: the abort happened before the commit object.
+    for path in "${clean[@]}"; do
+        [[ -z $(git -C "$repo_root" diff --name-only -- "$path") ]] || touched+=("$path")
+    done
+
+    if ((${#touched[@]} == 0)); then
+        printf '%s\n' "$output" >&2
+        return "$status"
+    fi
+
+    printf 'git-commit-llm: staging files modified by a hook and retrying:\n' >&2
+    printf '  %s\n' "${touched[@]}" >&2
+
+    git -C "$repo_root" add -- "${touched[@]}" || return $?
+
+    status=0
+    output=$(git -C "$repo_root" commit --file "$tmpdir/message" 2>&1) || status=$?
+    printf '%s\n' "$output"
+    return "$status"
+}
+
+main() {
+    local type=${1-} scope=${2-}
+    local scope_mode=none
+    local format requirements message
+    local model=${GIT_COMMIT_LLM_MODEL:-$default_model}
+    local diff_limit=${GIT_COMMIT_LLM_DIFF_LIMIT:-$default_diff_limit}
+
+    if [[ -z $type ]]; then
+        usage
+        exit 1
+    fi
+
+    case $type in
+    auto | feat | fix | refactor | docs | test | style | perf | build | ci | chore) ;;
+    *)
+        usage
+        die "invalid type: $type"
+        ;;
+    esac
+
+    repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || die 'not inside a git repository'
+
+    if git -C "$repo_root" diff --cached --quiet; then
+        die 'no staged changes'
+    fi
+
+    if [[ $scope == auto ]]; then
+        scope_mode=auto
+    elif [[ $type == auto && -z $scope ]]; then
+        scope_mode=auto
+    elif [[ -n $scope ]]; then
+        scope_mode=fixed
+    fi
+
+    if [[ $type == auto ]]; then
+        if [[ $scope_mode == fixed ]]; then
+            format="<type>(${scope}): subject"
+        else
+            format="<type>[(scope)]: subject"
+        fi
+    elif [[ $scope_mode == fixed ]]; then
+        format="${type}(${scope}): subject"
+    elif [[ $scope_mode == auto ]]; then
+        format="${type}[(scope)]: subject"
+    else
+        format="${type}: subject"
+    fi
+
+    requirements="Message format: $format"
+    if [[ $type == auto ]]; then
+        requirements+=$'\n'"- type: choose exactly one of feat, fix, refactor, docs, test, style, perf, build, ci, chore"
+    else
+        requirements+=$'\n'"- type: use exactly ${type}"
+    fi
+
+    case $scope_mode in
+    fixed)
+        requirements+=$'\n'"- scope: use exactly ${scope}"
+        ;;
+    auto)
+        requirements+=$'\n'"- scope: include one only when the staged changes have a clear, specific scope"
+        requirements+=$'\n'"  use a concise lowercase scope naming the primary package, module, tool, config area, or file area"
+        requirements+=$'\n'"  omit the scope when it would be broad, ambiguous, or invented"
+        ;;
+    *)
+        requirements+=$'\n'"- scope: do not include one"
+        ;;
+    esac
+
+    # Every staged file that has no unstaged change. A hook that rewrites one of
+    # them turns it dirty, which is how commit_staged detects hook side effects.
+    local path
+    local -a staged=() clean=()
+    while IFS= read -r -d '' path; do
+        staged+=("$path")
+    done < <(git -C "$repo_root" diff --cached --name-only -z --)
+
+    for path in "${staged[@]}"; do
+        if git -C "$repo_root" diff --quiet -- "$path"; then
+            clean+=("$path")
+        fi
+    done
+
+    tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/git-commit-llm.XXXXXX") || die 'cannot create a temporary directory'
+    trap 'rm -rf "$tmpdir"' EXIT
+
+    build_context
+
+    key=${GIT_COMMIT_LLM_API_KEY-}
+    if [[ -z $key ]]; then
+        key=$(op read "$key_ref") || die "cannot read the API key with 'op read'"
+    fi
+    [[ -n $key ]] || die 'the OpenRouter API key is empty'
+
+    jq --null-input \
+        --arg model "$model" \
+        --arg system "$system_prompt" \
+        --arg requirements "$requirements" \
+        --rawfile context "$tmpdir/context" \
+        '{
+            model: $model,
+            temperature: 0,
+            max_tokens: 2048,
+            reasoning: {effort: "low"},
+            messages: [
+                {role: "system", content: $system},
+                {role: "user", content: ($requirements + "\n\n" + $context)}
+            ]
+        }' >"$tmpdir/request.json"
+
+    request_message "$key"
+
+    message=$(jq --raw-output '
+        .choices[0].message.content // empty
+        | gsub("```[a-zA-Z0-9]*"; "")
+        | sub("^\\s+"; "")
+        | sub("\\s+$"; "")
+    ' "$tmpdir/response.json")
+
+    if [[ -z $message ]]; then
+        die 'the model returned an empty commit message'
+    fi
+
+    printf '%s\n' "$message" >"$tmpdir/message"
+
+    commit_staged
+}
+
+main "$@"
