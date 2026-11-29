@@ -29,12 +29,13 @@ model_catalog_json = "~/.codex/model-catalogs/openrouter.json"
 [model_providers.openrouter]
 name = "openrouter"
 base_url = "https://openrouter.ai/api/v1"
+env_key = "OPENROUTER_API_KEY"
 
 # key-name: code-agent@1password
-[model_providers.openrouter.auth]
-command = "op"
-args = ["read", "op://Personal/h6mnkqwoqnlvd3p5pfzlwdof4a/credential"]
-
+# [model_providers.openrouter.auth]
+# command = "op"
+# args = ["read", "op://Personal/h6mnkqwoqnlvd3p5pfzlwdof4a/credential"]
+#
 [tui]
 screen_reader_detection_done = true
 theme = "base16-256"
