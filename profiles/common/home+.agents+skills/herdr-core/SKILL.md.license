@@ -6,7 +6,7 @@ SKILL.md is derived from the herdr-core skill of herdrdev/herdr-core.
 
 Upstream: herdrdev/herdr-core (https://github.com/herdrdev/herdr-core), skills/herdr-core/SKILL.md.
 License: Apache License 2.0 (full text below). The upstream LICENSE ends with the unfilled template copyright line, and the repository states no other copyright line (checked 2026-11-26).
-Modifications: yes.
+Modifications: yes
 Distribution: this repository distributes the material under AGPL-3.0-or-later, which the Apache License 2.0 permits. The upstream text remains available under Apache-2.0 from the upstream project.
 
 REUSE-IgnoreStart

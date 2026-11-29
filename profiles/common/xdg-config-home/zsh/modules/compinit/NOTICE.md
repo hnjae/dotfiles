@@ -4,7 +4,6 @@ This directory contains code forked from zimfw/completion.
 
 - Upstream: [zimfw/completion](https://github.com/zimfw/completion), commit `adfaf70893f3a51c12ce7ee935d4f4d1f0a9f2b2`.
 - License: MIT. Copyright (c) 2009-2025 Robby Russell, Sorin Ionescu, Matt Hamilton, Roman Perepelitsa, Eric Nielsen and contributors (full text below).
-- Modifications: yes. Copyright of the modifications: 2022-2026 KIM Hyunjae.
 - Distribution: this repository distributes the material under AGPL-3.0-or-later, which the MIT license permits.
 
 ## MIT License

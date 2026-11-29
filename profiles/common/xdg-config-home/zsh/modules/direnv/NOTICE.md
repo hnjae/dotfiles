@@ -4,7 +4,6 @@ This zsh module is derived from the direnv module of Zim.
 
 - Upstream: [zimfw/direnv](https://github.com/zimfw/direnv).
 - License: MIT. Copyright (c) 2024 Eric Nielsen and contributors (full text below).
-- Modifications: yes. Copyright of the modifications: 2022-2026 KIM Hyunjae.
 - Distribution: this repository distributes the material under AGPL-3.0-or-later, which the MIT license permits.
 
 ## MIT License

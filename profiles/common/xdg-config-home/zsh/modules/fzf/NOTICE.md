@@ -4,7 +4,6 @@ This directory contains code forked from zimfw/fzf.
 
 - Upstream: [zimfw/fzf](https://github.com/zimfw/fzf), commit `3a3dc71797ba8d07aed32f73f37bbc7cc8825bf8`.
 - License: MIT. Copyright (c) 2021-2025 Eric Nielsen and contributors (full text below).
-- Modifications: yes. Copyright of the modifications: 2022-2026 KIM Hyunjae.
 - Distribution: this repository distributes the material under AGPL-3.0-or-later, which the MIT license permits.
 
 ## MIT License

@@ -4,7 +4,6 @@
 
 - Upstream: [friendly-snippets](https://github.com/rafamadriz/friendly-snippets), forked from commit `efff286dd74c22f731cdec26a70b46e5b203c619` (2024-12-02) on 2025-04-08.
 - License: MIT. Copyright (c) 2021 Rafael Madriz (full text below).
-- Modifications: files derived from friendly-snippets carry the `-friendly` suffix; their snippets were modified and removed where an original snippet replaces them. The other snippet files are original work. Copyright of the modifications: 2022-2026 KIM Hyunjae.
 - Distribution: this repository distributes the material under AGPL-3.0-or-later, which the MIT license permits.
 
 ## MIT License

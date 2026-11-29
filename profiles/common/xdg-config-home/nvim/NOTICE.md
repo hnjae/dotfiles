@@ -7,7 +7,7 @@ This Neovim configuration contains excerpts from the projects below.
 - Upstream: [LazyVim](https://github.com/LazyVim/LazyVim).
 - License: Apache License 2.0 (full text below). Copyright (c) 2024 LazyVim. LazyVim has no NOTICE file.
 - Material: `lua/plugins/visual/lualine.nvim-lint.lua` and `lua/plugins/overrides/editor.grug-far.lua` (excerpts with a source link next to each), and the `mini.ai` excerpts quoted in `CHEATSHEET.md`.
-- Modifications: `editor.grug-far.lua` uses the ast-grep engine and binds `<leader>se`; `lualine.nvim-lint.lua` is adapted to lualine; the `CHEATSHEET.md` excerpts are quoted unchanged. Copyright of the modifications: 2022-2026 KIM Hyunjae.
+- Modifications: yes
 - Distribution: this repository distributes the excerpts under AGPL-3.0-or-later, which the Apache License 2.0 permits.
 
 ## overseer.nvim
@@ -15,7 +15,6 @@ This Neovim configuration contains excerpts from the projects below.
 - Upstream: [overseer.nvim](https://github.com/stevearc/overseer.nvim), its tutorials.
 - License: MIT. Copyright (c) 2022 Steven Arcangeli (full text below).
 - Material: the task templates in `lua/plugins/lang/_.overseer.lua`.
-- Modifications: yes. Copyright of the modifications: 2022-2026 KIM Hyunjae.
 - Distribution: this repository distributes the material under AGPL-3.0-or-later, which the MIT license permits.
 
 ## MIT License (overseer.nvim)

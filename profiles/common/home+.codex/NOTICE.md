@@ -4,7 +4,7 @@
 
 - Upstream: [OpenAI Codex](https://github.com/openai/codex).
 - License: Apache License 2.0 (full text below). Copyright 2025 OpenAI. Upstream NOTICE: "OpenAI Codex / Copyright 2025 OpenAI"; its Ratatui credit does not apply to this file.
-- Modifications: yes.
+- Modifications: yes
 - Distribution: this repository distributes the files under AGPL-3.0-or-later, which the Apache License 2.0 permits. The upstream text remains available under Apache-2.0 from the upstream project.
 
 ## Apache License 2.0

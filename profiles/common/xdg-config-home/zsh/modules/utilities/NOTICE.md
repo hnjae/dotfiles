@@ -4,7 +4,6 @@ Part of the code in this directory (the `my-utility` module) is borrowed from zi
 
 - Upstream: [zimfw/utility](https://github.com/zimfw/utility).
 - License: MIT. Copyright (c) 2015-2024 Matt Hamilton, Eric Nielsen and contributors (full text below).
-- Modifications: yes. Copyright of the modifications: 2022-2026 KIM Hyunjae.
 - Distribution: this repository distributes the material under AGPL-3.0-or-later, which the MIT license permits.
 
 ## MIT License

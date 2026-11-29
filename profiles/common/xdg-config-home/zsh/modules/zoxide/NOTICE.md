@@ -4,7 +4,6 @@ This directory contains code forked from zim-zoxide.
 
 - Upstream: [kiesman99/zim-zoxide](https://github.com/kiesman99/zim-zoxide), commit `274fc5e09ecc851cd398d894b16c4b1b5e1a9a01`.
 - License: MIT. The upstream license file leaves the copyright line as the template placeholder `[YEAR] [FULL NAME]`, kept verbatim below.
-- Modifications: yes. Copyright of the modifications: 2022-2026 KIM Hyunjae.
 - Distribution: this repository distributes the material under AGPL-3.0-or-later, which the MIT license permits.
 
 ## MIT License
