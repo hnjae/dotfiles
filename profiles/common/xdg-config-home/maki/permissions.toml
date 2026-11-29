@@ -90,6 +90,10 @@ deny = [
 
   # Fork bomb: the process table fills and nothing else can start.
   ":(){ *",
+
+  # Miscellaneous:
+  "deploy *",
+  # TODO: `nix` 도 막아야할까? <2026-11-29>
 ]
 
 # Web tools prompt by default; these are the read-only lookups worth skipping.
