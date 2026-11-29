@@ -46,6 +46,16 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2021 Rafael Madriz", "2022-2026 KIM Hyunjae"]
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
+# Vendored from madsoftwaredev/opencode-plugins packages/direnv; NOTICE.md carries the upstream MIT text.
+[[annotations]]
+path = [
+  "profiles/common/xdg-config-home/opencode/plugins/direnv/README.md",
+  "profiles/common/xdg-config-home/opencode/plugins/direnv/package.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 MadSoftwareDev", "2022-2026 KIM Hyunjae"]
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
 # Notice files quote upstream license text, which REUSE would otherwise read as their own copyright. Last, so it wins over the tables above.
 [[annotations]]
 path = "**/NOTICE.md"

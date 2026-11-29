@@ -41,9 +41,5 @@
       }
     }
   },
-  "plugins": [
-    "cc-safety-net@latest",
-    "opencode-wakelock",
-    "@madsoftwaredev/opencode-direnv"
-  ]
+  "plugins": ["cc-safety-net@latest", "opencode-wakelock"]
 }
