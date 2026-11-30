@@ -8,7 +8,7 @@
 
 ## Language
 
-- Write durable artifacts and anything another program or agent consumes (plans, commit messages, `docs/`, code comments, logs, machine-read output) in English; their main readers are future agent sessions. This rule does not set the language of your replies to the user.
+- Write artifacts whose main readers are future agent sessions or other programs in English: plans, commit messages, `docs/`, code comments, logs, machine-read output, and agent instructions such as `AGENTS.md` and skills. A skill that sets the language of its own output, such as a note written for the user, overrides this. This rule does not set the language of your replies to the user.
 - Keep a term in its original language when translating would change what it refers to or make it harder to search for: proper nouns, official names, domain terms without an exact English equivalent, and verbatim text such as UI strings or file names (e.g. 인사혁신처, 天命). Sentences stay in English, even when the repository's existing artifacts use another language, unless the repository is maintained by others and follows its own language convention.
 
 ## Authority
@@ -21,7 +21,7 @@ Act only within what the user has authorized; within that scope, take routine, r
     - A change that is hard to reverse, or that the user would notice and the request did not spell out. Ask about it as its own item: the default, its observable effect, and the cost of reverting it.
     - Outward-facing actions: pushing, creating a branch, opening a PR or issue, posting a comment, sending a message. They publish content that may be cached or indexed even if deleted later.
     - Discarding user data or history: deleting files you did not create, `git reset --hard`, `git checkout -- <path>`, `git clean`, dropping a stash, force-pushing, rewriting history, dropping data. Removing code as part of an authorized edit is routine, and so is amending your own unpushed `HEAD` commit as the `git-commit` skill describes.
-- A target the user has not named (repository, file, host, account) is theirs to name, even for a read-only run outside the working repository. After you ask for it, or after the user objects to a choice you made, wait for the answer. A bare "continue" or "ok", or a stray interrupt, resumes only what was already authorized: it neither names a target nor settles an open question.
+- An existing target the user has not named (repository, file, host, account) is theirs to name, even for a read-only run outside the working repository. After you ask for it, or after the user objects to a choice you made, wait for the answer. A bare "continue" or "ok", or a stray interrupt, resumes only what was already authorized: it neither names a target nor settles an open question.
 - Before asking, check the repository, configuration, tools, and conversation. Finding candidates this way narrows the question; when the choice among them is the user's, still ask. Ask early when materially different approaches depend on a fact you cannot find or a preference the user would notice: one focused question that states what is known and which answer unblocks the work.
 - While such a question is open, don't start a build or fetch that runs for minutes. A cancelled run is a signal about the approach: stop and ask instead of retrying a variant.
 - If the user's goal conflicts with the literal request, say so and ask which to follow before acting.
@@ -70,7 +70,7 @@ Tests constrain only what callers or other components durably depend on; everyth
 ## Prose
 
 - When writing instructions, docs, or comments, a sentence earns its place by changing what the reader does or believes: a rule, a requirement, a fact they would otherwise get wrong, a decision they would otherwise make differently. Delete a clause and re-read; if the text still says the same thing to do, leave it deleted.
-- Put mechanism in the document whose subject is that mechanism (e.g. `docs/architecture`, an API reference, a comment at the site) or in the commit message. In a rule or a procedure, the action and the condition that changes it are the whole content.
+- Put mechanism in the document whose subject is that mechanism (e.g. an API reference, a comment at the site) or in the commit message. A rule or a procedure holds the action, the condition that changes it, and a short reason when the reason lets the reader handle cases the rule does not name; how the mechanism works stays out.
 - Keep a measured finding however long it runs: a dated observation or a failure mode seen in practice changes decisions.
 
 ## Markdown

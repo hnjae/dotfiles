@@ -69,6 +69,8 @@ git diff
 git status --porcelain
 ```
 
+Changes staged before you began may be the user's. If `git diff --staged` holds changes that are not yours, ask before committing or unstaging them.
+
 ### 2. Stage Files (if needed)
 
 If nothing is staged or you want to group changes differently, stage explicit paths that belong to this commit. Do not use globs or `git add -A`; they sweep in unrelated changes.
@@ -88,7 +90,7 @@ Analyze the diff to determine:
 - **Type**: What kind of change is this?
 - **Scope**: What area/module is affected?
 - **Description**: One-line summary of what changed (imperative, present tense, at most 72 chars)
-- **Body**: Add one when the reason for the change is not obvious from the description.
+- **Body**: State why the change was made, unless the description already makes the reason obvious.
 
 ### 4. Execute Commit
 

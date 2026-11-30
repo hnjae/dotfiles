@@ -32,7 +32,7 @@ Report only what a rule supports, and skip rules the text already satisfies. Str
 
 Before editing, list every requirement the original carries: each constraint, default, trigger branch, output contract, and stated exception. Then edit:
 
-- Change only what a finding justifies. Keep the author's language, terminology, layout, and frontmatter conventions.
+- Change only what a finding justifies. Keep the author's terminology, layout, and frontmatter conventions.
 - Softening emphasis changes tone, never scope: a requirement that read `MUST` survives as a plain requirement.
 - A skill's `description` is its trigger. Keep every trigger branch and the exclusions; reword only.
 

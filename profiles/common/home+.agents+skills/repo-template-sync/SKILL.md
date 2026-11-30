@@ -51,9 +51,10 @@ devShells.default = pkgs.mkShellNoCC {
   packages = with pkgs; [
     # rendered list, plus the repository's own packages
   ];
-  shellHook = ''
-    prek install --quiet
-  '';
+  shellHook = # sh
+    ''
+      prek install --quiet
+    '';
 };
 ```
 
@@ -63,7 +64,7 @@ Where the devShell goes in a flake repository:
 - With flake-parts partitions, it sits under `partitions.dev.module` (`perSystem`, `devShells.default`).
 - With flake-parts but no partitions, it is `devShells.default` in `perSystem`.
 - In a plain flake, it is `devShells.<system>.default`.
-- When adding it would make `flake.nix` large, create `nix/`, split the flake into files there, and import them from `flake.nix`.
+- When adding it would make `flake.nix` large, propose splitting the flake into files under `nix/`, imported from `flake.nix`, as a difference of its own in the Sync review; split it only on approval.
 
 A `devenv` repository creates no `shell.nix` and adds no devShell to `flake.nix`: render the same template, add the list to `packages` in the `devenv.nix` that defines the shared shell (follow `imports` in `devenv.yaml` to find it), and put `prek install --quiet` in `enterShell`.
 
@@ -204,7 +205,7 @@ A difference the user has declined will come up again on the next run: that is e
     3. Run `nix flake lock` so the lock file drops the inputs.
     4. Point a `formatter` output at `pkgs.treefmt`.
 - In a `devenv` repository, the same tools come from devenv's `git-hooks` and `treefmt` options, with their inputs in `devenv.yaml`, and they generate `.pre-commit-config.yaml` and `treefmt.toml` (often gitignored). Compare the generated files, but treat them as legacy output, not as the repository's own config. The migration is the same difference of its own, with these changes: remove the options and inputs, run `devenv update` instead of `nix flake lock` so `devenv.lock` drops the inputs, and remove the generated files from `.gitignore` so the new `prek.toml` and `treefmt.toml` are tracked.
-- Make the dev shell meet the environment contract: add the missing template packages to its `packages` list and keep the repository's own entries. If `.git/hooks/` holds hook scripts that prek did not write (left by pre-commit, git-hooks.nix, or `cog install-hook`), run `prek install --force` once, because a plain `prek install` keeps the old hooks running alongside its own.
+- Make the dev shell meet the environment contract: add the missing template packages to its `packages` list and keep the repository's own entries. If `.git/hooks/` holds hook scripts that prek did not write (left by pre-commit, git-hooks.nix, or `cog install-hook`), report them as a difference in the Sync review; once approved, run `prek install --force` once, because a plain `prek install` keeps the old hooks running alongside its own.
 
 ## Verify
 

@@ -5,7 +5,7 @@ description: Apply REUSE licensing to a repository, including SPDX headers, side
 
 # REUSE Compliance
 
-Apply REUSE licensing while following the scope the user requested. For a full independent-maintenance transition of an upstream fork, default the outbound license to `AGPL-3.0-or-later` unless the user selects another license. A request limited to one area, such as REUSE compliance or release setup, does not authorize changes to unrelated licensing or infrastructure. Preserve the rights, notices, and obligations attached to inherited material throughout the work.
+Apply REUSE licensing while following the scope the user requested. For a full independent-maintenance transition of an upstream fork, the default outbound license to propose is `AGPL-3.0-or-later`. A request limited to one area, such as REUSE compliance or release setup, does not authorize changes to unrelated licensing or infrastructure. Preserve the rights, notices, and obligations attached to inherited material throughout the work.
 
 ## 1. Establish the target and scope
 
@@ -16,10 +16,10 @@ Establish these facts from the request and repository:
 - Upstream repository and identity, plus the fork point when available.
 - Fork owner, repository, module or package identity, and release destination. A GitHub namespace does not establish ownership of an npm package, registry account, or Homebrew tap.
 - Maintainer copyright holder text and contribution years. Take the holder text from the user's wording or an existing notice and keep it literal; git metadata can confirm a name and years, but it is not a notice, so never copy an email address or URL from it into a copyright line. When the user names a holder without an email, the name alone is the complete holder.
-- Requested outbound license; for a full transition without an explicit choice, use the exact SPDX identifier `AGPL-3.0-or-later`. When the user names a family without `-only` or `-or-later` (for example "GPL-3"), read the repository's existing notice, manifests, and package metadata, use what they already grant, and say which variant you chose. Never narrow an existing grant, such as `-or-later` to `-only`, without asking; ask only when the evidence conflicts.
+- Requested outbound license; for a full transition without an explicit choice, propose the exact SPDX identifier `AGPL-3.0-or-later`. When the user names a family without `-only` or `-or-later` (for example "GPL-3"), read the repository's existing notice, manifests, and package metadata, use what they already grant, and say which variant you chose. Never narrow an existing grant, such as `-or-later` to `-only`, without asking; ask only when the evidence conflicts.
 - Existing publication channels and whether the fork has its own usable releases or package versions.
 
-Ask one focused question if a consequential fact cannot be established. State consequential license or identity changes before editing. A request for an assessment authorizes investigation; a request to perform the transition authorizes local implementation. Keep existing user changes intact.
+Ask one focused question if a consequential fact cannot be established. When the user has not named the outbound license, propose the default and wait for the answer before any licensing edit: a published license change is hard to undo. State other consequential license or identity changes before editing. A request for an assessment authorizes investigation; a request to perform the transition authorizes local implementation. Keep existing user changes intact.
 
 ## 2. Resolve licensing before making licensing changes
 
@@ -92,7 +92,7 @@ Keep the existing executable name, commands, configuration paths, data formats, 
 
 If the fork has no usable release or package version, provide a working source-build path and clearly identify release-based commands as requiring a future fork publication. Inherited tags alone do not prove that fork binaries exist. Never make installation or updates silently fall back to upstream artifacts. Treat a missing fork release as unavailable, using the project's existing failure behavior.
 
-Do not invent a replacement Homebrew tap, registry, credential, or publishing service. Remove or disable an unsupported upstream integration instead. Delete orphaned configuration resulting from these changes. Keep translations, branding assets, and agent instructions unless the user requests their removal or their contents must be updated for the transition.
+Do not invent a replacement Homebrew tap, registry, credential, or publishing service. Remove or disable an unsupported upstream integration instead, and delete the configuration this orphans; before deleting a file the request did not name, list it with the reason and wait for the user's approval. Keep translations, branding assets, and agent instructions unless the user requests their removal or their contents must be updated for the transition.
 
 ## 5. Finish according to the requested scope
 
