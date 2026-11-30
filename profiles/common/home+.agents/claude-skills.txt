@@ -9,16 +9,17 @@
 # To expose everything: `ls ~/.agents/skills > ~/.agents/claude-skills.txt`.
 
 # Authored in this repository.
-prompt-review
-reuse-compliance
 git-commit
+herdr-core
 intent-docs-review
 intent-driven-development
 link-html-clipper
-researched-html-note
-herdr-core
 nix-best-practices
+prompt-review
 repo-template-sync
+researched-html-note
+reuse-compliance
+writing-docs
 
 # Third-party: ast-grep/agent-skill
 ast-grep

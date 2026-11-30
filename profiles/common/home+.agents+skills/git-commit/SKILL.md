@@ -47,6 +47,13 @@ feat: allow config to extend other configs
 BREAKING CHANGE: `extends` key behavior changed
 ```
 
+## When to Commit
+
+- Commit as a professional team would, even when working solo: each commit is one coherent intent that builds and passes tests, so it can be read, reverted, or bisected on its own, and its message says why, not just what. Commit when an intent is complete, not after each step of your own task breakdown. Work that changes no files (investigation, planning, review) gets no commit.
+- Commit only in the repository that owns the task's primary change. Leave changes in other repositories uncommitted and report them.
+- The check you ran to verify the change and the repository's git hooks back "builds and passes tests": don't run a full build or test suite only to gate a commit, and don't bypass the hooks with `--no-verify`. If a change cannot pass the hooks, its intent is not complete; keep working instead of making a WIP commit.
+- A follow-up that refines `HEAD` is amended in (step 5). A new intent gets a new commit; so does a fix to a commit that is not `HEAD`, and say so.
+
 ## Workflow
 
 ### 1. Analyze Diff
@@ -65,6 +72,8 @@ git status --porcelain
 ### 2. Stage Files (if needed)
 
 If nothing is staged or you want to group changes differently, stage explicit paths that belong to this commit. Do not use globs or `git add -A`; they sweep in unrelated changes.
+
+Stage only your own changes. Check `git diff` of each file before staging it, since it may carry the user's uncommitted edits. If yours can't be staged apart from theirs, ask whether to commit them together.
 
 ```bash
 git add path/to/file1 path/to/file2
@@ -96,7 +105,9 @@ git commit -m "<type>[scope]: <description>" -m "<optional body>" \
   --trailer "Assisted-by: codex:gpt-6.2-astra"
 ```
 
-### 5. Rewrite the Last Local Commit (only when the user asks)
+### 5. Rewrite the Last Local Commit
+
+Amend only when the user asks, or when a follow-up request refines the change in the commit at `HEAD` (same intent, such as adding an item to a list that commit introduced, or fixing a slip in it). Rewrite the message so it describes the combined change. Amend only a commit that is your own, unpushed (`git log @{u}..HEAD` lists it), and `HEAD`; if it was already pushed, ask before rewriting history.
 
 ```sh
 # Keep the message, add the trailer
@@ -106,7 +117,7 @@ git commit --amend --no-edit --trailer "Assisted-by: codex:gpt-6.2-astra"
 git commit --amend -m "<subject>" -m "<body>" -m "Assisted-by: codex:gpt-6.2-astra"
 ```
 
-`--trailer` appends: amending a commit that already carries the trailer with a different value leaves both lines. To change a trailer, rewrite the message with `-m`. Amend only a commit that is not pushed.
+`--trailer` appends: amending a commit that already carries the trailer with a different value leaves both lines. To change a trailer, rewrite the message with `-m`.
 
 ## Best Practices
 

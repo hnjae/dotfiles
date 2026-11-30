@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Review `docs/spec` and `docs/architecture` as one complete end-state contract. When the user explicitly authorizes fixes across both trees, directly repair every resolvable defect found within that scope. A review-only request, an invocation that does not ask for repair, or an explicitly limited request does not authorize broader edits. Prefer coherent, targeted fixes over broad rewrites.
 
-Read [references/review-checklist.md](references/review-checklist.md) completely before inspecting or inventorying the project. After inventory, apply every category before editing.
+Before inspecting or inventorying the project, invoke the `writing-docs` skill and read [references/review-checklist.md](references/review-checklist.md) completely. The `writing-docs` skill defines the document boundary this review enforces; like this skill, it is an instruction, not review evidence, and reading it is not access outside the allowed roots. After inventory, apply every checklist category before editing.
 
 ## Preserve instruction and evidence boundaries
 
@@ -46,12 +46,7 @@ Base final coverage counts and comprehensive claims on the final state. If the p
 
 ## Apply the document boundary
 
-Use this distinction for every rule:
-
-- Put in `docs/spec` what the final product must guarantee externally: user and API behavior, requirements, permissions, states, errors, validation, limits, constraints, edge cases, and acceptance criteria.
-- Put in `docs/architecture` the durable structural enforcement contracts required by those guarantees: ownership and responsibility boundaries, dependency direction, cross-component flows, lifecycle, persistence, transactions, consistency, concurrency, idempotency, ordering, infrastructure boundaries, authorization enforcement, security, observability, operations, failure handling, and recovery. Leave mechanisms such as class or module decomposition, internal data flow, value representation, and wiring to implementation unless the mechanism is itself a cross-component constraint.
-
-Treat architecture as a normative contract for future implementation, not as a description of existing code. Express durable rules with terms such as `must`, `must not`, `owns`, `is responsible for`, `only through`, `guarantees`, and `enforces`.
+Apply the boundary in the `writing-docs` skill's "Intent docs" section to every rule.
 
 Rewrite a current-code description as an intended design rule, responsibility boundary, invariant, implementation constraint, failure-handling guarantee, or data-ownership rule. Remove it when it is not part of the intended end state.
 

@@ -107,7 +107,7 @@ alias gcaN="git commit -v --amend --no-edit"
 alias gcm="git commit -v -m"
 alias "gcm!"="git commit -v -m --no-verify"
 alias gcd="git-commit-date"
-alias gcl="git-commit-llm"
+alias gci="git-commit-ai"
 
 ######################################################
 # git-cherry-pick
