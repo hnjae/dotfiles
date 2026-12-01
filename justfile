@@ -101,5 +101,5 @@ agent-skills-restore:
 nvim-plugin-sync:
     lib/nvim-plugin-sync.sh
     git reset
-    git add -- profiles/00-default/xdg-config/nvim/lazy-lock.json
+    git add -- profiles/common/xdg-config-home/nvim/lazy-lock.json
     git commit -m "build(nvim): update lazy-lock.json"
