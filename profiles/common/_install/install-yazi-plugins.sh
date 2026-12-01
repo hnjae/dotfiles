@@ -6,25 +6,13 @@
 set -eu
 
 XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 
 config_dir="$XDG_CONFIG_HOME/yazi"
 package_file="$config_dir/package.toml"
-state_dir="$XDG_STATE_HOME/dotfiles"
-state_file="$state_dir/yazi-package.hash"
 
-hash_file() {
-    if command -v xxhsum >/dev/null 2>&1; then
-        xxhsum "$1" | awk '{print $1}'
-    elif command -v sha256sum >/dev/null 2>&1; then
-        sha256sum "$1" | awk '{print $1}'
-    elif command -v shasum >/dev/null 2>&1; then
-        shasum -a 256 "$1" | awk '{print $1}'
-    else
-        echo "ERROR: sha256sum or shasum is required" >&2
-        exit 1
-    fi
-}
+dotfiles_root="$(cd -- "$(dirname -- "$0")/../../.." && pwd -P)"
+# shellcheck source=SCRIPTDIR/../../../lib/sh/state.sh
+. "$dotfiles_root/lib/sh/state.sh"
 
 # Resolve the plugin directory yazi deploys for each `use = "owner/repo[:name]"`
 # entry: the part after the colon, or the repository name, suffixed with `.yazi`.
@@ -77,8 +65,7 @@ missing="$(
 current_hash="$(hash_file "$package_file")"
 
 if [ "$missing" = "" ] &&
-    [ -f "$state_file" ] &&
-    [ "$(cat "$state_file")" = "$current_hash" ]; then
+    state_is_current yazi-package.hash "$current_hash"; then
     echo "INFO: yazi plugins are unchanged; skipping" >&2
     exit 0
 fi
@@ -91,5 +78,4 @@ echo "INFO: Installing yazi plugins" >&2
 
 install_into_scratch
 
-mkdir -p "$state_dir"
-printf '%s\n' "$current_hash" >"$state_file"
+state_save yazi-package.hash "$current_hash"

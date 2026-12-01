@@ -6,40 +6,16 @@
 set -eu
 
 XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 
-state_dir="$XDG_STATE_HOME/dotfiles"
-state_file="$state_dir/install-treesitter-parsers.hash"
+dotfiles_root="$(cd -- "$(dirname -- "$0")/../../.." && pwd -P)"
+# shellcheck source=SCRIPTDIR/../../../lib/sh/state.sh
+. "$dotfiles_root/lib/sh/state.sh"
 
-hash_stdin() {
-    if command -v xxhsum >/dev/null 2>&1; then
-        xxhsum | awk '{print $1}'
-    elif command -v sha256sum >/dev/null 2>&1; then
-        sha256sum | awk '{print $1}'
-    elif command -v shasum >/dev/null 2>&1; then
-        shasum -a 256 | awk '{print $1}'
-    else
-        echo "ERROR: sha256sum or shasum is required" >&2
-        exit 1
-    fi
-}
+# Hash the Neovim config, so a changed parser list or a new plugin version
+# reruns this step while an unchanged config skips it.
+current_hash="$(hash_tree "$XDG_CONFIG_HOME/nvim")"
 
-# Hash the Neovim config, so a changed tool list or a new plugin version
-# reruns this step while an unchanged config skips it. A timestamp sentinel
-# would install once and never again.
-config_hash() {
-    if [ ! -d "$XDG_CONFIG_HOME/nvim" ]; then
-        return 0
-    fi
-    find "$XDG_CONFIG_HOME/nvim" -type f -print0 |
-        LC_ALL=C sort -z |
-        xargs -0 -r cat |
-        hash_stdin
-}
-
-current_hash="$(config_hash)"
-
-if [ -f "$state_file" ] && [ "$(cat "$state_file")" = "$current_hash" ]; then
+if state_is_current install-treesitter-parsers.hash "$current_hash"; then
     echo "INFO: Treesitter parsers are up to date; skipping" >&2
     exit 0
 fi
@@ -79,5 +55,4 @@ lua
 EOF
 )"
 
-mkdir -p "$state_dir"
-printf '%s\n' "$current_hash" >"$state_file"
+state_save install-treesitter-parsers.hash "$current_hash"

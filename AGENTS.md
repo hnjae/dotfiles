@@ -15,6 +15,8 @@ Under `profiles/<profile>/`, a link source is named `<anchor>[+<subpath>][@<mode
 
 Anything under `profiles/<profile>/_install/` runs on every `install.sh` and `just update-dotfiles`, so it must be idempotent. A second run with nothing to do changes no file, link, or state, and reports that nothing changed instead of rewriting: compare before writing, and make a removal conditional on what is actually there.
 
+Source `lib/sh/log.sh` for the `log` function and `lib/sh/state.sh` for skip-if-unchanged steps (`hash_file`, `hash_tree`, `state_is_current`, `state_save`) instead of copying them into a script.
+
 ## Agent skills
 
 Third-party and authored skills share one store, `~/.agents/skills/` (the pool), and differ by ownership:
