@@ -5,3 +5,5 @@
 .devenv/
 .worktrees/
 node_modules/
+
+*.bak.*
