@@ -16,6 +16,7 @@ deny = [
   # rules being asked again.
   "sudo *",
   "doas *",
+  "su",
   "su *",
 
   # Secrets. Each block names the subcommand that prints a value or hands out
@@ -122,6 +123,9 @@ default = "allow"
 [mcp.nixos]
 default = "allow"
 allow = ["*"]
+
+[mcp.semble]
+default = "allow"
 
 [edit]
 allow = [

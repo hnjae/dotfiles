@@ -1,5 +1,13 @@
 {
   "mcpServers": {
+    "exa": {
+      "url": "https://mcp.exa.ai/mcp",
+      "description": "Exa web search and page fetch. web_search_exa (codemode) finds pages from a description of the ideal page; web_fetch_exa (direct) reads known URLs as clean markdown, several per call. Also offers MCP resources.",
+      "toolExposure": {
+        "web_fetch_exa": "direct",
+        "web_search_exa": "codemode"
+      }
+    },
     "context7": {
       "url": "https://mcp.context7.com/mcp",
       "exposure": "codemode"
@@ -8,12 +16,12 @@
       "url": "https://mcp.mdn.mozilla.net/",
       "exposure": "direct"
     },
-    "exa": {
-      "url": "https://mcp.exa.ai/mcp",
-      "description": "Exa web search and page fetch. web_search_exa (codemode) finds pages from a description of the ideal page; web_fetch_exa (direct) reads known URLs as clean markdown, several per call. Also offers MCP resources.",
+    "deepwiki": {
+      "url": "https://mcp.deepwiki.com/mcp",
       "toolExposure": {
-        "web_fetch_exa": "direct",
-        "web_search_exa": "codemode"
+        "ask_wiki_question": "direct",
+        "read_wiki_structure": "direct",
+        "read_wiki_contents": "codemode"
       }
     },
     "nixos": {
@@ -23,6 +31,10 @@
         "nix": "deferred",
         "nix_versions": "direct"
       }
+    },
+    "semble": {
+      "command": "semble-mcp",
+      "exposure": "direct"
     }
   }
 }

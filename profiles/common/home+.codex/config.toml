@@ -95,6 +95,9 @@ url = "https://mcp.deepwiki.com/mcp"
 [mcp_servers.deepwiki.tools.ask_wiki_question]
 approval_mode = "approve"
 
+[mcp_servers.semble]
+command = "semble-mcp"
+
 [marketplaces.cc-marketplace]
 source_type = "git"
 source = "https://github.com/kenryu42/cc-marketplace.git"

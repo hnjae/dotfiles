@@ -38,6 +38,10 @@
       "nixos": {
         "type": "local",
         "command": ["uvx", "mcp-nixos"]
+      },
+      "semble": {
+        "type": "local",
+        "command": ["semble-mcp"]
       }
     }
   },

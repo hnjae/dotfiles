@@ -59,7 +59,7 @@ SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 # Notice files quote upstream license text, which REUSE would otherwise read as their own copyright. Last, so it wins over the tables above.
 [[annotations]]
-path = "**/NOTICE.md"
+path = ["**/NOTICE.md", "**/*.NOTICE"]
 precedence = "override"
 SPDX-FileCopyrightText = "2022-2026 KIM Hyunjae"
 SPDX-License-Identifier = "AGPL-3.0-or-later"

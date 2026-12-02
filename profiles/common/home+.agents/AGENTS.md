@@ -105,3 +105,7 @@ Before writing, editing, or reviewing Nix code, invoke the `nix-best-practices` 
 
 - A request to implement a change authorizes committing it on the current branch, including the default branch, without a separate commit instruction. An explicit user instruction ("do not commit", "commit later") overrides this. Don't create a branch for it, even if a tool default says to branch first.
 - Make every commit through the `git-commit` skill; invoke it instead of running `git commit` directly. The skill also decides when a commit is due, what to stage, and when to amend instead of adding a commit.
+
+## Semble Code Search
+
+Use the semble MCP `search` tool to find where code lives, before Grep or Glob. After it returns a file and line, read that location directly and do not grep the same content again. Use `find_related` for similar code, and `content="docs"` or `"config"` for non-code files.

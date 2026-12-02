@@ -10,7 +10,7 @@ url = "https://mcp.exa.ai/mcp"
 url = "https://mcp.context7.com/mcp"
 enabled = true
 
-[mcp_servers.deepwiki]
+[mcp.deepwiki]
 url = "https://mcp.deepwiki.com/mcp"
 enabled = true
 
@@ -20,6 +20,13 @@ enabled = true
 
 [mcp.nixos]
 command = ["uvx", "mcp-nixos"]
+
+# Loaded upfront: a deferred tool costs a tool_search round-trip, and agents
+# then reach for grep and glob instead.
+[mcp.semble]
+command = ["semble-mcp"]
+enabled = true
+always_load = true
 
 # [mcp.datadog]
 # url = "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp?toolsets=all"
