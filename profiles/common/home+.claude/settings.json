@@ -1,5 +1,6 @@
 {
   "env": {
+    "CLAUDE_CODE_SHELL": "bash",
     "DISABLE_AUTOUPDATER": "1"
   },
   "attribution": {
