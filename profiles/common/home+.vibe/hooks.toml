@@ -13,3 +13,16 @@ match = "re:bash|process_start"
 timeout = 3.0
 description = "Block destructive commands via cc-safety-net's public API"
 command = "$HOME/.vibe/hooks/cc_safety_net_pre_tool.sh"
+
+[[hooks]]
+name = "i-have-adhd"
+type = "session_start"
+# Inject the i-have-adhd skill body into every session, out of the user's
+# sight, so its rules apply from the first turn without a warm-up message.
+# session_start never runs for subagents, matching the maki setup's
+# prompt = "system". The body is read from the skill at runtime, so SKILL.md
+# stays the single source. A missing file exits 0 with empty stdout: the
+# session starts without the hint (fail open).
+timeout = 10.0
+description = "Inject the i-have-adhd skill body into every session"
+command = "f=\"$HOME/.agents/skills/i-have-adhd/SKILL.md\"; [ -f \"$f\" ] && awk 'NR==1&&/^---/{fm=1;next} fm&&/^---/{fm=0;next} !fm' \"$f\" | jq -Rs '{hook_specific_output:{additional_context:.}}' || true"
