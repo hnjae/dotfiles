@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
--- SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+-- SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 -- Show the input mode in the status bar, so normal mode is visible.
 -- The label is empty on purpose: the mode name is the whole message.

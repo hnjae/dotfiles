@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
--- SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+-- SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 -- Thinking level each mode runs at. Plan mode reasons about the whole change,
 -- so it gets the top rung; build mode executes and only needs the level a new

@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
--- SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+-- SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 -- Clipboard writes for commands. Maki exposes no clipboard in its Lua API: the
 -- native one in the app serves Ctrl+V and Ctrl+C only. So this tries whatever

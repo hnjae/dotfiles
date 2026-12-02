@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
--- SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+-- SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 -- Open the chat input in $VISUAL. Bound in both modes so it works whether
 -- the input has the keyboard or a picker just closed.

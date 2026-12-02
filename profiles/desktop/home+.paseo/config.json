@@ -21,13 +21,6 @@
         "extends": "acp",
         "label": "maki",
         "command": ["maki", "acp"]
-      },
-      "vibe": {
-        "extends": "acp",
-        "label": "Mistral Vibe",
-        "description": "Mistral's open-source coding assistant",
-        "command": ["vibe-acp"],
-        "env": {}
       }
     }
   }
