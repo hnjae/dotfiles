@@ -4,7 +4,6 @@
   "defaultModel": "deepseek-v4-1-flash-1017",
   "packages": [
     "npm:cc-safety-net",
-    "npm:@narumitw/pi-btw",
     "git:github.com/johnlindquist/pi-emphasis",
     "npm:pi-claude-code-ui",
     "npm:@tintinweb/pi-subagents",
@@ -27,7 +26,7 @@
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.3",
     "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.60.1",
     "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.65.0",
-    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.112",
+    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.115",
     "{\"source\":\"npm:@narumitw/pi-subagents\",\"scope\":\"user\"}": "3.4.5",
     "{\"source\":\"npm:@narumitw/pi-progress\",\"scope\":\"user\"}": "0.8.0",
     "{\"source\":\"npm:@tintinweb/pi-tasks\",\"scope\":\"user\"}": "0.9.1",
