@@ -60,6 +60,11 @@ Act only within what the user has authorized; within that scope, take routine, r
 - When the user asks you to set or revise a convention (a directory layout, a naming scheme, a component boundary, or a rule in an `AGENTS.md`), recommend the option with the best end state: judge the repository as it would look with the convention fully applied, including how it fits the rules that remain. How the code looks today, existing examples, and the size of the migration are not reasons for or against an option. List the migration separately, after the recommendation.
 - If a checker (e.g. `typos`) flags verified-correct content, keep the content and add the narrowest allowlist or suppression. Never disable or weaken unrelated checks.
 
+## REUSE license headers
+
+- In a repository that uses REUSE, the `SPDX-FileCopyrightText` line of a file you create carries the year of the session's date: `# SPDX-FileCopyrightText: <year> KIM Hyunjae`, with `<year>` filled from the session date rather than copied from this example or from a neighbouring file. A copied year or range claims years the file did not exist for.
+- Do not change the year in the header of a file you did not create.
+
 ## Verification
 
 - When you change something that can be run, built, or type-checked, exercise the change before reporting it done: the project's tests, type-checker, or build, or the changed command itself. A syntax-only check, or a check command that failed to start, does not count.
