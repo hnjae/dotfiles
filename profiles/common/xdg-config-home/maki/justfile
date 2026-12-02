@@ -1,0 +1,24 @@
+#!/usr/bin/env -S just --justfile
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+set unstable
+set fallback
+set lazy
+
+_:
+    @just --list
+
+[doc('Run every spec under tests/ that runs without maki.')]
+[group('ci')]
+test:
+    #!/usr/bin/env bash
+
+    set -euo pipefail
+
+    cd "{{ justfile_directory() }}"
+    for spec in tests/*_spec.lua; do
+        echo "== ${spec}"
+        luajit "${spec}"
+    done
