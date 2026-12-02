@@ -1,0 +1,274 @@
+#!/usr/bin/env bash
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+# Rename the current branch from its commits against the base branch. The name
+# follows GitHub Flow: a short-lived `<type>/<slug>` branch cut from the default
+# branch. The name comes from OpenRouter directly: the model receives the commit
+# messages since the base and has no tools, so it cannot read the repository or
+# run git.
+#
+# The log is truncated at GIT_BRANCH_LLM_LOG_LIMIT bytes (default 30000).
+# GIT_BRANCH_LLM_MODEL selects the model. GIT_BRANCH_LLM_API_KEY, or
+# GIT_COMMIT_LLM_API_KEY, skips the `op read` lookup.
+#
+# A branch that is already pushed is not renamed locally: the script prints the
+# local rename and the remote rename commands instead, because deleting the
+# remote branch is not something it should do on its own.
+
+set -euo pipefail
+
+readonly endpoint='https://openrouter.ai/api/v1/chat/completions'
+readonly key_ref='op://Personal/h6mnkqwoqnlvd3p5pfzlwdof4a/credential'
+readonly default_model='z-ai/glm-5.3-flash'
+readonly default_log_limit=30000
+
+readonly system_prompt='You name a Git feature branch from its commit history.
+
+You receive the commits on the branch since the base branch: each subject line,
+sometimes with a body, newest first. Use only that text.
+
+Rules:
+- return exactly one branch name and nothing else
+- the name is <type>/<slug>
+- type: one of feat, fix, refactor, docs, test, style, perf, build, ci, chore
+- slug: 2 to 4 lowercase ASCII words joined by hyphens, naming what the branch changes
+- prefer exact package, library, tool, or file names over broad categories
+- the whole name is at most 50 characters
+- no issue numbers unless a commit names one
+- no trailing slash, no quotes, no code fences, no explanation'
+
+usage() {
+    cat >&2 <<'EOF'
+Usage: git-branch-move-ai [type|auto] [hint]
+
+  type   feat|fix|refactor|docs|test|style|perf|build|ci|chore, or auto
+  hint   optional words the model may use to name the branch
+
+Examples:
+  git-branch-move-ai
+  git-branch-move-ai fix
+  git-branch-move-ai auto oauth login
+EOF
+}
+
+die() {
+    printf 'git-branch-move-ai: %s\n' "$*" >&2
+    exit 1
+}
+
+is_type() {
+    case $1 in
+    feat | fix | refactor | docs | test | style | perf | build | ci | chore) return 0 ;;
+    esac
+    return 1
+}
+
+resolve_base() {
+    local ref
+    if ref=$(git -C "$repo_root" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null) &&
+        git -C "$repo_root" rev-parse --verify --quiet "refs/remotes/$ref" >/dev/null; then
+        base_branch=${ref#*/}
+        base_ref=$ref
+        return 0
+    fi
+    base_branch=main
+    git -C "$repo_root" show-ref --verify --quiet refs/heads/main || base_branch=master
+    base_ref=$base_branch
+}
+
+build_context() {
+    local log_bytes
+    log_bytes=$(git -C "$repo_root" log --no-merges --format='%s%n%b' "$base_ref..HEAD" -- | wc -c | tr -d '[:space:]')
+
+    {
+        printf 'Repository: %s\n' "$repo_root"
+        printf 'Current branch: %s\n' "$current"
+        printf 'Base branch: %s\n\n' "$base_ref"
+
+        printf 'Commits on this branch (newest first)'
+        if ((log_bytes > log_limit)); then
+            printf ' (first %s bytes of %s bytes; truncated):\n' "$log_limit" "$log_bytes"
+            # git exits 141 on SIGPIPE once head has enough bytes.
+            git -C "$repo_root" log --no-merges --format='%s%n%b' "$base_ref..HEAD" -- | head -c "$log_limit" || true
+            printf '\n'
+        else
+            printf ':\n'
+            git -C "$repo_root" log --no-merges --format='%s%n%b' "$base_ref..HEAD" --
+        fi
+    } >"$tmpdir/context"
+}
+
+# Lowercase, turn spaces and underscores into hyphens, drop everything a ref
+# cannot hold, and collapse separators. The model occasionally answers with
+# "feat: add login", so a lone hyphen becomes the type separator when the first
+# word is a type.
+normalize_name() {
+    local name=$1 prefix
+    name=$(printf '%s' "$name" |
+        tr '[:upper:]' '[:lower:]' |
+        sed -E 's/[[:space:]_]+/-/g; s#[^a-z0-9/-]##g; s#-+#-#g; s#/+#/#g; s#(^[-/]+|[-/]+$)##g')
+    if [[ $name != */* ]]; then
+        prefix=${name%%-*}
+        if is_type "$prefix" && [[ $name == *-* ]]; then
+            name="$prefix/${name#*-}"
+        fi
+    fi
+    printf '%s' "$name"
+}
+
+validate_name() {
+    local name=$1 rest
+    if ! is_type "${name%%/*}"; then
+        die "the model's answer has no Conventional type prefix: $name"
+    fi
+    rest=${name#*/}
+    if [[ -z $rest || $rest == */* ]]; then
+        die "the model's answer is not <type>/<slug>: $name"
+    fi
+    git -C "$repo_root" check-ref-format --branch "$name" >/dev/null 2>&1 ||
+        die "the model's answer is not a valid branch name: $name"
+    case $name in
+    main | master | develop)
+        die "refusing to rename to the long-lived branch $name"
+        ;;
+    esac
+    if [[ $name == "$current" ]]; then
+        die "the model kept the current name: $current"
+    fi
+}
+
+request_name() {
+    local key=$1 http_code
+    local -a curl_args
+
+    curl_args=(
+        --silent
+        --show-error
+        --max-time 120
+        --output "$tmpdir/response.json"
+        --write-out '%{http_code}'
+        --header @-
+        --header 'Content-Type: application/json'
+        --header 'X-Title: git-branch-move-ai'
+        --data-binary "@$tmpdir/request.json"
+        "$endpoint"
+    )
+
+    # The key goes through stdin so it never appears in curl's argv.
+    http_code=$(curl "${curl_args[@]}" <<<"Authorization: Bearer $key") ||
+        die 'the OpenRouter request failed'
+
+    if [[ $http_code != 200 ]]; then
+        printf 'git-branch-move-ai: OpenRouter returned HTTP %s\n' "$http_code" >&2
+        jq -r '.error.message? // empty' "$tmpdir/response.json" >&2 2>/dev/null || true
+        exit 1
+    fi
+}
+
+main() {
+    local type=${1:-auto} hint name raw commits
+    local model=${GIT_BRANCH_LLM_MODEL:-$default_model}
+    local log_limit=${GIT_BRANCH_LLM_LOG_LIMIT:-$default_log_limit}
+    local requirements upstream=''
+
+    shift || true
+    hint=${*-}
+
+    if [[ -n $type && $type != auto ]] && ! is_type "$type"; then
+        usage
+        die "invalid type: $type"
+    fi
+
+    repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || die 'not inside a git repository'
+
+    current=$(git -C "$repo_root" symbolic-ref -q --short HEAD) || die 'HEAD is detached'
+
+    resolve_base
+    git -C "$repo_root" rev-parse --verify --quiet "$base_ref^{commit}" >/dev/null ||
+        die "cannot resolve the base branch '$base_ref'"
+    if [[ $current == "$base_branch" || $current == "$base_ref" ]]; then
+        die "'$current' is the base branch"
+    fi
+    case $current in
+    main | master | develop)
+        die "'$current' is a long-lived branch"
+        ;;
+    esac
+
+    commits=$(git -C "$repo_root" rev-list --count --no-merges "$base_ref..HEAD")
+    if ((commits == 0)); then
+        die "no non-merge commits since $base_ref"
+    fi
+
+    requirements="Name format: <type>/<slug>"
+    if [[ $type == auto ]]; then
+        requirements+=$'\n'"- type: choose exactly one of feat, fix, refactor, docs, test, style, perf, build, ci, chore"
+    else
+        requirements+=$'\n'"- type: use exactly ${type}"
+    fi
+    requirements+=$'\n'"- slug: name what the branch changes, following the rules"
+    if [[ -n $hint ]]; then
+        requirements+=$'\n'"- hint: ${hint}"
+    fi
+
+    upstream=$(git -C "$repo_root" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+
+    tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/git-branch-move-ai.XXXXXX") || die 'cannot create a temporary directory'
+    trap 'rm -rf "$tmpdir"' EXIT
+
+    build_context
+
+    key=${GIT_BRANCH_LLM_API_KEY:-${GIT_COMMIT_LLM_API_KEY:-}}
+    if [[ -z $key ]]; then
+        key=$(op read "$key_ref") || die "cannot read the API key with 'op read'"
+    fi
+    [[ -n $key ]] || die 'the OpenRouter API key is empty'
+
+    jq --null-input \
+        --arg model "$model" \
+        --arg system "$system_prompt" \
+        --arg requirements "$requirements" \
+        --rawfile context "$tmpdir/context" \
+        '{
+            model: $model,
+            temperature: 0,
+            max_tokens: 256,
+            reasoning: {effort: "low"},
+            messages: [
+                {role: "system", content: $system},
+                {role: "user", content: ($requirements + "\n\n" + $context)}
+            ]
+        }' >"$tmpdir/request.json"
+
+    request_name "$key"
+
+    raw=$(jq --raw-output '
+        .choices[0].message.content // empty
+        | gsub("```[a-zA-Z0-9]*"; "")
+    ' "$tmpdir/response.json" | head -n 1 || true)
+
+    if [[ -z $raw ]]; then
+        die 'the model returned an empty branch name'
+    fi
+
+    name=$(normalize_name "$raw")
+    if [[ $type != auto ]]; then
+        name="$type/${name#*/}"
+    fi
+    validate_name "$name"
+
+    if [[ -n $upstream ]]; then
+        printf 'git-branch-move-ai: %s is pushed as %s, so it is not renamed here:\n' "$current" "$upstream"
+        printf '  git branch -m %s %s\n' "$current" "$name"
+        printf '  git push %s :%s\n' "${upstream%%/*}" "$current"
+        printf '  git push -u %s %s\n' "${upstream%%/*}" "$name"
+        return 0
+    fi
+
+    git -C "$repo_root" branch -m "$current" "$name"
+    printf 'git-branch-move-ai: renamed %s to %s\n' "$current" "$name"
+}
+
+main "$@"

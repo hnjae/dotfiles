@@ -146,6 +146,7 @@ typeset -g forgit_revert_commit="grv" # default: `grc`
 ######################################################
 alias gb="git branch"
 alias gbm="git branch --move"
+alias gbmi="git-branch-move-ai"
 
 alias gba="git branch --all"
 alias gbnm="git branch --no-merged"
