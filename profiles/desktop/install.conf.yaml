@@ -19,6 +19,9 @@
       path: home+.claude-ccx/*
     ~/.var/app/io.mpv.Mpv/config/mpv:
       path: ~/.config/mpv
+    ~/.paseo:
+      glob: true
+      path: home+.paseo/*
 - shell:
     - description: Configure removed MIME associations
       command: _install/mimeapps/configure_removed_associations.py
