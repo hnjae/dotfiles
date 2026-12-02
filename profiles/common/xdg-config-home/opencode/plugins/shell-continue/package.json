@@ -1,0 +1,17 @@
+{
+  "name": "opencode-shell-continue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode V2 plugin that starts a model turn when a session shell command finishes.",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.0.12"
+  }
+}
