@@ -14,6 +14,8 @@ const execFileAsync = promisify(execFile);
 let root;
 let baseEnv;
 let hook;
+let command;
+let reports;
 
 beforeEach(async () => {
   const temporary = join(tmpdir(), "opencode");
@@ -29,6 +31,8 @@ beforeEach(async () => {
   baseEnv.DIRENV_CONFIG = join(root, "config", "direnv");
   await mkdir(baseEnv.DIRENV_CONFIG, { recursive: true });
 
+  command = undefined;
+  reports = [];
   await plugin.setup({
     location: { directory: root },
     shell: {
@@ -36,6 +40,18 @@ beforeEach(async () => {
         expect(name).toBe("create.before");
         hook = callback;
         return { async dispose() {} };
+      },
+    },
+    command: {
+      async transform(callback) {
+        callback({ add: (definition) => (command = definition) });
+        return { async dispose() {} };
+      },
+    },
+    session: {
+      async synthetic(input) {
+        reports.push(input);
+        return {};
       },
     },
   });
@@ -53,6 +69,52 @@ async function project(name, contents, approved = true) {
     await execFileAsync("direnv", ["allow", directory], { env: baseEnv });
   }
   return directory;
+}
+
+async function git(directory, args) {
+  await execFileAsync(
+    "git",
+    [
+      "-c",
+      "user.name=test",
+      "-c",
+      "user.email=test@example.com",
+      "-c",
+      "commit.gpgsign=false",
+      ...args,
+    ],
+    { cwd: directory, env: baseEnv },
+  );
+}
+
+async function repository(name, contents, approved = true) {
+  const directory = await project(name, contents, approved);
+  await git(directory, ["init", "-q", "-b", "main"]);
+  await git(directory, ["add", ".envrc"]);
+  await git(directory, ["commit", "-qm", "init"]);
+  return directory;
+}
+
+async function worktree(directory, name) {
+  const checkout = join(root, name);
+  await git(directory, ["worktree", "add", "-q", checkout]);
+  return checkout;
+}
+
+async function withProcessEnv(overrides, body) {
+  const saved = Object.keys(overrides).map((key) => [key, process.env[key]]);
+  for (const [key, value] of Object.entries(overrides)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  try {
+    return await body();
+  } finally {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 }
 
 async function environment(cwd, env = baseEnv) {
@@ -153,6 +215,92 @@ test("rejects unapproved and failing envrc files without exposing their output",
     expect(error.message).toContain("Could not load direnv");
     expect(error.message).not.toContain("SECRET_TEST_VALUE");
   }
+});
+
+test("leaves a worktree blocked when no checkout approves its envrc", async () => {
+  const directory = await repository(
+    "repo",
+    "export OPENCODE_DIRENV_WORKTREE=blocked\n",
+    false,
+  );
+  const checkout = await worktree(directory, "checkout");
+  await expect(environment(checkout)).rejects.toThrow("direnv allow");
+});
+
+test("approves a worktree whose envrc matches an approved checkout", async () => {
+  const directory = await repository(
+    "repo",
+    'export OPENCODE_DIRENV_WORKTREE="loaded"\n',
+  );
+  const checkout = await worktree(directory, "checkout");
+  expect((await environment(checkout)).OPENCODE_DIRENV_WORKTREE).toBe("loaded");
+});
+
+test("approves a nested worktree envrc at the same relative path", async () => {
+  const directory = await project("repo", "export OPENCODE_DIRENV_ROOT=1\n");
+  await mkdir(join(directory, "app"), { recursive: true });
+  await writeFile(
+    join(directory, "app", ".envrc"),
+    'export OPENCODE_DIRENV_NESTED="loaded"\n',
+  );
+  await execFileAsync("direnv", ["allow", join(directory, "app")], {
+    env: baseEnv,
+  });
+  await git(directory, ["init", "-q", "-b", "main"]);
+  await git(directory, ["add", "."]);
+  await git(directory, ["commit", "-qm", "init"]);
+  const checkout = await worktree(directory, "checkout");
+  expect(
+    (await environment(join(checkout, "app"))).OPENCODE_DIRENV_NESTED,
+  ).toBe("loaded");
+});
+
+test("keeps a worktree blocked when its envrc differs from the approved checkout", async () => {
+  const directory = await repository(
+    "repo",
+    "export OPENCODE_DIRENV_WORKTREE=approved\n",
+  );
+  const checkout = await worktree(directory, "checkout");
+  await writeFile(
+    join(checkout, ".envrc"),
+    "export OPENCODE_DIRENV_WORKTREE=changed\n",
+  );
+  await expect(environment(checkout)).rejects.toThrow("direnv allow");
+});
+
+test("keeps a worktree blocked when the matching checkout is denied", async () => {
+  const directory = await repository(
+    "repo",
+    "export OPENCODE_DIRENV_WORKTREE=denied\n",
+  );
+  await execFileAsync("direnv", ["deny", directory], { env: baseEnv });
+  const checkout = await worktree(directory, "checkout");
+  await expect(environment(checkout)).rejects.toThrow("direnv allow");
+});
+
+test("approves the location's envrc from the direnv-allow command", async () => {
+  await writeFile(
+    join(root, ".envrc"),
+    'export OPENCODE_DIRENV_COMMAND="loaded"\n',
+  );
+  await expect(environment(root)).rejects.toThrow("direnv allow");
+
+  const execute = () =>
+    command.execute({
+      sessionID: "ses_test",
+      prompt: { text: "" },
+      delivery: "queue",
+    });
+  await withProcessEnv(baseEnv, execute);
+  expect(reports.at(-1)).toMatchObject({
+    description: "direnv",
+    resume: false,
+    text: expect.stringContaining(join(root, ".envrc")),
+  });
+  expect((await environment(root)).OPENCODE_DIRENV_COMMAND).toBe("loaded");
+
+  await withProcessEnv(baseEnv, execute);
+  expect(reports.at(-1).text).toContain("already approves");
 });
 
 test("leaves a clean directory's environment unchanged", async () => {
