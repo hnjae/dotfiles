@@ -6,12 +6,44 @@ smart_approve_available = true
 applied_migrations = [
   "bash_read_only_defaults_v1",
 ]
+enable_telemetry = false
+enable_update_checks = false
+auto_compact_threshold = 400000
+enable_notifications = true
+keep_awake = true
+include_commit_signature = false
+cursor_blink = false
 models = [
   { thinking = "high", alias = "zai-glm-5-3-flash" },
   { thinking = "high", alias = "deepseek-v4-1-flash-1017" },
 ]
-mcp_servers = [
-  { name = "semble", transport = "stdio", command = "semble-mcp" },
+
+[[mcp_servers]]
+name = "semble"
+transport = "stdio"
+command = "semble-mcp"
+
+[[mcp_servers]]
+url = "https://mcp.mdn.mozilla.net/"
+name = "mdn"
+transport = "streamable-http"
+
+[[mcp_servers]]
+url = "https://mcp.context7.com/mcp"
+name = "context7"
+transport = "streamable-http"
+
+[[mcp_servers]]
+url = "https://mcp.deepwiki.com/mcp"
+name = "deepwiki"
+transport = "streamable-http"
+
+[[mcp_servers]]
+name = "nixos"
+transport = "stdio"
+command = "uvx"
+args = [
+  "mcp-nixos",
 ]
 
 [tools.bash]
