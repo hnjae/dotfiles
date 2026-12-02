@@ -23,8 +23,9 @@ path = [
 
   # Rewritten by their own application, so a header would be dropped on the next save.
   "**/xdg-config-home/*",
-  "**/xdg-config-home/fcitx5/config",
-  "**/xdg-config-home/fcitx5/profile",
+  "**/xdg-config-home+fcitx5/config",
+  "**/xdg-config-home+fcitx5@seed/profile",
+  "**/xdg-config-home@seed/kactivitymanagerdrc",
   "**/xdg-data-home/konsole/*.colorscheme",
   "**/xdg-data-home/konsole/*.profile",
   "**/xdg-data-home/kxmlgui5/**/*.rc",

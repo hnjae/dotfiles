@@ -9,8 +9,7 @@
 # (0755); every other synced file is owner-only (0600). Directories created
 # below an anchor are 0700, while anchor roots keep their existing mode.
 #
-# Anchors resolve to the fixed defaults used by install.conf.yaml. The
-# dotfiles repository does not honor XDG environment overrides.
+# Anchors resolve through lib/sh/anchor.sh.
 
 set -eu
 
@@ -18,6 +17,8 @@ set -eu
 
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)" >/dev/null 2>&1
 profile_dir="$(dirname "$script_dir")"
+# shellcheck source=SCRIPTDIR/../../../lib/sh/anchor.sh
+. "$script_dir/../../../lib/sh/anchor.sh"
 cd "$profile_dir"
 
 umask 077
@@ -40,16 +41,6 @@ trap 'exit 1' HUP INT TERM
 die() {
     printf 'ERROR: %s\n' "$*" >&2
     exit 1
-}
-
-anchor_root() {
-    case "$1" in
-    home) printf '%s\n' "$HOME" ;;
-    xdg-config-home) printf '%s\n' "$HOME/.config" ;;
-    xdg-data-home) printf '%s\n' "$HOME/.local/share" ;;
-    xdg-bin-home) printf '%s\n' "$HOME/.local/bin" ;;
-    *) return 1 ;;
-    esac
 }
 
 file_mode() {
@@ -120,14 +111,7 @@ for src_root in ./*@sync; do
     anchor=${name%%+*}
     root=$(anchor_root "$anchor") || die "unknown @sync anchor: $src_root"
 
-    subpath=${name#"$anchor"}
-    subpath=${subpath#+}
-    if [ "$subpath" != "" ]; then
-        subpath=$(printf '%s' "$subpath" | tr '+' '/')
-        target_root=$root/$subpath
-    else
-        target_root=$root
-    fi
+    target_root=$(link_target "$name")
 
     invalid=$(find "$src_root" -mindepth 1 ! -type d ! -type f -print -quit)
     if [ "$invalid" != "" ]; then
