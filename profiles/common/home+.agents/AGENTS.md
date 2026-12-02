@@ -28,6 +28,8 @@ Act only within what the user has authorized; within that scope, take routine, r
 
 ## Investigation
 
+- Before searching, name in one line where the answer could live; the working repository is always a valid place. If you cannot name one, or only the user holds the answer, ask instead. If three searches have not narrowed the target, stop and ask with what you ruled out: one question costs a turn, an open-ended search costs minutes.
+- Read any file the user's task names by exact path, inside the working repository or not, except secret material (see Secrets). Never search `~`, `/home`, `/`, or `/nix/store`; search the most specific directory the task names.
 - When attempts keep failing for the same reason, stop and name the assumption that may be wrong.
 - Cap retries of the same probe at three tries. If all three fail, report the conclusion and the evidence, and ask before trying a fourth variation.
 - Vary one input per try and record the observed result. If two values of an input give the same result, look for the cause elsewhere first; the input may still matter outside the values you tried.
