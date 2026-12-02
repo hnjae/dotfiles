@@ -41,20 +41,20 @@ Output rules:
 
 usage() {
     cat >&2 <<'EOF'
-Usage: git-commit-llm <type|auto> [scope|auto]
+Usage: git-commit-ai <type|auto> [scope|auto]
 
   type   feat|fix|refactor|docs|test|style|perf|build|ci|chore, or auto
   scope  a scope name, or auto to let the model choose one
 
 Examples:
-  git-commit-llm feat
-  git-commit-llm feat auth
-  git-commit-llm auto auto
+  git-commit-ai feat
+  git-commit-ai feat auth
+  git-commit-ai auto auto
 EOF
 }
 
 die() {
-    printf 'git-commit-llm: %s\n' "$*" >&2
+    printf 'git-commit-ai: %s\n' "$*" >&2
     exit 1
 }
 
@@ -99,7 +99,7 @@ request_message() {
         --write-out '%{http_code}'
         --header @-
         --header 'Content-Type: application/json'
-        --header 'X-Title: git-commit-llm'
+        --header 'X-Title: git-commit-ai'
         --data-binary "@$tmpdir/request.json"
         "$endpoint"
     )
@@ -109,7 +109,7 @@ request_message() {
         die 'the OpenRouter request failed'
 
     if [[ $http_code != 200 ]]; then
-        printf 'git-commit-llm: OpenRouter returned HTTP %s\n' "$http_code" >&2
+        printf 'git-commit-ai: OpenRouter returned HTTP %s\n' "$http_code" >&2
         jq -r '.error.message? // empty' "$tmpdir/response.json" >&2 2>/dev/null || true
         exit 1
     fi
@@ -139,7 +139,7 @@ commit_staged() {
         return "$status"
     fi
 
-    printf 'git-commit-llm: staging files modified by a hook and retrying:\n' >&2
+    printf 'git-commit-ai: staging files modified by a hook and retrying:\n' >&2
     printf '  %s\n' "${touched[@]}" >&2
 
     git -C "$repo_root" add -- "${touched[@]}" || return $?
@@ -233,7 +233,7 @@ main() {
         fi
     done
 
-    tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/git-commit-llm.XXXXXX") || die 'cannot create a temporary directory'
+    tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/git-commit-ai.XXXXXX") || die 'cannot create a temporary directory'
     trap 'rm -rf "$tmpdir"' EXIT
 
     build_context

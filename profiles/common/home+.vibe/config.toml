@@ -1,23 +1,17 @@
 vim_keybindings = true
-
 theme = "mistral-dark"
+active_model = "deepseek-v4-1-flash-1017"
+applied_migrations = [
+  "bash_read_only_defaults_v1",
+]
+models = [
+  { thinking = "high", alias = "zai-glm-5-3-flash" },
+]
 
-active_model = "zai-glm-5-3-flash"
-
-applied_migrations = ["bash_read_only_defaults_v1"]
-
-[[models]]
-thinking = "high"
-alias = "zai-glm-5-3-flash"
-
-# sensitive pattern lists mirror maki's secrets_guard.lua (which mirrors
-# cc-safety-net's secret rules) plus the user AGENTS.md secret list.
-# The same list is repeated across the four tool tables below; keep in sync.
-# Glob match is right-anchored, case-insensitive; a leading-/ pattern is
-# matched in full against the absolute path.
 [tools.bash]
 allowlist = [
   "agent-browser",
+  "awk",
   "basename",
   "cat",
   "cd",
@@ -26,6 +20,7 @@ allowlist = [
   "cp",
   "cut",
   "date",
+  "df",
   "diff",
   "dirname",
   "du",
@@ -34,9 +29,13 @@ allowlist = [
   "find",
   "fmt",
   "fold",
+  "free",
+  "git branch",
   "git diff",
   "git log",
+  "git remote",
   "git rev-parse --git-dir <redirect>",
+  "git show",
   "git status",
   "grep",
   "head",
@@ -53,6 +52,7 @@ allowlist = [
   "pwd",
   "python3",
   "readlink",
+  "rg",
   "sed",
   "sha1sum",
   "sha256sum",
@@ -70,13 +70,6 @@ allowlist = [
   "wc",
   "which",
   "whoami",
-  "rg",
-  "awk",
-  "df",
-  "free",
-  "git show",
-  "git branch",
-  "git remote",
 ]
 sensitive_file_patterns = [
   "**/.env",
