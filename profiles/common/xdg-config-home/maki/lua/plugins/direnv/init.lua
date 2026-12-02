@@ -18,10 +18,11 @@
 -- transcript header.
 --
 -- The directory is the call's `workdir`, a leading `cd <dir> &&`, or the
--- session's cwd. A `cd` later in the command does not reload it.
+-- session's cwd. A `cd` later in the command does not reload it. A call
+-- inside the directory direnv already loaded into maki's own environment is
+-- left alone: the child inherits it.
 
 local EXPORT_TIMEOUT_MS = 60000
-local EXPORT_TTL_SECS = 600
 local SOURCE_PREFIX = "source "
 
 if not maki.fn.executable("direnv") then
@@ -58,6 +59,45 @@ end
 
 local function quote(text)
   return "'" .. text:gsub("'", "'\\''") .. "'"
+end
+
+-- maki inherits the env of the shell that started it, so a call inside the
+-- directory direnv already loaded needs no export. A .envrc between the call
+-- and that directory is a different environment, so it still gets one.
+local function inherited_dir()
+  local raw = maki.uv.os_getenv("DIRENV_DIR")
+  if not raw or raw == "" then
+    return nil
+  end
+  if raw:sub(1, 1) == "-" then
+    raw = raw:sub(2)
+  end
+  if raw == "" then
+    return nil
+  end
+  return maki.fs.normalize(raw)
+end
+
+local loaded_dir = inherited_dir()
+
+local function already_loaded(dir)
+  if not loaded_dir then
+    return false
+  end
+  if dir == loaded_dir then
+    return true
+  end
+  if dir:sub(1, #loaded_dir + 1) ~= loaded_dir .. "/" then
+    return false
+  end
+  local current = dir
+  while current and #current > #loaded_dir do
+    if maki.fs.metadata(maki.fs.joinpath(current, ".envrc")) then
+      return false
+    end
+    current = maki.fs.dirname(current)
+  end
+  return true
 end
 
 local PLAIN_CD = "^%s*cd%s+([%w%._/~%-]+)%s*&&%s*(.+)$"
@@ -141,21 +181,6 @@ local function export_env(dir)
   return table.concat(lines, "\n") .. "\n"
 end
 
-local function prune(dir)
-  local entries = maki.fs.dir(dir)
-  if not entries then
-    return
-  end
-  local now = os.time()
-  for _, entry in ipairs(entries) do
-    local path = maki.fs.joinpath(dir, entry[1])
-    local meta = maki.fs.metadata(path)
-    if meta and meta.is_file and meta.mtime and now - meta.mtime > EXPORT_TTL_SECS then
-      maki.fs.rm(path)
-    end
-  end
-end
-
 local function create_private(path)
   local id = maki.fn.jobstart({ "bash", "-c", "umask 077; : > " .. quote(path) })
   if not id then
@@ -171,7 +196,6 @@ local function write_env(ctx, text)
     return nil, err
   end
   maki.fs.mkdir(dir, { parents = true })
-  prune(dir)
   seq = seq + 1
   local path = maki.fs.joinpath(dir, ("call-%d.sh"):format(seq))
   -- The state directories are 0755, and an .envrc can export secrets, so the
@@ -201,7 +225,7 @@ maki.api.set_slot("tool.bash.input", function(prev, input, ctx)
     return prev(input, ctx)
   end
   local dir, command, workdir = resolve(input, ctx)
-  if not dir then
+  if not dir or already_loaded(dir) then
     return prev(input, ctx)
   end
   local text, err = export_env(dir)

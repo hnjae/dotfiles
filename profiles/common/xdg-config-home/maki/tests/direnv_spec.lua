@@ -19,6 +19,7 @@ local function new_maki(overrides)
     notes = {},
     jobs = {},
     writes = {},
+    envrc = {},
     exported = "export FOO=$'bar'\n",
     exit_code = 0,
   }
@@ -37,7 +38,17 @@ local function new_maki(overrides)
     if state.missing == path then
       return nil
     end
-    return { is_file = true, is_dir = true, mtime = os.time() }
+    if path:match("%.envrc$") then
+      return state.envrc[path] and { is_file = true } or nil
+    end
+    return { is_file = true, is_dir = true }
+  end
+  function fs.dirname(path)
+    local parent = path:match("^(.*)/[^/]*$")
+    if not parent or parent == "" then
+      return nil
+    end
+    return parent
   end
   function fs.dir()
     return {}
@@ -102,6 +113,11 @@ local function new_maki(overrides)
     uv = {
       os_homedir = function()
         return HOME
+      end,
+      os_getenv = function(name)
+        if name == "DIRENV_DIR" then
+          return state.direnv_dir
+        end
       end,
     },
   }
@@ -175,6 +191,34 @@ case("takes the directory from a leading cd and keeps the command", function()
   eq(state.jobs[1].opts.cwd, CALL_DIR .. "/sub", "export cwd")
   eq(out.workdir, "sub", "workdir")
   eq(out.command, "source '" .. state.writes[1][1] .. "'; make test", "command")
+end)
+
+case("leaves a call alone inside the environment direnv already loaded", function()
+  local state = new_maki({ direnv_dir = "-" .. CALL_DIR })
+  local out = run(load(state), "git status")
+  eq(out.command, "git status", "command")
+  eq(#state.jobs, 0, "jobs")
+end)
+
+case("leaves a subdirectory of that environment alone", function()
+  local state = new_maki({ direnv_dir = CALL_DIR })
+  local out = run(load(state), "make", { workdir = "sub" })
+  eq(out.command, "make", "command")
+  eq(#state.jobs, 0, "jobs")
+end)
+
+case("exports when a nested .envrc starts a new environment", function()
+  local state = new_maki({ direnv_dir = CALL_DIR })
+  state.envrc[CALL_DIR .. "/sub/.envrc"] = true
+  local out = run(load(state), "make", { workdir = "sub" })
+  match(out.command, "^source '", "command")
+  eq(state.jobs[1].opts.cwd, CALL_DIR .. "/sub", "export cwd")
+end)
+
+case("exports for a directory outside that environment", function()
+  local state = new_maki({ direnv_dir = "/elsewhere" })
+  local out = run(load(state), "make", { workdir = "sub" })
+  match(out.command, "^source '", "command")
 end)
 
 case("leaves a command untouched when its directory is gone", function()
