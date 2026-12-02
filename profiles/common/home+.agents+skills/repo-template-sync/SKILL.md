@@ -42,7 +42,7 @@ Everything else is core and always on, including taplo. The environment is `deve
 
 ## Environment contract
 
-The tool list lives in one place, the `packages` list of `shell-nix/shell.nix.tmpl`, embedded in the dev shell itself. The dev shell must contain every package of the rendered list, together with the repository's own packages in the same list, and run `prek install --quiet` when it starts (`shellHook`; `enterShell` in devenv). A Rust toolchain the repository already supplies (`rust-overlay`, `fenix`, devenv's `languages.rust`) meets the `rust` entries when it provides the same executables (`cargo`, `cargo-clippy`, `rustc`, `rustfmt`, `cc`).
+The tool list lives in one place, the `packages` list of `shell-nix/shell.nix.tmpl`, embedded in the dev shell itself. The dev shell must contain every package of the rendered list, together with the repository's own packages in the same list, and run `prek install --force --quiet` when it starts (`shellHook`; `enterShell` in devenv). `--force` removes a `<hook>.legacy` file left by an earlier install; without it prek runs that file as a legacy hook, and when it is itself a prek shim the commit aborts with "migration mode". A Rust toolchain the repository already supplies (`rust-overlay`, `fenix`, devenv's `languages.rust`) meets the `rust` entries when it provides the same executables (`cargo`, `cargo-clippy`, `rustc`, `rustfmt`, `cc`).
 
 `shell.nix` is a starting point for new `shell-nix` repositories; an existing one keeps its own structure and only gains the missing packages and the hook. A `flake` repository creates no `shell.nix`: render the same template for its list and hook, and put them in the devShell of its own `flake.nix`:
 
@@ -53,7 +53,7 @@ devShells.default = pkgs.mkShellNoCC {
   ];
   shellHook = # sh
     ''
-      prek install --quiet
+      prek install --force --quiet
     '';
 };
 ```
@@ -66,7 +66,7 @@ Where the devShell goes in a flake repository:
 - In a plain flake, it is `devShells.<system>.default`.
 - When adding it would make `flake.nix` large, propose splitting the flake into files under `nix/`, imported from `flake.nix`, as a difference of its own in the Sync review; split it only on approval.
 
-A `devenv` repository creates no `shell.nix` and adds no devShell to `flake.nix`: render the same template, add the list to `packages` in the `devenv.nix` that defines the shared shell (follow `imports` in `devenv.yaml` to find it), and put `prek install --quiet` in `enterShell`.
+A `devenv` repository creates no `shell.nix` and adds no devShell to `flake.nix`: render the same template, add the list to `packages` in the `devenv.nix` that defines the shared shell (follow `imports` in `devenv.yaml` to find it), and put `prek install --force --quiet` in `enterShell`.
 
 ## Justfile contract
 
@@ -205,7 +205,7 @@ A difference the user has declined will come up again on the next run: that is e
     3. Run `nix flake lock` so the lock file drops the inputs.
     4. Point a `formatter` output at `pkgs.treefmt`.
 - In a `devenv` repository, the same tools come from devenv's `git-hooks` and `treefmt` options, with their inputs in `devenv.yaml`, and they generate `.pre-commit-config.yaml` and `treefmt.toml` (often gitignored). Compare the generated files, but treat them as legacy output, not as the repository's own config. The migration is the same difference of its own, with these changes: remove the options and inputs, run `devenv update` instead of `nix flake lock` so `devenv.lock` drops the inputs, and remove the generated files from `.gitignore` so the new `prek.toml` and `treefmt.toml` are tracked.
-- Make the dev shell meet the environment contract: add the missing template packages to its `packages` list and keep the repository's own entries. If `.git/hooks/` holds hook scripts that prek did not write (left by pre-commit, git-hooks.nix, or `cog install-hook`), report them as a difference in the Sync review; once approved, run `prek install --force` once, because a plain `prek install` keeps the old hooks running alongside its own.
+- Make the dev shell meet the environment contract: add the missing template packages to its `packages` list and keep the repository's own entries. If `.git/hooks/` holds hook scripts that prek did not write (left by pre-commit, git-hooks.nix, or `cog install-hook`), report them as a difference in the Sync review; once approved, enter the dev shell, whose hook runs `prek install --force`, or run it once. A plain `prek install` keeps the old hooks running alongside its own.
 
 ## Verify
 

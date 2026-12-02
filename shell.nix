@@ -12,6 +12,6 @@ pkgs.mkShellNoCC {
   packages = import ./nix/dev-tools.nix pkgs;
   shellHook = # sh
     ''
-      prek install --quiet
+      prek install --force --quiet
     '';
 }
