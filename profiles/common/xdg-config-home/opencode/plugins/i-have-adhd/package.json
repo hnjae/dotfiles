@@ -1,0 +1,17 @@
+{
+  "name": "opencode-i-have-adhd",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode V2 plugin that keeps the i-have-adhd skill in the system prompt.",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.0.12"
+  }
+}
