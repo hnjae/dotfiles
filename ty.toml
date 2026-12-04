@@ -1,0 +1,5 @@
+[environment]
+root = ["./lib/agent-skills/src"]
+
+[src]
+include = ["lib/agent-skills/src", "lib/agent-skills/tests"]

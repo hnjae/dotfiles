@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import shutil
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NoReturn
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
-def fail(message: str) -> None:
+def fail(message: str) -> NoReturn:
     """Print an error and stop.
 
     Raises:

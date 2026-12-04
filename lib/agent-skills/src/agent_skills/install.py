@@ -30,6 +30,7 @@ from .store import installed, prune, read_state, write_state
 
 if TYPE_CHECKING:
     import argparse
+    from collections.abc import Generator
 
 
 def install(
@@ -68,7 +69,7 @@ def install(
 
 
 @contextmanager
-def staging(paths: Paths) -> object:
+def staging(paths: Paths) -> Generator[None, None, None]:
     """Move the global directory aside while the CLI installs into it.
 
     The CLI treats `~/.agents/skills` as its canonical store. The live
