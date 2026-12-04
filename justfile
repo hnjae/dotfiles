@@ -97,6 +97,10 @@ agent-skills-update:
 agent-skills-restore:
     profiles/common/_install/agent-skills.py restore
 
+[group('skills')]
+agent-skills-test:
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=lib/agent-skills/src python3 -m pytest -p no:cacheprovider lib/agent-skills/tests
+
 [group('nvim')]
 nvim-plugin-sync:
     lib/nvim-plugin-sync.sh

@@ -1,0 +1,245 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+"""Fetch pinned skills, stage them, and update the store."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from contextlib import contextmanager
+from typing import TYPE_CHECKING
+
+from .files import fail, remove_path
+from .manifest import (
+    block_key,
+    block_text,
+    groups,
+    provenance,
+    read_manifest,
+    resolve_commit,
+    source_url,
+    split_blocks,
+    write_manifest,
+)
+from .models import Skill, Source
+from .paths import BUNX, CLI, Paths
+from .skills import sync_exposure
+from .store import installed, prune, read_state, write_state
+
+if TYPE_CHECKING:
+    import argparse
+
+
+def install(
+    source: Source,
+    path: str | None,
+    names: list[str],
+    *,
+    dry_run: bool,
+) -> bool:
+    """Fetch one source group through the CLI into the staging directory.
+
+    Returns:
+        Whether every skill was installed.
+    """
+    where = source.repo + (f"/{path}" if path else "")
+    if dry_run:
+        print(f"would install {', '.join(names)} from {where}")
+        return True
+    command = [
+        BUNX,
+        CLI,
+        "add",
+        source_url(source, path),
+        "-s",
+        *names,
+        "-g",
+        "-a",
+        "universal",
+        "-y",
+    ]
+    print(f"installing {', '.join(names)} from {where}@{source.commit[:10]}")
+    if subprocess.run(command, check=False).returncode != 0:
+        print(f"failed: {where}", file=sys.stderr)
+        return False
+    return True
+
+
+@contextmanager
+def staging(paths: Paths) -> object:
+    """Move the global directory aside while the CLI installs into it.
+
+    The CLI treats `~/.agents/skills` as its canonical store. The live
+    directory is a link farm owned by `sync`, so it must not be written
+    through. The backup is restored after the installed directories move to
+    the store.
+
+    Yields:
+        Control while the global directory is held in the backup.
+    """
+    backup = paths.global_dir.with_name("skills.bak")
+    if backup.exists() or backup.is_symlink():
+        remove_path(backup)
+    if paths.global_dir.exists() or paths.global_dir.is_symlink():
+        if paths.global_dir.is_symlink():
+            paths.global_dir.unlink()
+        else:
+            paths.global_dir.rename(backup)
+    try:
+        yield
+    finally:
+        if paths.global_dir.exists() or paths.global_dir.is_symlink():
+            remove_path(paths.global_dir)
+        if backup.exists() or backup.is_symlink():
+            backup.rename(paths.global_dir)
+
+
+def move_installed(paths: Paths, names: list[str]) -> None:
+    """Move freshly installed skills from the staging directory to the store."""
+    paths.store.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        source = paths.global_dir / name
+        if not (source / "SKILL.md").is_file():
+            fail(f"the CLI did not install {name}")
+        destination = paths.store / name
+        remove_path(destination)
+        shutil.move(str(source), str(destination))
+
+
+def pending_installs(
+    paths: Paths,
+    sources: list[Source],
+    state: dict[str, dict[str, str | None]],
+    *,
+    force: bool,
+) -> list[tuple[Source, str | None, list[str]]]:
+    """Return the source groups whose skills need installing.
+
+    Returns:
+        A tuple of source, subpath, and skill names for each pending group.
+    """
+    todo: list[tuple[Source, str | None, list[str]]] = []
+    for source in sources:
+        for path, names in groups(source).items():
+            origin = provenance(source, path)
+            pending = [
+                name
+                for name in names
+                if force
+                or not installed(paths, name)
+                or (name in state and state[name] != origin)
+            ]
+            if pending:
+                todo.append((source, path, pending))
+    return todo
+
+
+def run_installs(
+    paths: Paths,
+    todo: list[tuple[Source, str | None, list[str]]],
+    state: dict[str, dict[str, str | None]],
+) -> bool:
+    """Install pending groups in one staging window.
+
+    Returns:
+        Whether every group installed.
+    """
+    if not todo:
+        return True
+    with staging(paths):
+        for source, path, names in todo:
+            if not install(source, path, names, dry_run=False):
+                return False
+            for name in names:
+                state[name] = provenance(source, path)
+            move_installed(paths, names)
+    return True
+
+
+def restore(paths: Paths, args: argparse.Namespace) -> int:
+    """Install what the manifest lists, prune the store, then sync exposure.
+
+    Returns:
+        The process exit status.
+    """
+    all_sources = read_manifest(paths)
+    listed = {skill.name for source in all_sources for skill in source.skills}
+    sources = all_sources
+    if args.repo:
+        unknown = sorted(
+            set(args.repo) - {source.repo for source in all_sources}
+        )
+        if unknown:
+            fail("not in the manifest: " + ", ".join(unknown))
+        sources = [
+            source for source in all_sources if source.repo in args.repo
+        ]
+
+    state = read_state(paths)
+    todo = pending_installs(paths, sources, state, force=args.force)
+    if args.dry_run:
+        for source, path, names in todo:
+            install(source, path, names, dry_run=True)
+        return 0
+    if not run_installs(paths, todo, state):
+        return 1
+
+    if not args.repo:
+        removed = prune(paths, listed, dry_run=False)
+        if removed:
+            print(f"removed {len(removed)} unlisted: {' '.join(removed)}")
+    write_state(
+        paths,
+        {name: value for name, value in state.items() if name in listed},
+    )
+    sync_exposure(paths)
+    return 0
+
+
+def add(paths: Paths, args: argparse.Namespace) -> int:
+    """Install skills from a repository and append them to the manifest.
+
+    Returns:
+        The process exit status.
+    """
+    sources = read_manifest(paths)
+    existing = {
+        skill.name
+        for source in sources
+        if source.repo == args.repo
+        for skill in source.skills
+    }
+    clash = sorted(existing & set(args.skill))
+    if clash:
+        fail(f"{args.repo} already lists: {', '.join(clash)}")
+    source = Source(
+        repo=args.repo,
+        commit=resolve_commit(args.repo, args.ref or "HEAD"),
+        skills=tuple(Skill(name) for name in args.skill),
+        path=args.path,
+        ref=args.ref,
+    )
+    if args.dry_run:
+        print(block_text(source))
+        return 0
+    with staging(paths):
+        if not install(source, args.path, args.skill, dry_run=False):
+            return 1
+        move_installed(paths, args.skill)
+    state = read_state(paths)
+    for name in args.skill:
+        state[name] = provenance(source, args.path)
+    write_state(paths, state)
+    preamble, blocks = split_blocks(paths.manifest.read_text(encoding="utf-8"))
+    blocks.append(block_text(source))
+    blocks.sort(key=block_key)
+    write_manifest(paths, preamble, blocks)
+    read_manifest(paths)
+    sync_exposure(paths)
+    print(
+        f"recorded {', '.join(args.skill)} in {paths.manifest}; "
+        "add the name to an exposure list to use it"
+    )
+    return 0

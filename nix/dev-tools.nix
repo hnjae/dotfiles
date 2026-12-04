@@ -10,6 +10,7 @@ pkgs: with pkgs; [
   nixf-diagnose
   nixfmt
   prek
+  (python3.withPackages (ps: [ ps.pytest ]))
   reuse
   ruff
   rumdl

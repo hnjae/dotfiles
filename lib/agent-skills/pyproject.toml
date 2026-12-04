@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-skills"
+version = "0.1.0"
+description = "Manage the agent skill store and per-agent exposure"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-or-later" }
+
+[project.scripts]
+agent-skills = "agent_skills.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

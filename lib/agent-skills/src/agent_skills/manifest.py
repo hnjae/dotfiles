@@ -1,0 +1,244 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+"""Parse and rewrite the skills.toml manifest."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import tomllib
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from .files import fail, write_text
+from .models import Skill, Source
+from .paths import (
+    COMMIT_RE,
+    HEADING,
+    NAME_RE,
+    REPO_RE,
+    Paths,
+)
+
+if TYPE_CHECKING:
+    import argparse
+
+
+def check_path(repo: str, path: str) -> None:
+    """Reject a subpath that could escape the repository."""
+    if path.startswith("/") or ".." in Path(path).parts:
+        fail(f"bad path for {repo}: {path!r}")
+
+
+def read_manifest(paths: Paths) -> list[Source]:
+    """Parse and validate skills.toml.
+
+    Returns:
+        The validated sources.
+    """
+    if not paths.manifest.is_file():
+        fail(f"no manifest at {paths.manifest}")
+    raw = tomllib.loads(paths.manifest.read_text(encoding="utf-8"))
+    sources = []
+    for block in raw.get("source", []):
+        repo = str(block.get("repo", ""))
+        if not REPO_RE.match(repo):
+            fail(f"bad repo {repo!r}; expected owner/name")
+        commit = str(block.get("hash", ""))
+        if not COMMIT_RE.match(commit):
+            fail(f"bad hash for {repo}: {commit!r}")
+        path = block.get("path")
+        if path is not None:
+            check_path(repo, str(path))
+            path = str(path)
+        skills = []
+        for entry in block.get("skills", []):
+            if isinstance(entry, str):
+                skills.append(Skill(entry))
+                continue
+            inner = entry.get("path")
+            if inner is not None:
+                check_path(repo, str(inner))
+            skills.append(Skill(str(entry["name"]), inner))
+        ref = block.get("ref")
+        sources.append(
+            Source(
+                repo=repo,
+                commit=commit,
+                skills=tuple(skills),
+                path=path,
+                ref=None if ref is None else str(ref),
+            )
+        )
+    validate(sources, paths.authored)
+    return sources
+
+
+def validate(sources: list[Source], authored: Path | None) -> None:
+    """Reject duplicate or reserved skill names."""
+    seen: dict[str, str] = {}
+    for source in sources:
+        for skill in source.skills:
+            if not NAME_RE.match(skill.name):
+                fail(f"bad skill name {skill.name!r} in {source.repo}")
+            owner = seen.get(skill.name)
+            if owner is not None:
+                fail(
+                    f"skill {skill.name!r} is claimed by "
+                    f"{owner} and {source.repo}",
+                )
+            seen[skill.name] = source.repo
+    if authored is None or not authored.is_dir():
+        return
+    authored_names = {entry.name for entry in authored.iterdir()}
+    clash = sorted(authored_names & seen.keys())
+    if clash:
+        fail("skill name collides with an authored skill: " + ", ".join(clash))
+
+
+def groups(source: Source) -> dict[str | None, list[str]]:
+    """Group the skills of a source by the subpath they live under.
+
+    Returns:
+        Skill names keyed by the subpath they live under.
+    """
+    grouped: dict[str | None, list[str]] = {}
+    for skill in source.skills:
+        key = skill.path if skill.path is not None else source.path
+        grouped.setdefault(key, []).append(skill.name)
+    return grouped
+
+
+def source_url(source: Source, path: str | None) -> str:
+    """Build the CLI source argument for one subpath of a repository.
+
+    Returns:
+        The source argument for the CLI.
+    """
+    if path:
+        return f"https://github.com/{source.repo}/tree/{source.commit}/{path}"
+    return f"{source.repo}#{source.commit}"
+
+
+def resolve_commit(repo: str, ref: str) -> str:
+    """Resolve a ref to a commit through the remote.
+
+    Returns:
+        The commit SHA the ref points at.
+    """
+    url = f"https://github.com/{repo}.git"
+    for candidate in (ref, f"refs/tags/{ref}"):
+        result = subprocess.run(
+            ["git", "ls-remote", url, candidate],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        rows = [
+            line.split("\t") for line in result.stdout.splitlines() if line
+        ]
+        peeled = [sha for sha, name in rows if name.endswith("^{}")]
+        if peeled:
+            return peeled[0]
+        if rows:
+            return rows[0][0]
+    fail(f"cannot resolve {ref} in {url}")
+    return ""
+
+
+def provenance(
+    source: Source,
+    path: str | None,
+) -> dict[str, str | None]:
+    """Describe where one source group came from.
+
+    Returns:
+        The repo, commit, and subpath of the group.
+    """
+    return {"repo": source.repo, "commit": source.commit, "path": path}
+
+
+def block_text(source: Source) -> str:
+    """Render one manifest block.
+
+    Returns:
+        The rendered manifest block.
+    """
+    lines = [HEADING, f'repo = "{source.repo}"', f'hash = "{source.commit}"']
+    if source.ref:
+        lines.append(f'ref = "{source.ref}"')
+    if source.path:
+        lines.append(f'path = "{source.path}"')
+    names = [skill.name for skill in source.skills]
+    if len(names) == 1:
+        lines.append(f'skills = ["{names[0]}"]')
+    else:
+        lines.append("skills = [")
+        lines.extend(f'  "{name}",' for name in names)
+        lines.append("]")
+    return "\n".join(lines)
+
+
+def split_blocks(text: str) -> tuple[str, list[str]]:
+    """Split the manifest into its preamble and raw blocks.
+
+    Match only a real block header at the start of a line. The manifest keeps
+    commented-out examples as ``# [[source]]``, and splitting on the bare token
+    would turn those comments into empty blocks.
+
+    Returns:
+        The preamble and the raw blocks.
+    """
+    parts = re.split(r"^\[\[source\]\]$", text, flags=re.MULTILINE)
+    preamble = parts[0].rstrip("\n")
+    return preamble, [HEADING + part.rstrip("\n") for part in parts[1:]]
+
+
+def block_key(text: str) -> tuple[str, str]:
+    """Sort key of a raw block: repository, then subpath.
+
+    Returns:
+        The repository and subpath that sort the block.
+    """
+    repo = re.search(r'^repo = "(.*)"$', text, re.MULTILINE)
+    path = re.search(r'^path = "(.*)"$', text, re.MULTILINE)
+    return (repo.group(1) if repo else "", path.group(1) if path else "")
+
+
+def write_manifest(paths: Paths, preamble: str, blocks: list[str]) -> None:
+    """Rewrite the manifest from its parts."""
+    body = "\n\n".join(blocks)
+    write_text(paths.manifest, f"{preamble}\n\n{body}\n")
+
+
+def update(paths: Paths, args: argparse.Namespace) -> int:
+    """Re-resolve the pinned commit of every block, or of the named ones.
+
+    Returns:
+        The process exit status.
+    """
+    preamble, blocks = split_blocks(paths.manifest.read_text(encoding="utf-8"))
+    changed = 0
+    for index, text in enumerate(blocks):
+        repo, _ = block_key(text)
+        if args.repo and repo not in args.repo:
+            continue
+        ref = re.search(r'^ref = "(.*)"$', text, re.MULTILINE)
+        commit = resolve_commit(repo, ref.group(1) if ref else "HEAD")
+        current = re.search(r'^hash = "(.*)"$', text, re.MULTILINE)
+        if current is None:
+            fail(f"block without hash: {repo}")
+        if current.group(1) == commit:
+            continue
+        changed += 1
+        print(f"{repo}: {current.group(1)[:10]} -> {commit[:10]}")
+        blocks[index] = text.replace(current.group(0), f'hash = "{commit}"')
+    if args.dry_run:
+        print(f"{changed} block(s) would change")
+        return 0
+    if changed:
+        write_manifest(paths, preamble, blocks)
+        read_manifest(paths)
+    print(f"{changed} block(s) updated")
+    return 0
