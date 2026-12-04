@@ -38,6 +38,20 @@ disable = [
 require-explanation = true
 require-specific = true
 
+[[linters.exclusions.rules]]
+# Tests are table-driven and repeat literals by design, branch freely, return bare errors from helpers, and write fixtures to temp paths with loose permissions.
+path = '_test\.go$'
+linters = [
+  "cyclop",
+  "dupl",
+  "err113",
+  "funlen",
+  "goconst",
+  "gosec",
+  "maintidx",
+  "wrapcheck",
+]
+
 [issues]
 # 0 is unlimited. The defaults cut the output at 50 issues per linter and keep one issue per line, which hides the rest from whoever fixes them (a nolintlint finding on a line that also has another issue never shows).
 max-issues-per-linter = 0
