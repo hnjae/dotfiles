@@ -74,7 +74,13 @@ export function Activity(props: { sessionID: string; settings: Settings }) {
 
 	return (
 		<Show when={running() && props.settings.activity}>
-			<box height={1} flexShrink={0} paddingLeft={3} flexDirection="row">
+			<box
+				height={1}
+				flexShrink={0}
+				paddingLeft={3}
+				flexDirection="row"
+				marginBottom={1}
+			>
 				<text fg={context.theme.hue.accent[500]}>{glyph()}</text>
 				<text
 					fg={context.theme.text.base}
