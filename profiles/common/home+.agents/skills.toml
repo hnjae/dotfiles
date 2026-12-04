@@ -10,9 +10,10 @@
 # skills = ["ai-slop-thresher"]
 
 [defaults]
-agents = "*"
+agents = { exclude = ["vibe"] }
 
 [[authored]]
+agents = "*"
 skills = [
   "git-commit",
   "herdr-core",
@@ -27,25 +28,20 @@ skills = [
 
 [[authored]]
 path = "intent-docs"
+agents = "*"
 skills = ["intent-docs-review", "intent-driven-development"]
 
 [[source]]
 repo = "Burntgogi/kar-plain"
 hash = "e18ac7de536fb9f48ae48f38e8cdd3cc6b4484f6"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = ["kar-plain"]
 
 [[source]]
 repo = "anthropics/skills"
 hash = "6e83444ffacecd38b93d1be8381967de84a427f6"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = [
-  # "claude-api",
-  # "slack-gif-creator",
-  # "academy-guide",
-  # "webapp-testing",
-  # "web-artifacts-builder",
-  # "doc-coauthoring",
   "algorithmic-art",
   "brand-guidelines",
   "canvas-design",
@@ -75,13 +71,13 @@ skills = ["i-have-adhd"]
 [[source]]
 repo = "cloudflare/security-audit-skill"
 hash = "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = ["security-audit"]
 
 [[source]]
 repo = "github/awesome-copilot"
 hash = "43a11657b19afaa96568f4736a14f80583b8f583"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = [
   "create-readme",
   "github-actions-efficiency",
@@ -93,23 +89,16 @@ skills = [
 [[source]]
 repo = "humanlayer/skills"
 hash = "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = ["show-me"]
 
 [[source]]
 repo = "mattpocock/skills"
 hash = "e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = [
   "grilling",
   "tdd",
-  # "code-review",
-  # "codebase-design",
-  # "diagnosing-bugs",
-  # "domain-modeling",
-  # "pr",
-  # "prototype",
-  # "wizard",
   "writing-for-agents", # Writes AGENTS.md
   "research",
 ]
@@ -129,12 +118,8 @@ skills = [
 [[source]]
 repo = "morganlinton/BeautifulRust"
 hash = "b9718436d77ee7bcf17cdcb6aa27628feb95d97a"
-agents = { exclude = ["claude"] }
-skills = [
-  "rust-best-practices",
-  "rust-port",
-  "rust-review",
-]
+agents = { exclude = ["claude", "vibe"] }
+skills = ["rust-best-practices", "rust-port", "rust-review"]
 
 [[source]]
 repo = "samber/cc-skills-golang"
@@ -158,7 +143,7 @@ skills = [
 repo = "vercel-labs/agent-browser"
 hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
 ref = "v0.41.2"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = ["agent-browser"]
 
 [[source]]
@@ -166,27 +151,22 @@ repo = "vercel-labs/agent-browser"
 hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
 ref = "v0.41.2"
 path = "skill-data"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = [
   "agentcore",
   "core",
   "electron",
   "webmcp-gen",
-  # "derive-client",
-  # "dogfood",
-  # "protected-vercel-deployments",
-  # "slack",
-  # "vercel-sandbox",
 ]
 
 [[source]]
 repo = "vercel-labs/agent-desktop"
 hash = "11e4b24beec815256736fb7df062cb6d7b4df6da"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = ["agent-desktop"]
 
 [[source]]
 repo = "vercel-labs/skills"
 hash = "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862"
-agents = { exclude = ["claude"] }
+agents = { exclude = ["claude", "vibe"] }
 skills = ["find-skills"]
