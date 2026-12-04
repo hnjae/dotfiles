@@ -17,14 +17,17 @@ agents = "*"
 skills = [
   "git-commit",
   "herdr-core",
-  "link-html-clipper",
   "nix-best-practices",
   "prompt-review",
   "repo-template-sync",
-  "researched-html-note",
   "reuse-compliance",
   "writing-docs",
 ]
+
+[[authored]]
+path = "html-note"
+agents = "*"
+skills = ["link-html-clipper", "researched-html-note"]
 
 [[authored]]
 path = "intent-docs"
@@ -139,6 +142,7 @@ skills = [
   "golang-lint",
 ]
 
+
 [[source]]
 repo = "vercel-labs/agent-browser"
 hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
@@ -152,12 +156,7 @@ hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
 ref = "v0.41.2"
 path = "skill-data"
 agents = { exclude = ["claude", "vibe"] }
-skills = [
-  "agentcore",
-  "core",
-  "electron",
-  "webmcp-gen",
-]
+skills = ["agentcore", "core", "electron", "webmcp-gen"]
 
 [[source]]
 repo = "vercel-labs/agent-desktop"

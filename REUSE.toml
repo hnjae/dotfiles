@@ -33,7 +33,7 @@ path = [
   # The whole content is the locale name, so a comment would corrupt it.
   "**/xdg-config-home/user-dirs.locale",
   #Templates whose copies must not inherit a header.
-  "**/xdg-data-home+agent-skills+store/*/assets/*.html",
+  "**/xdg-data-home+agent-skills+store/**/assets/*.html",
   "**/xdg-data-home+agent-skills+store/repo-template-sync/templates/**",
 ]
 precedence = "closest"
