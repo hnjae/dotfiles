@@ -1,29 +1,18 @@
-# Skills exposed to Claude Code, one name per line.
+# Skills added to Claude Code on top of global-skills.txt, one name per line.
 #
-# `~/.agents/skills/` is the installed pool: everything there is visible to pi,
-# and nothing here changes that. This file only chooses what `~/.claude/skills`
-# links to, because Claude Code does not scan the pool by itself.
+# Claude Code reads only `~/.claude/skills`, so `sync` links global-skills.txt
+# plus these names there. The other agents read global-skills.txt from
+# `~/.agents/skills`, so do not repeat global names here.
 #
 # Apply a change with `profiles/common/_install/agent-skills.py sync`.
-# List what is installed but not exposed with `agent-skills.py pool`.
-# To expose everything: `ls ~/.agents/skills > ~/.agents/claude-skills.txt`.
+# The effective set: `agent-skills.py list claude`.
 
 # Authored in this repository.
-git-commit
 herdr-core
-intent-docs-review
-intent-driven-development
 link-html-clipper
-nix-best-practices
 prompt-review
 repo-template-sync
 researched-html-note
-reuse-compliance
-writing-docs
-
-# Third-party: ast-grep/agent-skill
-ast-grep
-ast-grep-outline
 
 # Third-party: samber/cc-skills-golang
 golang-safety

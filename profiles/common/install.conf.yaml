@@ -38,9 +38,9 @@
     ~/.agents:
       glob: true
       path: home+.agents/*
-    ~/.agents/skills:
+    ~/.local/share/agent-skills/store:
       glob: true
-      path: home+.agents+skills/*
+      path: xdg-data-home+agent-skills+store/*
 - shell:
     - description: Installing submodules
       command: git submodule update --init --recursive

@@ -9,7 +9,7 @@ Under `profiles/<profile>/`, a link source is named `<anchor>[+<subpath>][@<mode
 - Its children are symlinked into the target by a `glob: true` entry in that profile's `install.conf.yaml`, so adding a child needs no yaml edit.
 - `anchor` is `home`, `xdg-config-home`, `xdg-data-home`, or `xdg-bin-home`. `subpath` is the path below the anchor with `/` written as `+`, keeping dots literal (`home+.omp+agent` → `~/.omp/agent`).
 - `@seed` copies once. `@sync` copies on every install and wins over the target when content or mode differs; it never deletes target-only files. Below the anchor, synced files are `0600` (`0755` for `xdg-bin-home`) and directories are `0700`; use it only when the target must be a real file or directory, such as ai-jail's trusted config. A directory starting with `_` is not a link source (`_install` holds scripts run by `install.conf.yaml`).
-- Give a target its own link source only when the target must stay a real directory because programs write runtime files into it (`home+.agents+skills/` → `~/.agents/skills/`, where `agent-skills.py restore` installs third-party skills). Otherwise put the directory under its anchor so the whole directory is one symlink (`xdg-config-home/nvim/` → `~/.config/nvim`).
+- Give a target its own link source only when the target must stay a real directory because programs write runtime files into it (`xdg-data-home+agent-skills+store/` → `~/.local/share/agent-skills/store/`, where `agent-skills.py restore` installs third-party skills). Otherwise put the directory under its anchor so the whole directory is one symlink (`xdg-config-home/nvim/` → `~/.config/nvim`).
 
 ## Install scripts
 
@@ -19,14 +19,15 @@ Source `lib/sh/log.sh` for the `log` function, `lib/sh/state.sh` for skip-if-unc
 
 ## Agent skills
 
-Third-party and authored skills share one store, `~/.agents/skills/` (the pool), and differ by ownership:
+Third-party and authored skills share one store, `~/.local/share/agent-skills/store/`, and differ by ownership:
 
-- Authored skills live in `profiles/common/home+.agents+skills/<name>/` and are linked into the store by dotbot.
+- Authored skills live in `profiles/common/xdg-data-home+agent-skills+store/<name>/` and are linked into the store by dotbot.
 - Third-party skills are pinned in `profiles/common/home+.agents/skills.toml` (live: `~/.agents/skills.toml`): one block per repository with a commit hash, a skill list, and optionally a `path` for repositories whose skills live outside the discoverable layout. Never commit their content: the pinned commit is the record, and `restore` refetches the content from it.
-- `profiles/common/_install/agent-skills.py` owns everything else: `restore` fetches each block at its commit and prunes pool directories the manifest dropped, `sync` applies the exposure list, `pool` lists unexposed skills, `verify` checks that manifest, pool, and exposure agree.
-- Everything in the store is visible to pi (the pi coding agent). `~/.claude/skills/` is a subset chosen by `profiles/common/home+.agents/claude-skills.txt` (live: `~/.agents/claude-skills.txt`) and applied by `agent-skills.py sync`. Nothing else writes links there: to expose a skill to Claude Code, add it to that list and run `sync` instead of linking by hand.
+- `profiles/common/_install/agent-skills.py` owns everything else: `restore` fetches each block at its commit and prunes store directories the manifest dropped, `sync` applies the exposure lists, `list <agent>` prints an agent's effective set, `pool` lists unexposed skills, and `verify` checks that manifest, store, and exposure agree.
+- Exposure is chosen by `~/.agents/global-skills.txt` and one `<agent>-skills.txt` per agent (`claude`, `opencode`, `maki`, `vibe`, `pi`, `codex`). `sync` links the global list into `~/.agents/skills/`, which pi, OpenCode, Maki, Vibe, and Codex read, and into `~/.claude/skills/`, which Claude Code reads alone. Every other agent's list is linked into its native directory; those lists are additions, so global names are not repeated. OpenCode and Maki also scan `~/.claude/skills`, so a Claude addition is visible to them too; `verify` prints that note.
 - Keep the store flat at the top level: one directory per skill, `SKILL.md` at `<store>/<name>/SKILL.md`. Claude Code does not recurse, so bucket directories hide their skills from it. (`~/.claude/skills/synced/` is Claude's own account bucket; leave it alone.)
-- Add a skill with `agent-skills.py add <owner/repo> -s <name> [--ref <tag>]`, which installs it and appends the block; bump a repository with `agent-skills.py update [<owner/repo>]` followed by `restore`. Never reuse an authored skill's name: the store is flat and the manifest rejects collisions.
+- `~/.claude/skills/synced/`, Paseo's `paseo*` skills, and Codex's `.system` skills are outside the lists; `verify` reports them as unmanaged.
+- Add a skill with `agent-skills.py add <owner/repo> -s <name> [--ref <tag>]`, which installs it and appends the block; add the name to an exposure list, then run `sync`. Bump a repository with `agent-skills.py update [<owner/repo>]` followed by `restore`. Never reuse an authored skill's name: the store is flat and the manifest rejects collisions.
 
 ## Licensing
 

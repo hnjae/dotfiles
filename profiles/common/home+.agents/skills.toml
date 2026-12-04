@@ -1,6 +1,6 @@
 # Third-party agent skills: one block per upstream repository, pinned by commit.
 # Restore with `profiles/common/_install/agent-skills.py restore`.
-# Claude exposure is a separate decision: ~/.agents/claude-skills.txt
+# Exposure is separate: ~/.agents/global-skills.txt and <agent>-skills.txt
 
 # [[source]]
 # repo = "Burntgogi/ai-slop-thresher"

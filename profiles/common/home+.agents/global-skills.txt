@@ -1,0 +1,24 @@
+# Skills every agent gets, one name per line.
+#
+# `sync` links these into `~/.agents/skills` (the standard directory read by
+# pi, OpenCode, Maki, Vibe, and Codex) and into `~/.claude/skills`, because
+# Claude Code does not scan `~/.agents/skills`.
+#
+# Add a name here only when every agent should have it. Agent-specific skills
+# belong in `<agent>-skills.txt`; do not repeat these names there.
+#
+# Apply a change with `profiles/common/_install/agent-skills.py sync`.
+# The effective set of an agent: `agent-skills.py list <agent>`.
+
+# in-house skills:
+git-commit
+i-have-adhd
+intent-docs-review
+intent-driven-development
+nix-best-practices
+reuse-compliance
+writing-docs
+
+# ast-grep:
+ast-grep
+ast-grep-outline
