@@ -17,13 +17,13 @@ if TYPE_CHECKING:
     from .paths import Paths
 
 
-def installed(paths: Paths, name: str) -> bool:
+def installed(paths: Paths, store_path: str) -> bool:
     """Return whether the store holds a working copy of the skill.
 
     Returns:
-        Whether the skill's SKILL.md exists in the store.
+        Whether ``store_path`` holds a SKILL.md.
     """
-    return (paths.store / name / "SKILL.md").is_file()
+    return (paths.store / store_path / "SKILL.md").is_file()
 
 
 def store_entries(paths: Paths) -> list[Path]:

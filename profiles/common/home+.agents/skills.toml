@@ -1,8 +1,8 @@
 # Agent skills: one source block per upstream repository, pinned by commit,
-# plus [authored] for local skills.
+# plus [[authored]] blocks for local skills.
 # Restore with `profiles/common/_install/agent-skills.py restore`.
-# Exposure is defined here: [defaults] for the base, [authored] for local
-# skills, and each source's agents table.
+# Exposure is defined here: [defaults] for the base, [[authored]] groups for
+# local skills, and each source's agents table.
 
 # [[source]]
 # repo = "Burntgogi/ai-slop-thresher"
@@ -12,13 +12,10 @@
 [defaults]
 agents = "*"
 
-[authored]
-agents = "*"
+[[authored]]
 skills = [
   "git-commit",
   "herdr-core",
-  "intent-docs-review",
-  "intent-driven-development",
   "link-html-clipper",
   "nix-best-practices",
   "prompt-review",
@@ -27,6 +24,10 @@ skills = [
   "reuse-compliance",
   "writing-docs",
 ]
+
+[[authored]]
+path = "intent-docs"
+skills = ["intent-docs-review", "intent-driven-development"]
 
 [[source]]
 repo = "Burntgogi/kar-plain"

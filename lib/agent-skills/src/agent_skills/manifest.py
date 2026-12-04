@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .files import fail, write_text
-from .models import Manifest, Skill, Source
+from .models import AuthoredGroup, Manifest, Skill, Source
 from .paths import (
     ALL_AGENTS,
     COMMIT_RE,
@@ -103,8 +103,11 @@ def _skill_entries(
     entries: object,
     default_agents: frozenset[str],
     where: str,
+    *,
+    store_prefix: str | None = None,
+    allow_path: bool = True,
 ) -> tuple[Skill, ...]:
-    """Parse the skills list of a source or the authored table.
+    """Parse the skills list of a source or an authored group.
 
     Returns:
         The parsed skills.
@@ -114,19 +117,24 @@ def _skill_entries(
     skills = []
     for entry in entries:
         if isinstance(entry, str):
-            skills.append(Skill(entry, default_agents))
-            continue
-        if not isinstance(entry, dict):
+            name = entry
+            path = None
+            agents = default_agents
+        elif isinstance(entry, dict):
+            name = entry.get("name")
+            if not isinstance(name, str):
+                fail(f"skill without a name in {where}")
+            path = entry.get("path")
+            if path is not None:
+                if not allow_path:
+                    fail(f"authored skill entries cannot set path: {name}")
+                check_path(where, str(path))
+                path = str(path)
+            agents = parse_agents(entry.get("agents"), default_agents)
+        else:
             fail(f"bad skill entry in {where}")
-        name = entry.get("name")
-        if not isinstance(name, str):
-            fail(f"skill without a name in {where}")
-        path = entry.get("path")
-        if path is not None:
-            check_path(where, str(path))
-            path = str(path)
-        agents = parse_agents(entry.get("agents"), default_agents)
-        skills.append(Skill(name, agents, path))
+        store_path = f"{store_prefix}/{name}" if store_prefix else name
+        skills.append(Skill(name, agents, store_path, path))
     return tuple(skills)
 
 
@@ -170,32 +178,46 @@ def read_manifest(paths: Paths) -> Manifest:
             )
         )
 
-    authored_block = raw.get("authored", {})
-    if not isinstance(authored_block, dict):
-        fail("authored must be a table")
-    authored_agents = parse_agents(
-        authored_block.get("agents"),
-        defaults,
-    )
-    authored = _skill_entries(
-        authored_block.get("skills", []),
-        authored_agents,
-        "authored",
-    )
+    authored_raw = raw.get("authored", [])
+    if not isinstance(authored_raw, list):
+        fail("authored must be an array of tables")
+    authored = []
+    for block in authored_raw:
+        if not isinstance(block, dict):
+            fail("authored must be an array of tables")
+        path = block.get("path")
+        if path is not None:
+            check_path("authored", str(path))
+            path = str(path)
+        group_agents = parse_agents(block.get("agents"), defaults)
+        skills = _skill_entries(
+            block.get("skills", []),
+            group_agents,
+            "authored",
+            store_prefix=path,
+            allow_path=False,
+        )
+        authored.append(
+            AuthoredGroup(path=path, skills=skills, agents=group_agents)
+        )
 
     manifest = Manifest(
         defaults=defaults,
         sources=tuple(sources),
-        authored=authored,
+        authored=tuple(authored),
     )
     validate(manifest, paths.authored)
     return manifest
 
 
-def validate(manifest: Manifest, authored_dir: Path | None) -> None:
-    """Reject duplicate or reserved skill names."""
+def _validate_sources(sources: tuple[Source, ...]) -> dict[str, str]:
+    """Validate source skill names and return their owners.
+
+    Returns:
+        The repository that claims each skill name.
+    """
     seen: dict[str, str] = {}
-    for source in manifest.sources:
+    for source in sources:
         for skill in source.skills:
             if not NAME_RE.match(skill.name):
                 fail(f"bad skill name {skill.name!r} in {source.repo}")
@@ -206,22 +228,38 @@ def validate(manifest: Manifest, authored_dir: Path | None) -> None:
                     f"{owner} and {source.repo}",
                 )
             seen[skill.name] = source.repo
+    return seen
 
+
+def _validate_authored(
+    groups: tuple[AuthoredGroup, ...],
+    authored_dir: Path | None,
+) -> None:
+    """Validate authored skill names and their source directories."""
     authored_seen: set[str] = set()
-    for skill in manifest.authored:
-        if not NAME_RE.match(skill.name):
-            fail(f"bad authored skill name {skill.name!r}")
-        if skill.name in authored_seen:
-            fail(f"duplicate authored skill: {skill.name}")
-        authored_seen.add(skill.name)
-        if authored_dir is None:
-            continue
-        if not (authored_dir / skill.name / "SKILL.md").is_file():
-            fail(f"authored skill not found: {skill.name}")
+    for group in groups:
+        for skill in group.skills:
+            if not NAME_RE.match(skill.name):
+                fail(f"bad authored skill name {skill.name!r}")
+            if skill.name in authored_seen:
+                fail(f"duplicate authored skill: {skill.name}")
+            authored_seen.add(skill.name)
+            if authored_dir is None:
+                continue
+            base = authored_dir / (group.path or "")
+            if not (base / skill.name / "SKILL.md").is_file():
+                fail(f"authored skill not found: {skill.name}")
 
+
+def validate(manifest: Manifest, authored_dir: Path | None) -> None:
+    """Reject duplicate or reserved skill names."""
+    seen = _validate_sources(manifest.sources)
+    _validate_authored(manifest.authored, authored_dir)
     if authored_dir is None or not authored_dir.is_dir():
         return
-    authored_names = {entry.name for entry in authored_dir.iterdir()}
+    authored_names = {
+        entry.parent.name for entry in authored_dir.rglob("SKILL.md")
+    }
     clash = sorted(authored_names & seen.keys())
     if clash:
         fail("skill name collides with an authored skill: " + ", ".join(clash))

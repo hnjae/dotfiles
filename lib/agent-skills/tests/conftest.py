@@ -51,3 +51,22 @@ def make_authored(paths: Paths, tmp_path: Path):
         return source
 
     return make
+
+
+@pytest.fixture
+def make_authored_group(paths: Paths, tmp_path: Path):
+    """Create an authored group directory symlink in the store."""
+
+    def make(group: str, name: str) -> Path:
+        source = tmp_path / "authored" / group / name
+        source.mkdir(parents=True)
+        (source / "SKILL.md").write_text(
+            f"---\nname: {name}\n---\n",
+            encoding="utf-8",
+        )
+        link = paths.store / group
+        if not link.exists() and not link.is_symlink():
+            link.symlink_to(tmp_path / "authored" / group)
+        return source
+
+    return make

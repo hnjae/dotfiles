@@ -12,8 +12,7 @@ MANIFEST = """\
 [defaults]
 agents = "*"
 
-[authored]
-agents = "*"
+[[authored]]
 skills = ["a"]
 
 [[source]]
@@ -84,6 +83,28 @@ skills = ["a"]
 
     assert real.is_dir()
     assert not real.is_symlink()
+
+
+def test_sync_exposure_links_grouped_authored_skill(
+    paths: Paths,
+    make_authored_group,
+) -> None:
+    make_authored_group("intent", "g")
+    paths.manifest.write_text(
+        """\
+[[authored]]
+path = "intent"
+skills = ["g"]
+""",
+        encoding="utf-8",
+    )
+
+    sync_exposure(paths)
+
+    link = paths.home / ".agents/skills/g"
+    assert link.is_symlink()
+    assert link.readlink() == paths.store / "intent/g"
+    assert verify(paths, None) == 0
 
 
 def test_sync_exposure_removes_stale_links(

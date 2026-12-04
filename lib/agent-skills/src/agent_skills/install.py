@@ -220,7 +220,9 @@ def add(paths: Paths, args: argparse.Namespace) -> int:
     source = Source(
         repo=args.repo,
         commit=resolve_commit(args.repo, args.ref or "HEAD"),
-        skills=tuple(Skill(name, manifest.defaults) for name in args.skill),
+        skills=tuple(
+            Skill(name, manifest.defaults, name) for name in args.skill
+        ),
         agents=manifest.defaults,
         path=args.path,
         ref=args.ref,

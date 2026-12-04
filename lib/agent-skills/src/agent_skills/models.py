@@ -14,6 +14,7 @@ class Skill:
 
     name: str
     agents: frozenset[str]
+    store_path: str
     path: str | None = None
 
 
@@ -30,9 +31,18 @@ class Source:
 
 
 @dataclass(frozen=True)
+class AuthoredGroup:
+    """A local group of authored skills under one store subdirectory."""
+
+    path: str | None
+    skills: tuple[Skill, ...]
+    agents: frozenset[str]
+
+
+@dataclass(frozen=True)
 class Manifest:
-    """The parsed manifest with defaults, sources, and authored skills."""
+    """The parsed manifest with defaults, sources, and authored groups."""
 
     defaults: frozenset[str]
     sources: tuple[Source, ...]
-    authored: tuple[Skill, ...]
+    authored: tuple[AuthoredGroup, ...]

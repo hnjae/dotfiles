@@ -22,9 +22,12 @@ MANIFEST = """\
 [defaults]
 agents = "*"
 
-[authored]
-agents = "*"
+[[authored]]
 skills = ["a"]
+
+[[authored]]
+path = "group"
+skills = ["g"]
 
 [[source]]
 repo = "example/skills"
@@ -41,13 +44,20 @@ def test_read_manifest_resolves_defaults_and_overrides(paths: Paths) -> None:
     paths.manifest.write_text(MANIFEST, encoding="utf-8")
     manifest = read_manifest(paths)
     assert manifest.defaults == ALL_AGENTS
-    assert manifest.authored[0].name == "a"
-    assert manifest.authored[0].agents == ALL_AGENTS
+    root, group = manifest.authored
+    assert root.path is None
+    assert root.skills[0].name == "a"
+    assert root.skills[0].agents == ALL_AGENTS
+    assert root.skills[0].store_path == "a"
+    assert group.path == "group"
+    assert group.skills[0].name == "g"
+    assert group.skills[0].store_path == "group/g"
     source = manifest.sources[0]
     assert source.agents == ALL_AGENTS - {"claude"}
     assert [skill.name for skill in source.skills] == ["b", "c"]
     assert source.skills[0].agents == ALL_AGENTS - {"claude"}
     assert source.skills[1].agents == frozenset({"claude"})
+    assert source.skills[0].store_path == "b"
 
 
 def test_parse_agents_include_and_exclude() -> None:
@@ -84,8 +94,8 @@ def test_groups_use_skill_path() -> None:
         repo="example/skills",
         commit="0123456789abcdef0123456789abcdef01234567",
         skills=(
-            Skill("root", ALL_AGENTS),
-            Skill("nested", ALL_AGENTS, "sub/skills"),
+            Skill("root", ALL_AGENTS, "root"),
+            Skill("nested", ALL_AGENTS, "nested", "sub/skills"),
         ),
         agents=ALL_AGENTS,
         path="skills",
@@ -100,7 +110,10 @@ def test_block_round_trip() -> None:
     source = Source(
         repo="example/skills",
         commit="0123456789abcdef0123456789abcdef01234567",
-        skills=(Skill("a", ALL_AGENTS), Skill("b", ALL_AGENTS)),
+        skills=(
+            Skill("a", ALL_AGENTS, "a"),
+            Skill("b", ALL_AGENTS, "b"),
+        ),
         agents=ALL_AGENTS,
     )
     block = block_text(source)
@@ -116,8 +129,7 @@ def test_manifest_preamble_is_preserved(paths: Paths) -> None:
 [defaults]
 agents = "*"
 
-[authored]
-agents = "*"
+[[authored]]
 skills = ["a"]
 
 [[source]]
@@ -130,6 +142,6 @@ skills = ["b"]
     write_manifest(paths, preamble, blocks)
     written = paths.manifest.read_text(encoding="utf-8")
     assert "[defaults]" in written
-    assert "[authored]" in written
+    assert "[[authored]]" in written
     manifest = read_manifest(paths)
-    assert [skill.name for skill in manifest.authored] == ["a"]
+    assert [skill.name for skill in manifest.authored[0].skills] == ["a"]

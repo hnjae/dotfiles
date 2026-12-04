@@ -24,10 +24,10 @@ def manifest() -> Manifest:
         repo="example/skills",
         commit="0123456789abcdef0123456789abcdef01234567",
         skills=(
-            Skill("all", ALL_AGENTS),
-            Skill("standard", STANDARD_SET),
-            Skill("claude", frozenset({"claude"})),
-            Skill("maki", frozenset({"maki"})),
+            Skill("all", ALL_AGENTS, "all"),
+            Skill("standard", STANDARD_SET, "standard"),
+            Skill("claude", frozenset({"claude"}), "claude"),
+            Skill("maki", frozenset({"maki"}), "maki"),
         ),
         agents=ALL_AGENTS,
     )
@@ -35,26 +35,26 @@ def manifest() -> Manifest:
 
 
 def test_split_targets() -> None:
-    global_names, claude_names, per_agent = split_targets(manifest())
-    assert global_names == ["all", "standard"]
-    assert claude_names == ["all", "claude"]
-    assert per_agent["maki"] == ["maki"]
+    global_skills, claude_skills, per_agent = split_targets(manifest())
+    assert [skill.name for skill in global_skills] == ["all", "standard"]
+    assert [skill.name for skill in claude_skills] == ["all", "claude"]
+    assert [skill.name for skill in per_agent["maki"]] == ["maki"]
     assert per_agent["opencode"] == []
 
 
 def test_effective_names_accounts_for_compatibility() -> None:
-    global_names, claude_names, per_agent = split_targets(manifest())
+    global_skills, claude_skills, per_agent = split_targets(manifest())
     assert effective_names(
-        AGENT_BY_NAME["claude"], global_names, claude_names, per_agent
+        AGENT_BY_NAME["claude"], global_skills, claude_skills, per_agent
     ) == {"all", "claude"}
     assert effective_names(
-        AGENT_BY_NAME["opencode"], global_names, claude_names, per_agent
+        AGENT_BY_NAME["opencode"], global_skills, claude_skills, per_agent
     ) == {"all", "standard", "claude"}
     assert effective_names(
-        AGENT_BY_NAME["maki"], global_names, claude_names, per_agent
+        AGENT_BY_NAME["maki"], global_skills, claude_skills, per_agent
     ) == {"all", "standard", "claude", "maki"}
     assert effective_names(
-        AGENT_BY_NAME["vibe"], global_names, claude_names, per_agent
+        AGENT_BY_NAME["vibe"], global_skills, claude_skills, per_agent
     ) == {"all", "standard"}
 
 
