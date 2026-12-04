@@ -37,3 +37,4 @@ golang-benchmark
 golang-continuous-integration
 golang-dependency-management
 golang-documentation
+golang-lint

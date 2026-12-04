@@ -125,6 +125,11 @@ skills = [
 ]
 
 [[source]]
+repo = "samber/cc-skills-golang"
+hash = "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf"
+skills = ["golang-lint"]
+
+[[source]]
 repo = "vercel-labs/agent-browser"
 hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
 ref = "v0.41.2"
