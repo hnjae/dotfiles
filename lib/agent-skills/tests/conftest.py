@@ -22,7 +22,7 @@ def paths(tmp_path: Path) -> Paths:
 
 @pytest.fixture
 def make_skill(paths: Paths):
-    """Create a store skill and return its directory."""
+    """Create a third-party store skill and return its directory."""
 
     def make(name: str) -> Path:
         skill = paths.store / name
@@ -37,13 +37,17 @@ def make_skill(paths: Paths):
 
 
 @pytest.fixture
-def write_list(paths: Paths):
-    """Write one exposure list."""
+def make_authored(paths: Paths, tmp_path: Path):
+    """Create an authored symlink in the store."""
 
-    def write(name: str, names: list[str]) -> None:
-        (paths.lists / name).write_text(
-            "\n".join(names) + "\n",
+    def make(name: str) -> Path:
+        source = tmp_path / "authored" / name
+        source.mkdir(parents=True)
+        (source / "SKILL.md").write_text(
+            f"---\nname: {name}\n---\n",
             encoding="utf-8",
         )
+        (paths.store / name).symlink_to(source)
+        return source
 
-    return write
+    return make

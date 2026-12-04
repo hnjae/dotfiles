@@ -26,8 +26,6 @@ class Paths:
     state: Path
     legacy_state: Path
     manifest: Path
-    lists: Path
-    global_list: Path
     global_dir: Path
     authored: Path | None = None
 
@@ -52,19 +50,9 @@ class Paths:
             state=data / "state.json",
             legacy_state=agents / "skills.state.json",
             manifest=agents / "skills.toml",
-            lists=agents,
-            global_list=agents / "global-skills.txt",
             global_dir=agents / "skills",
             authored=authored,
         )
-
-    def agent_list(self, name: str) -> Path:
-        """Return one agent's exposure list.
-
-        Returns:
-            The list path below ``lists``.
-        """
-        return self.lists / f"{name}-skills.txt"
 
 
 @dataclass(frozen=True)
@@ -73,7 +61,7 @@ class Agent:
 
     name: str
     relative: Path
-    include_global: bool
+    scans_global: bool
     visible_agents: tuple[str, ...] = ()
 
     def directory(self, paths: Paths) -> Path:
@@ -86,21 +74,28 @@ class Agent:
 
 
 AGENTS = (
-    Agent("claude", Path(".claude/skills"), include_global=True),
+    Agent(
+        "claude",
+        Path(".claude/skills"),
+        scans_global=False,
+    ),
     Agent(
         "opencode",
         Path(".config/opencode/skills"),
-        include_global=False,
+        scans_global=True,
         visible_agents=("claude",),
     ),
     Agent(
         "maki",
         Path(".config/maki/skills"),
-        include_global=False,
+        scans_global=True,
         visible_agents=("claude", "opencode"),
     ),
-    Agent("vibe", Path(".vibe/skills"), include_global=False),
-    Agent("pi", Path(".pi/agent/skills"), include_global=False),
-    Agent("codex", Path(".codex/skills/managed"), include_global=False),
+    Agent("vibe", Path(".vibe/skills"), scans_global=True),
+    Agent("pi", Path(".pi/agent/skills"), scans_global=True),
+    Agent("codex", Path(".codex/skills/managed"), scans_global=True),
 )
 AGENT_BY_NAME = {agent.name: agent for agent in AGENTS}
+STANDARD_AGENTS = ("opencode", "maki", "vibe", "pi", "codex")
+STANDARD_SET = frozenset(STANDARD_AGENTS)
+ALL_AGENTS = frozenset(agent.name for agent in AGENTS)

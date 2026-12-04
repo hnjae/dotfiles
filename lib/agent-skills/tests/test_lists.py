@@ -1,59 +1,63 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
-"""Tests for exposure list calculations."""
+"""Tests for agent target resolution and effective visibility."""
 
 from __future__ import annotations
 
-import pytest
-from agent_skills.paths import AGENT_BY_NAME, AGENTS, Paths
-from agent_skills.skills import desired, effective, validate_lists
+from agent_skills.models import Manifest, Skill, Source
+from agent_skills.paths import (
+    AGENT_BY_NAME,
+    ALL_AGENTS,
+    STANDARD_SET,
+)
+from agent_skills.skills import (
+    effective_names,
+    intended_names,
+    split_targets,
+)
 
 
-def lists(**overrides: list[str]) -> dict[str, list[str]]:
-    """Return one list per agent with optional overrides."""
-    names = {agent.name: [] for agent in AGENTS}
-    names.update(overrides)
-    return names
+def manifest() -> Manifest:
+    """Return one manifest with every target shape."""
+    source = Source(
+        repo="example/skills",
+        commit="0123456789abcdef0123456789abcdef01234567",
+        skills=(
+            Skill("all", ALL_AGENTS),
+            Skill("standard", STANDARD_SET),
+            Skill("claude", frozenset({"claude"})),
+            Skill("maki", frozenset({"maki"})),
+        ),
+        agents=ALL_AGENTS,
+    )
+    return Manifest(defaults=ALL_AGENTS, sources=(source,), authored=())
 
 
-def test_desired_adds_global_only_for_claude() -> None:
-    global_names = ["a"]
-    agent_names = lists(claude=["b"], pi=["c"])
-    assert desired(AGENT_BY_NAME["claude"], global_names, agent_names) == [
-        "a",
-        "b",
-    ]
-    assert desired(AGENT_BY_NAME["pi"], global_names, agent_names) == ["c"]
+def test_split_targets() -> None:
+    global_names, claude_names, per_agent = split_targets(manifest())
+    assert global_names == ["all", "standard"]
+    assert claude_names == ["all", "claude"]
+    assert per_agent["maki"] == ["maki"]
+    assert per_agent["opencode"] == []
 
 
-def test_effective_includes_scanned_agents() -> None:
-    global_names = ["a"]
-    agent_names = lists(claude=["b"], opencode=["c"], maki=["d"])
-    assert effective(AGENT_BY_NAME["maki"], global_names, agent_names) == {
-        "a",
-        "b",
-        "c",
-        "d",
-    }
-    assert effective(AGENT_BY_NAME["pi"], global_names, agent_names) == {"a"}
+def test_effective_names_accounts_for_compatibility() -> None:
+    global_names, claude_names, per_agent = split_targets(manifest())
+    assert effective_names(
+        AGENT_BY_NAME["claude"], global_names, claude_names, per_agent
+    ) == {"all", "claude"}
+    assert effective_names(
+        AGENT_BY_NAME["opencode"], global_names, claude_names, per_agent
+    ) == {"all", "standard", "claude"}
+    assert effective_names(
+        AGENT_BY_NAME["maki"], global_names, claude_names, per_agent
+    ) == {"all", "standard", "claude", "maki"}
+    assert effective_names(
+        AGENT_BY_NAME["vibe"], global_names, claude_names, per_agent
+    ) == {"all", "standard"}
 
 
-def test_validate_lists_rejects_global_overlap(
-    paths: Paths,
-    make_skill,
-) -> None:
-    make_skill("a")
-    global_names = ["a"]
-    agent_names = lists(claude=["a"])
-    with pytest.raises(SystemExit):
-        validate_lists(paths, global_names, agent_names)
-
-
-def test_validate_lists_rejects_missing_store(
-    paths: Paths,
-) -> None:
-    global_names = ["a"]
-    agent_names = lists()
-    with pytest.raises(SystemExit):
-        validate_lists(paths, global_names, agent_names)
+def test_intended_names_exclude_leaks() -> None:
+    assert intended_names(manifest(), "opencode") == {"all", "standard"}
+    assert intended_names(manifest(), "maki") == {"all", "standard", "maki"}

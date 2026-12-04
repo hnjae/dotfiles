@@ -12,8 +12,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .files import fail, write_text
-from .models import Skill, Source
+from .models import Manifest, Skill, Source
 from .paths import (
+    ALL_AGENTS,
     COMMIT_RE,
     HEADING,
     NAME_RE,
@@ -31,15 +32,118 @@ def check_path(repo: str, path: str) -> None:
         fail(f"bad path for {repo}: {path!r}")
 
 
-def read_manifest(paths: Paths) -> list[Source]:
+def parse_agents(
+    value: object,
+    default: frozenset[str],
+) -> frozenset[str]:
+    """Resolve one agents selection.
+
+    A missing value inherits ``default``. A string is either ``"*"`` or one
+    agent name. A list is an allowlist. A table accepts ``include`` (default
+    ``"*"``) and ``exclude``; exclusion is applied after inclusion.
+
+    Returns:
+        The resolved agent names.
+    """
+    if value is None:
+        return default
+    if isinstance(value, str):
+        return _names(value, "agents")
+    if isinstance(value, list):
+        return frozenset(_list_names(value, "agents"))
+    if isinstance(value, dict):
+        unknown = sorted(set(value) - {"include", "exclude"})
+        if unknown:
+            fail(f"bad agents keys: {', '.join(unknown)}")
+        include = value.get("include")
+        base = ALL_AGENTS if include is None else _names(include, "include")
+        return base - _names(value.get("exclude"), "exclude")
+    fail(
+        "bad agents value: expected '*', a list of agent names, "
+        "or {include/exclude}"
+    )
+    return frozenset()
+
+
+def _names(value: object, field: str) -> frozenset[str]:
+    """Resolve a string or list of agent names.
+
+    Returns:
+        The resolved names.
+    """
+    if value is None:
+        return frozenset()
+    if isinstance(value, str):
+        if value == "*":
+            return ALL_AGENTS
+        if value in ALL_AGENTS:
+            return frozenset({value})
+        fail(f"unknown agent {value!r} in {field}")
+    if isinstance(value, list):
+        return frozenset(_list_names(value, field))
+    fail(f"bad {field} value: expected '*' or a list of agent names")
+    return frozenset()
+
+
+def _list_names(value: list[object], field: str) -> set[str]:
+    """Validate a list of agent names.
+
+    Returns:
+        The validated names.
+    """
+    names = set()
+    for entry in value:
+        if not isinstance(entry, str) or entry not in ALL_AGENTS:
+            fail(f"unknown agent {entry!r} in {field}")
+        names.add(entry)
+    return names
+
+
+def _skill_entries(
+    entries: object,
+    default_agents: frozenset[str],
+    where: str,
+) -> tuple[Skill, ...]:
+    """Parse the skills list of a source or the authored table.
+
+    Returns:
+        The parsed skills.
+    """
+    if not isinstance(entries, list):
+        fail(f"skills in {where} must be a list")
+    skills = []
+    for entry in entries:
+        if isinstance(entry, str):
+            skills.append(Skill(entry, default_agents))
+            continue
+        if not isinstance(entry, dict):
+            fail(f"bad skill entry in {where}")
+        name = entry.get("name")
+        if not isinstance(name, str):
+            fail(f"skill without a name in {where}")
+        path = entry.get("path")
+        if path is not None:
+            check_path(where, str(path))
+            path = str(path)
+        agents = parse_agents(entry.get("agents"), default_agents)
+        skills.append(Skill(name, agents, path))
+    return tuple(skills)
+
+
+def read_manifest(paths: Paths) -> Manifest:
     """Parse and validate skills.toml.
 
     Returns:
-        The validated sources.
+        The validated manifest.
     """
     if not paths.manifest.is_file():
         fail(f"no manifest at {paths.manifest}")
     raw = tomllib.loads(paths.manifest.read_text(encoding="utf-8"))
+    defaults_block = raw.get("defaults", {})
+    if not isinstance(defaults_block, dict):
+        fail("defaults must be a table")
+    defaults = parse_agents(defaults_block.get("agents"), ALL_AGENTS)
+
     sources = []
     for block in raw.get("source", []):
         repo = str(block.get("repo", ""))
@@ -52,33 +156,46 @@ def read_manifest(paths: Paths) -> list[Source]:
         if path is not None:
             check_path(repo, str(path))
             path = str(path)
-        skills = []
-        for entry in block.get("skills", []):
-            if isinstance(entry, str):
-                skills.append(Skill(entry))
-                continue
-            inner = entry.get("path")
-            if inner is not None:
-                check_path(repo, str(inner))
-            skills.append(Skill(str(entry["name"]), inner))
+        source_agents = parse_agents(block.get("agents"), defaults)
+        skills = _skill_entries(block.get("skills", []), source_agents, repo)
         ref = block.get("ref")
         sources.append(
             Source(
                 repo=repo,
                 commit=commit,
-                skills=tuple(skills),
+                skills=skills,
+                agents=source_agents,
                 path=path,
                 ref=None if ref is None else str(ref),
             )
         )
-    validate(sources, paths.authored)
-    return sources
+
+    authored_block = raw.get("authored", {})
+    if not isinstance(authored_block, dict):
+        fail("authored must be a table")
+    authored_agents = parse_agents(
+        authored_block.get("agents"),
+        defaults,
+    )
+    authored = _skill_entries(
+        authored_block.get("skills", []),
+        authored_agents,
+        "authored",
+    )
+
+    manifest = Manifest(
+        defaults=defaults,
+        sources=tuple(sources),
+        authored=authored,
+    )
+    validate(manifest, paths.authored)
+    return manifest
 
 
-def validate(sources: list[Source], authored: Path | None) -> None:
+def validate(manifest: Manifest, authored_dir: Path | None) -> None:
     """Reject duplicate or reserved skill names."""
     seen: dict[str, str] = {}
-    for source in sources:
+    for source in manifest.sources:
         for skill in source.skills:
             if not NAME_RE.match(skill.name):
                 fail(f"bad skill name {skill.name!r} in {source.repo}")
@@ -89,9 +206,22 @@ def validate(sources: list[Source], authored: Path | None) -> None:
                     f"{owner} and {source.repo}",
                 )
             seen[skill.name] = source.repo
-    if authored is None or not authored.is_dir():
+
+    authored_seen: set[str] = set()
+    for skill in manifest.authored:
+        if not NAME_RE.match(skill.name):
+            fail(f"bad authored skill name {skill.name!r}")
+        if skill.name in authored_seen:
+            fail(f"duplicate authored skill: {skill.name}")
+        authored_seen.add(skill.name)
+        if authored_dir is None:
+            continue
+        if not (authored_dir / skill.name / "SKILL.md").is_file():
+            fail(f"authored skill not found: {skill.name}")
+
+    if authored_dir is None or not authored_dir.is_dir():
         return
-    authored_names = {entry.name for entry in authored.iterdir()}
+    authored_names = {entry.name for entry in authored_dir.iterdir()}
     clash = sorted(authored_names & seen.keys())
     if clash:
         fail("skill name collides with an authored skill: " + ", ".join(clash))

@@ -10,9 +10,10 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Skill:
-    """One skill directory to install from a repository."""
+    """One skill directory and the agents that should see it."""
 
     name: str
+    agents: frozenset[str]
     path: str | None = None
 
 
@@ -23,5 +24,15 @@ class Source:
     repo: str
     commit: str
     skills: tuple[Skill, ...]
+    agents: frozenset[str]
     path: str | None = None
     ref: str | None = None
+
+
+@dataclass(frozen=True)
+class Manifest:
+    """The parsed manifest with defaults, sources, and authored skills."""
+
+    defaults: frozenset[str]
+    sources: tuple[Source, ...]
+    authored: tuple[Skill, ...]

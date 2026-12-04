@@ -10,26 +10,58 @@ from agent_skills.manifest import (
     block_key,
     block_text,
     groups,
+    parse_agents,
     read_manifest,
     split_blocks,
+    write_manifest,
 )
 from agent_skills.models import Skill, Source
-from agent_skills.paths import Paths
+from agent_skills.paths import ALL_AGENTS, Paths
 
 MANIFEST = """\
+[defaults]
+agents = "*"
+
+[authored]
+agents = "*"
+skills = ["a"]
+
 [[source]]
 repo = "example/skills"
 hash = "0123456789abcdef0123456789abcdef01234567"
-skills = ["a", "b", "c"]
+agents = { exclude = ["claude"] }
+skills = [
+  "b",
+  { name = "c", agents = ["claude"] },
+]
 """
 
 
-def test_read_manifest(paths: Paths) -> None:
+def test_read_manifest_resolves_defaults_and_overrides(paths: Paths) -> None:
     paths.manifest.write_text(MANIFEST, encoding="utf-8")
-    sources = read_manifest(paths)
-    assert len(sources) == 1
-    assert sources[0].repo == "example/skills"
-    assert [skill.name for skill in sources[0].skills] == ["a", "b", "c"]
+    manifest = read_manifest(paths)
+    assert manifest.defaults == ALL_AGENTS
+    assert manifest.authored[0].name == "a"
+    assert manifest.authored[0].agents == ALL_AGENTS
+    source = manifest.sources[0]
+    assert source.agents == ALL_AGENTS - {"claude"}
+    assert [skill.name for skill in source.skills] == ["b", "c"]
+    assert source.skills[0].agents == ALL_AGENTS - {"claude"}
+    assert source.skills[1].agents == frozenset({"claude"})
+
+
+def test_parse_agents_include_and_exclude() -> None:
+    assert parse_agents("*", ALL_AGENTS) == ALL_AGENTS
+    assert parse_agents(
+        {"include": ["claude", "opencode"], "exclude": ["maki"]},
+        ALL_AGENTS,
+    ) == frozenset({"claude", "opencode"})
+    assert parse_agents([], ALL_AGENTS) == frozenset()
+
+
+def test_parse_agents_rejects_unknown_name() -> None:
+    with pytest.raises(SystemExit):
+        parse_agents(["unknown"], ALL_AGENTS)
 
 
 def test_read_manifest_rejects_duplicates(paths: Paths) -> None:
@@ -39,7 +71,7 @@ def test_read_manifest_rejects_duplicates(paths: Paths) -> None:
 [[source]]
 repo = "example/other"
 hash = "0123456789abcdef0123456789abcdef01234567"
-skills = ["a"]
+skills = ["b"]
 """,
         encoding="utf-8",
     )
@@ -52,9 +84,10 @@ def test_groups_use_skill_path() -> None:
         repo="example/skills",
         commit="0123456789abcdef0123456789abcdef01234567",
         skills=(
-            Skill("root"),
-            Skill("nested", "sub/skills"),
+            Skill("root", ALL_AGENTS),
+            Skill("nested", ALL_AGENTS, "sub/skills"),
         ),
+        agents=ALL_AGENTS,
         path="skills",
     )
     assert groups(source) == {
@@ -67,7 +100,8 @@ def test_block_round_trip() -> None:
     source = Source(
         repo="example/skills",
         commit="0123456789abcdef0123456789abcdef01234567",
-        skills=(Skill("a"), Skill("b")),
+        skills=(Skill("a", ALL_AGENTS), Skill("b", ALL_AGENTS)),
+        agents=ALL_AGENTS,
     )
     block = block_text(source)
     preamble, blocks = split_blocks(block)
@@ -75,3 +109,27 @@ def test_block_round_trip() -> None:
     assert len(blocks) == 1
     assert blocks[0].strip() == block.strip()
     assert block_key(blocks[0]) == ("example/skills", "")
+
+
+def test_manifest_preamble_is_preserved(paths: Paths) -> None:
+    body = """\
+[defaults]
+agents = "*"
+
+[authored]
+agents = "*"
+skills = ["a"]
+
+[[source]]
+repo = "example/skills"
+hash = "0123456789abcdef0123456789abcdef01234567"
+skills = ["b"]
+"""
+    paths.manifest.write_text(body, encoding="utf-8")
+    preamble, blocks = split_blocks(body)
+    write_manifest(paths, preamble, blocks)
+    written = paths.manifest.read_text(encoding="utf-8")
+    assert "[defaults]" in written
+    assert "[authored]" in written
+    manifest = read_manifest(paths)
+    assert [skill.name for skill in manifest.authored] == ["a"]

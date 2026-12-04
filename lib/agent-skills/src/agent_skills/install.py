@@ -165,9 +165,10 @@ def restore(paths: Paths, args: argparse.Namespace) -> int:
     Returns:
         The process exit status.
     """
-    all_sources = read_manifest(paths)
+    manifest = read_manifest(paths)
+    all_sources = manifest.sources
     listed = {skill.name for source in all_sources for skill in source.skills}
-    sources = all_sources
+    sources = list(all_sources)
     if args.repo:
         unknown = sorted(
             set(args.repo) - {source.repo for source in all_sources}
@@ -205,7 +206,8 @@ def add(paths: Paths, args: argparse.Namespace) -> int:
     Returns:
         The process exit status.
     """
-    sources = read_manifest(paths)
+    manifest = read_manifest(paths)
+    sources = manifest.sources
     existing = {
         skill.name
         for source in sources
@@ -218,7 +220,8 @@ def add(paths: Paths, args: argparse.Namespace) -> int:
     source = Source(
         repo=args.repo,
         commit=resolve_commit(args.repo, args.ref or "HEAD"),
-        skills=tuple(Skill(name) for name in args.skill),
+        skills=tuple(Skill(name, manifest.defaults) for name in args.skill),
+        agents=manifest.defaults,
         path=args.path,
         ref=args.ref,
     )

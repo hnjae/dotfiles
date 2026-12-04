@@ -1,64 +1,82 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
-"""Tests for linking exposure lists into agent directories."""
+"""Tests for linking manifest targets into agent directories."""
 
 from __future__ import annotations
 
-from agent_skills.paths import AGENTS, Paths
+from agent_skills.paths import Paths
 from agent_skills.skills import sync_exposure, verify
 
 MANIFEST = """\
+[defaults]
+agents = "*"
+
+[authored]
+agents = "*"
+skills = ["a"]
+
 [[source]]
-repo = "example/skills"
+repo = "example/all"
 hash = "0123456789abcdef0123456789abcdef01234567"
-skills = ["a", "b", "c"]
+skills = ["b"]
+
+[[source]]
+repo = "example/standard"
+hash = "0123456789abcdef0123456789abcdef01234567"
+agents = { exclude = ["claude"] }
+skills = ["c"]
+
+[[source]]
+repo = "example/maki"
+hash = "0123456789abcdef0123456789abcdef01234567"
+agents = ["maki"]
+skills = ["d"]
+
+[[source]]
+repo = "example/claude"
+hash = "0123456789abcdef0123456789abcdef01234567"
+agents = ["claude"]
+skills = ["e"]
 """
 
 
-def write_lists(
-    write_list,
-    *,
-    global_names: list[str] | None = None,
-    **overrides: list[str],
-) -> None:
-    """Write one list per agent, plus the global list."""
-    write_list("global-skills.txt", global_names or [])
-    for agent in AGENTS:
-        write_list(
-            f"{agent.name}-skills.txt",
-            overrides.get(agent.name, []),
-        )
-
-
-def test_sync_exposure_links_each_directory(
+def test_sync_exposure_uses_global_claude_and_subset(
     paths: Paths,
     make_skill,
-    write_list,
+    make_authored,
 ) -> None:
-    for name in ("a", "b", "c"):
+    make_authored("a")
+    for name in ("b", "c", "d", "e"):
         make_skill(name)
     paths.manifest.write_text(MANIFEST, encoding="utf-8")
-    write_lists(write_list, global_names=["a"], claude=["b"], pi=["c"])
 
     sync_exposure(paths)
 
-    assert (paths.global_dir / "a").is_symlink()
-    assert (paths.home / ".claude/skills/a").is_symlink()
-    assert (paths.home / ".claude/skills/b").is_symlink()
-    assert not (paths.home / ".claude/skills/c").exists()
-    assert (paths.home / ".pi/agent/skills/c").is_symlink()
+    global_dir = paths.global_dir
+    claude_dir = paths.home / ".claude/skills"
+    maki_dir = paths.home / ".config/maki/skills"
+    assert {entry.name for entry in global_dir.iterdir()} == {"a", "b", "c"}
+    assert {entry.name for entry in claude_dir.iterdir()} == {"a", "b", "e"}
+    assert {entry.name for entry in maki_dir.iterdir()} == {"d"}
+    assert not (paths.home / ".config/opencode/skills").exists()
     assert verify(paths, None) == 0
 
 
 def test_sync_exposure_leaves_real_directories(
     paths: Paths,
     make_skill,
-    write_list,
 ) -> None:
     make_skill("a")
-    paths.manifest.write_text(MANIFEST, encoding="utf-8")
-    write_lists(write_list, global_names=["a"])
+    paths.manifest.write_text(
+        """\
+[[source]]
+repo = "example/skills"
+hash = "0123456789abcdef0123456789abcdef01234567"
+skills = ["a"]
+""",
+        encoding="utf-8",
+    )
     real = paths.global_dir / "real"
     real.mkdir(parents=True)
 
@@ -71,11 +89,17 @@ def test_sync_exposure_leaves_real_directories(
 def test_sync_exposure_removes_stale_links(
     paths: Paths,
     make_skill,
-    write_list,
 ) -> None:
     make_skill("a")
-    paths.manifest.write_text(MANIFEST, encoding="utf-8")
-    write_lists(write_list, global_names=["a"])
+    paths.manifest.write_text(
+        """\
+[[source]]
+repo = "example/skills"
+hash = "0123456789abcdef0123456789abcdef01234567"
+skills = ["a"]
+""",
+        encoding="utf-8",
+    )
     stale = paths.home / ".pi/agent/skills/stale"
     stale.parent.mkdir(parents=True)
     stale.symlink_to(paths.store / "a")

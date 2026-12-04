@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
-"""Read exposure lists, link agent directories, and verify them."""
+"""Link agent directories from the manifest and verify them."""
 
 from __future__ import annotations
 
@@ -10,119 +10,92 @@ from typing import TYPE_CHECKING
 
 from .files import fail
 from .manifest import groups, provenance, read_manifest
-from .paths import AGENT_BY_NAME, AGENTS, Paths
+from .paths import AGENT_BY_NAME, AGENTS, STANDARD_AGENTS, STANDARD_SET, Paths
 from .store import count_skills, installed, read_state, store_entries
 
 if TYPE_CHECKING:
     import argparse
     from pathlib import Path
 
+    from .models import Manifest, Skill
     from .paths import Agent
 
 
-def read_list(path: Path) -> list[str]:
-    """Read one exposure list.
+def managed_skills(manifest: Manifest) -> list[Skill]:
+    """Return every source and authored skill.
 
     Returns:
-        The skill names in the list, without comments or blank lines.
+        The skills with their resolved target agents.
     """
-    if not path.is_file():
-        fail(f"no exposure list at {path}")
-    names = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        entry = line.strip()
-        if entry and not entry.startswith("#"):
-            names.append(entry)
-    return names
+    return [
+        skill for source in manifest.sources for skill in source.skills
+    ] + list(manifest.authored)
 
 
-def read_global(paths: Paths) -> list[str]:
-    """Read the global exposure list.
+def split_targets(
+    manifest: Manifest,
+) -> tuple[list[str], list[str], dict[str, list[str]]]:
+    """Split the managed skills by their physical destination.
 
     Returns:
-        The skill names every agent gets.
+        The all-standard global names, the Claude names, and the subset names
+        for each standard agent.
     """
-    return read_list(paths.global_list)
+    global_names = []
+    claude_names = []
+    per_agent = {agent: [] for agent in STANDARD_AGENTS}
+    for skill in managed_skills(manifest):
+        targets = skill.agents
+        if STANDARD_SET.issubset(targets):
+            global_names.append(skill.name)
+        if "claude" in targets:
+            claude_names.append(skill.name)
+        if not STANDARD_SET.issubset(targets):
+            for agent in STANDARD_AGENTS:
+                if agent in targets:
+                    per_agent[agent].append(skill.name)
+    return (
+        sorted(global_names),
+        sorted(claude_names),
+        {agent: sorted(names) for agent, names in per_agent.items()},
+    )
 
 
-def read_agent(paths: Paths, agent_name: str) -> list[str]:
-    """Read one agent's addition list.
-
-    Returns:
-        The names added to the global set for the agent.
-    """
-    return read_list(paths.agent_list(agent_name))
-
-
-def desired(
+def effective_names(
     agent: Agent,
     global_names: list[str],
-    agent_names: dict[str, list[str]],
-) -> list[str]:
-    """Return the names the agent's own directory must hold.
-
-    Returns:
-        The global names plus the agent's additions, or just the additions.
-    """
-    names = list(agent_names[agent.name])
-    if agent.include_global:
-        names = list(global_names) + names
-    return names
-
-
-def effective(
-    agent: Agent,
-    global_names: list[str],
-    agent_names: dict[str, list[str]],
+    claude_names: list[str],
+    per_agent: dict[str, list[str]],
 ) -> set[str]:
-    """Return the managed names the agent can see.
+    """Return the managed names an agent can see.
 
     Returns:
-        The global names, the agent's additions, and the additions of the
-        agents whose directories it also scans.
+        The names from the global directory (unless the agent is Claude), the
+        agent's own directory, and the directories it also scans.
     """
-    names = set(global_names) | set(agent_names[agent.name])
+    if agent.name == "claude":
+        return set(claude_names)
+    names = set(global_names) if agent.scans_global else set()
+    names |= set(per_agent[agent.name])
     for other in agent.visible_agents:
-        names |= set(agent_names[other])
+        if other == "claude":
+            names |= set(claude_names)
+        else:
+            names |= set(per_agent[other])
     return names
 
 
-def validate_lists(
-    paths: Paths,
-    global_names: list[str],
-    agent_names: dict[str, list[str]],
-) -> None:
-    """Reject duplicate names and names missing from the store."""
-    seen: set[str] = set()
-    for name in global_names:
-        if name in seen:
-            fail(f"duplicate in global-skills.txt: {name}")
-        seen.add(name)
-    for agent in AGENTS:
-        names = agent_names[agent.name]
-        if len(names) != len(set(names)):
-            duplicates = sorted(
-                name for name in set(names) if names.count(name) > 1
-            )
-            fail(
-                f"duplicate in {agent.name}-skills.txt: "
-                + ", ".join(duplicates)
-            )
-        overlap = sorted(set(names) & set(global_names))
-        if overlap:
-            fail(
-                f"{agent.name}-skills.txt repeats global names: "
-                + ", ".join(overlap)
-            )
-        for name in names:
-            if not installed(paths, name):
-                fail(
-                    f"{name} is listed in {agent.name}-skills.txt "
-                    "but not in the store"
-                )
-    for name in global_names:
-        if not installed(paths, name):
-            fail(f"{name} is listed in global-skills.txt but not in the store")
+def intended_names(manifest: Manifest, agent_name: str) -> set[str]:
+    """Return the names explicitly targeted at one agent.
+
+    Returns:
+        The skills whose target set contains the agent.
+    """
+    return {
+        skill.name
+        for skill in managed_skills(manifest)
+        if agent_name in skill.agents
+    }
 
 
 def sync_dir(
@@ -140,6 +113,8 @@ def sync_dir(
     wanted = set(names)
     if dry_run:
         print(f"would sync {directory}: {len(wanted)} links")
+        return
+    if not wanted and not directory.exists() and not directory.is_symlink():
         return
     directory.mkdir(parents=True, exist_ok=True)
     for name in names:
@@ -163,53 +138,76 @@ def sync_dir(
 
 
 def sync_exposure(paths: Paths, *, dry_run: bool = False) -> None:
-    """Apply the global and per-agent exposure lists."""
-    global_names = read_global(paths)
-    agent_names = {
-        agent.name: read_agent(paths, agent.name) for agent in AGENTS
-    }
-    validate_lists(paths, global_names, agent_names)
+    """Apply the manifest's per-skill agent targets."""
+    manifest = read_manifest(paths)
+    global_names, claude_names, per_agent = split_targets(manifest)
+    for skill in managed_skills(manifest):
+        if not installed(paths, skill.name):
+            fail(f"{skill.name} is not in the store")
     sync_dir(paths, paths.global_dir, global_names, dry_run=dry_run)
     for agent in AGENTS:
+        names = (
+            claude_names if agent.name == "claude" else per_agent[agent.name]
+        )
         sync_dir(
             paths,
             agent.directory(paths),
-            desired(agent, global_names, agent_names),
+            names,
             dry_run=dry_run,
         )
     if dry_run:
         return
-    counts = [f"global {len(global_names)}"]
+    counts = [
+        f"global {len(global_names)}",
+        f"claude {len(claude_names)}",
+    ]
     counts.extend(
-        f"{agent.name} {len(effective(agent, global_names, agent_names))}"
+        f"{agent.name} "
+        f"{len(effective_names(agent, global_names, claude_names, per_agent))}"
         for agent in AGENTS
+        if agent.name != "claude"
     )
     print("synced: " + ", ".join(counts))
 
 
 def show_pool(paths: Paths, _: object) -> int:
-    """List store skills that are not in any exposure list.
+    """List store skills that are not targeted at any agent.
 
     Returns:
         The process exit status.
     """
-    sources = read_manifest(paths)
+    manifest = read_manifest(paths)
+    exposed = {
+        skill.name for skill in managed_skills(manifest) if skill.agents
+    }
     owner = {
         skill.name: source.repo
-        for source in sources
+        for source in manifest.sources
         for skill in source.skills
     }
-    exposed = set(read_global(paths))
-    for agent in AGENTS:
-        exposed |= set(read_agent(paths, agent.name))
     hidden: dict[str, list[str]] = {}
     for name, repo in sorted(owner.items()):
         if name not in exposed:
             hidden.setdefault(repo, []).append(name)
-    if not hidden:
+    authored_hidden = [
+        skill.name for skill in manifest.authored if not skill.agents
+    ]
+    authored_listed = {skill.name for skill in manifest.authored}
+    authored_unlisted = sorted(
+        entry.name
+        for entry in store_entries(paths)
+        if entry.is_symlink() and entry.name not in authored_listed
+    )
+    if not hidden and not authored_hidden and not authored_unlisted:
         print("every listed skill is exposed")
     for repo, names in sorted(hidden.items()):
         print(f"{repo}: {' '.join(names)}")
+    if authored_hidden:
+        print(f"authored but not exposed: {' '.join(authored_hidden)}")
+    if authored_unlisted:
+        print(
+            f"authored but not in the manifest: {' '.join(authored_unlisted)}"
+        )
     unlisted = sorted(
         entry.name
         for entry in store_entries(paths)
@@ -219,13 +217,6 @@ def show_pool(paths: Paths, _: object) -> int:
     )
     if unlisted:
         print(f"in the store but not in the manifest: {' '.join(unlisted)}")
-    authored = sorted(
-        entry.name
-        for entry in store_entries(paths)
-        if entry.is_symlink() and entry.name not in exposed
-    )
-    if authored:
-        print(f"authored but not exposed: {' '.join(authored)}")
     return 0
 
 
@@ -262,26 +253,22 @@ def check_dir(
 
 
 def verify(paths: Paths, _: object) -> int:
-    """Check that manifest, store, and exposure lists agree.
+    """Check that manifest, store, and agent directories agree.
 
     Returns:
         The process exit status.
     """
-    sources = read_manifest(paths)
-    listed = {skill.name for source in sources for skill in source.skills}
-    global_names = read_global(paths)
-    agent_names = {
-        agent.name: read_agent(paths, agent.name) for agent in AGENTS
+    manifest = read_manifest(paths)
+    global_names, claude_names, per_agent = split_targets(manifest)
+    listed = {
+        skill.name for source in manifest.sources for skill in source.skills
     }
     problems: list[str] = []
 
     problems += [
-        f"missing from the store: {name}"
-        for name in sorted(
-            set(global_names)
-            | {name for names in agent_names.values() for name in names}
-        )
-        if not installed(paths, name)
+        f"missing from the store: {skill.name}"
+        for skill in managed_skills(manifest)
+        if not installed(paths, skill.name)
     ]
     problems += [
         f"in the store but not in the manifest: {entry.name}"
@@ -290,37 +277,25 @@ def verify(paths: Paths, _: object) -> int:
         and not entry.is_symlink()
         and entry.name not in listed
     ]
+    authored_listed = {skill.name for skill in manifest.authored}
+    problems += [
+        f"authored skill not in the manifest: {entry.name}"
+        for entry in store_entries(paths)
+        if entry.is_symlink() and entry.name not in authored_listed
+    ]
     managed = {
         entry.name
         for entry in store_entries(paths)
         if (entry / "SKILL.md").is_file()
     }
-    problems += [
-        f"duplicate in global-skills.txt: {name}"
-        for name in sorted(
-            {name for name in global_names if global_names.count(name) > 1}
-        )
-    ]
-    for agent in AGENTS:
-        names = agent_names[agent.name]
-        problems += [
-            f"duplicate in {agent.name}-skills.txt: {name}"
-            for name in sorted(
-                {name for name in names if names.count(name) > 1}
-            )
-        ]
-        problems += [
-            f"{agent.name}-skills.txt repeats a global name: {name}"
-            for name in sorted(set(names) & set(global_names))
-        ]
-        problems += check_dir(
-            paths,
-            agent.directory(paths),
-            desired(agent, global_names, agent_names),
-        )
     problems += check_dir(paths, paths.global_dir, global_names)
+    for agent in AGENTS:
+        names = (
+            claude_names if agent.name == "claude" else per_agent[agent.name]
+        )
+        problems += check_dir(paths, agent.directory(paths), names)
     state = read_state(paths)
-    for source in sources:
+    for source in manifest.sources:
         for path, names in groups(source).items():
             origin = provenance(source, path)
             problems += [
@@ -329,10 +304,15 @@ def verify(paths: Paths, _: object) -> int:
                 if name in state and state[name] != origin
             ]
 
-    counts = [f"global {len(global_names)}"]
+    counts = [
+        f"global {len(global_names)}",
+        f"claude {len(claude_names)}",
+    ]
     counts.extend(
-        f"{agent.name} {len(effective(agent, global_names, agent_names))}"
+        f"{agent.name} "
+        f"{len(effective_names(agent, global_names, claude_names, per_agent))}"
         for agent in AGENTS
+        if agent.name != "claude"
     )
     print("effective managed: " + ", ".join(counts))
     unmanaged = [
@@ -357,21 +337,26 @@ def verify(paths: Paths, _: object) -> int:
         count = count_skills(root, pattern)
         if count:
             print(f"unmanaged: {label}: {count}")
-    if set(agent_names["claude"]) - set(agent_names["opencode"]):
-        print("note: claude extras are also visible to opencode and maki")
-    if set(agent_names["opencode"]) - set(agent_names["maki"]):
-        print("note: opencode extras are also visible to maki")
+    for agent in AGENTS:
+        extra = effective_names(
+            agent, global_names, claude_names, per_agent
+        ) - intended_names(manifest, agent.name)
+        if extra:
+            print(
+                f"note: {agent.name} sees {len(extra)} skills "
+                "targeted at other agents"
+            )
     for problem in problems:
         print(problem)
     print(
-        f"{len(sources)} sources, {len(managed)} managed skills "
+        f"{len(manifest.sources)} sources, {len(managed)} managed skills "
         f"({len(listed)} pinned), {len(problems)} problems"
     )
     return 1 if problems else 0
 
 
 def do_sync(paths: Paths, _: object) -> int:
-    """Apply the exposure lists.
+    """Apply the manifest's targets.
 
     Returns:
         The process exit status.
@@ -381,20 +366,22 @@ def do_sync(paths: Paths, _: object) -> int:
 
 
 def do_list(paths: Paths, args: argparse.Namespace) -> int:
-    """Print the names an agent can see, or the global list.
+    """Print the names an agent can see, or the global directory set.
 
     Returns:
         The process exit status.
     """
-    global_names = read_global(paths)
+    manifest = read_manifest(paths)
+    global_names, claude_names, per_agent = split_targets(manifest)
     if args.agent == "global":
         names = set(global_names)
     else:
-        agent = AGENT_BY_NAME[args.agent]
-        agent_names = {
-            item.name: read_agent(paths, item.name) for item in AGENTS
-        }
-        names = effective(agent, global_names, agent_names)
+        names = effective_names(
+            AGENT_BY_NAME[args.agent],
+            global_names,
+            claude_names,
+            per_agent,
+        )
     for name in sorted(names):
         print(name)
     return 0
