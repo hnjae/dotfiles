@@ -97,9 +97,21 @@ def staging(paths: Paths) -> Generator[None, None, None]:
             backup.rename(paths.global_dir)
 
 
-def move_installed(paths: Paths, names: list[str]) -> None:
-    """Move freshly installed skills from the staging directory to the store."""
+def move_installed(paths: Paths, names: list[str]) -> list[str]:
+    """Move freshly installed skills from the staging directory to the store.
+
+    Returns:
+        The skill names that were moved.
+    """
     paths.store.mkdir(parents=True, exist_ok=True)
+    if names == ["*"]:
+        names = sorted(
+            entry.name
+            for entry in paths.global_dir.iterdir()
+            if entry.is_dir() and (entry / "SKILL.md").is_file()
+        )
+        if not names:
+            fail("the CLI did not install any skills")
     for name in names:
         source = paths.global_dir / name
         if not (source / "SKILL.md").is_file():
@@ -107,6 +119,7 @@ def move_installed(paths: Paths, names: list[str]) -> None:
         destination = paths.store / name
         remove_path(destination)
         shutil.move(str(source), str(destination))
+    return names
 
 
 def pending_installs(
@@ -123,6 +136,22 @@ def pending_installs(
     """
     todo: list[tuple[Source, str | None, list[str]]] = []
     for source in sources:
+        if source.wildcard:
+            entries = [
+                origin
+                for origin in state.values()
+                if origin.get("repo") == source.repo
+                and origin.get("path") == source.path
+            ]
+            if (
+                force
+                or not entries
+                or any(
+                    origin.get("commit") != source.commit for origin in entries
+                )
+            ):
+                todo.append((source, source.path, ["*"]))
+            continue
         for path, names in groups(source).items():
             origin = provenance(source, path)
             pending = [
@@ -153,9 +182,9 @@ def run_installs(
         for source, path, names in todo:
             if not install(source, path, names, dry_run=False):
                 return False
-            for name in names:
+            installed_names = move_installed(paths, names)
+            for name in installed_names:
                 state[name] = provenance(source, path)
-            move_installed(paths, names)
     return True
 
 
@@ -167,7 +196,6 @@ def restore(paths: Paths, args: argparse.Namespace) -> int:
     """
     manifest = read_manifest(paths)
     all_sources = manifest.sources
-    listed = {skill.name for source in all_sources for skill in source.skills}
     sources = list(all_sources)
     if args.repo:
         unknown = sorted(
@@ -188,6 +216,10 @@ def restore(paths: Paths, args: argparse.Namespace) -> int:
     if not run_installs(paths, todo, state):
         return 1
 
+    write_state(paths, state)
+    manifest = read_manifest(paths)
+    all_sources = manifest.sources
+    listed = {skill.name for source in all_sources for skill in source.skills}
     if not args.repo:
         removed = prune(paths, listed, dry_run=False)
         if removed:
@@ -233,9 +265,9 @@ def add(paths: Paths, args: argparse.Namespace) -> int:
     with staging(paths):
         if not install(source, args.path, args.skill, dry_run=False):
             return 1
-        move_installed(paths, args.skill)
+        installed_names = move_installed(paths, args.skill)
     state = read_state(paths)
-    for name in args.skill:
+    for name in installed_names:
         state[name] = provenance(source, args.path)
     write_state(paths, state)
     preamble, blocks = split_blocks(paths.manifest.read_text(encoding="utf-8"))

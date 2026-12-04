@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 import subprocess
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -21,6 +22,7 @@ from .paths import (
     REPO_RE,
     Paths,
 )
+from .store import read_state
 
 if TYPE_CHECKING:
     import argparse
@@ -99,19 +101,37 @@ def _list_names(value: list[object], field: str) -> set[str]:
     return names
 
 
+@dataclass(frozen=True)
+class SkillContext:
+    """Where and how a skills list should be resolved."""
+
+    store_prefix: str | None = None
+    wildcard_dir: Path | None = None
+    allow_path: bool = True
+
+
 def _skill_entries(
     entries: object,
     default_agents: frozenset[str],
     where: str,
-    *,
-    store_prefix: str | None = None,
-    allow_path: bool = True,
+    context: SkillContext,
 ) -> tuple[Skill, ...]:
     """Parse the skills list of a source or an authored group.
 
     Returns:
         The parsed skills.
     """
+    if entries == "*":
+        if context.wildcard_dir is None:
+            fail("skills = '*' is only supported for [[authored]]")
+        if not context.wildcard_dir.is_dir():
+            fail(f"authored group not found: {context.wildcard_dir}")
+        entries = sorted(
+            path.parent.name
+            for path in context.wildcard_dir.glob("*/SKILL.md")
+        )
+        if not entries:
+            fail(f"no skills under {context.wildcard_dir}")
     if not isinstance(entries, list):
         fail(f"skills in {where} must be a list")
     skills = []
@@ -126,16 +146,114 @@ def _skill_entries(
                 fail(f"skill without a name in {where}")
             path = entry.get("path")
             if path is not None:
-                if not allow_path:
+                if not context.allow_path:
                     fail(f"authored skill entries cannot set path: {name}")
                 check_path(where, str(path))
                 path = str(path)
             agents = parse_agents(entry.get("agents"), default_agents)
         else:
             fail(f"bad skill entry in {where}")
-        store_path = f"{store_prefix}/{name}" if store_prefix else name
+        store_path = (
+            f"{context.store_prefix}/{name}" if context.store_prefix else name
+        )
         skills.append(Skill(name, agents, store_path, path))
     return tuple(skills)
+
+
+def _parse_defaults(raw: dict[str, object]) -> frozenset[str]:
+    """Read the default agent target set.
+
+    Returns:
+        The resolved default agent names.
+    """
+    block = raw.get("defaults", {})
+    if not isinstance(block, dict):
+        fail("defaults must be a table")
+    return parse_agents(block.get("agents"), ALL_AGENTS)
+
+
+def _parse_source(
+    block: dict[str, object],
+    defaults: frozenset[str],
+    state: dict[str, dict[str, str | None]],
+) -> Source:
+    """Parse one upstream source block.
+
+    Returns:
+        The parsed source.
+    """
+    repo = str(block.get("repo", ""))
+    if not REPO_RE.match(repo):
+        fail(f"bad repo {repo!r}; expected owner/name")
+    commit = str(block.get("hash", ""))
+    if not COMMIT_RE.match(commit):
+        fail(f"bad hash for {repo}: {commit!r}")
+    path = block.get("path")
+    if path is not None:
+        check_path(repo, str(path))
+        path = str(path)
+    source_agents = parse_agents(block.get("agents"), defaults)
+    raw_skills = block.get("skills", [])
+    wildcard = raw_skills == "*"
+    if wildcard:
+        skills = tuple(
+            Skill(name, source_agents, name)
+            for name in sorted(
+                name
+                for name, origin in state.items()
+                if origin.get("repo") == repo
+                and origin.get("path") == path
+                and origin.get("commit") == commit
+            )
+        )
+    else:
+        skills = _skill_entries(
+            raw_skills,
+            source_agents,
+            repo,
+            SkillContext(),
+        )
+    ref = block.get("ref")
+    return Source(
+        repo=repo,
+        commit=commit,
+        skills=skills,
+        agents=source_agents,
+        path=path,
+        ref=None if ref is None else str(ref),
+        wildcard=wildcard,
+    )
+
+
+def _parse_authored(
+    block: dict[str, object],
+    defaults: frozenset[str],
+    authored_dir: Path | None,
+) -> AuthoredGroup:
+    """Parse one local authored group.
+
+    Returns:
+        The parsed group.
+    """
+    path = block.get("path")
+    if path is not None:
+        check_path("authored", str(path))
+        path = str(path)
+    group_agents = parse_agents(block.get("agents"), defaults)
+    wildcard_dir = None
+    if authored_dir is not None:
+        wildcard_dir = authored_dir / (path or "")
+    skills = _skill_entries(
+        block.get("skills", []),
+        group_agents,
+        "authored",
+        SkillContext(
+            store_prefix=path,
+            wildcard_dir=wildcard_dir,
+            allow_path=False,
+        ),
+    )
+    return AuthoredGroup(path=path, skills=skills, agents=group_agents)
 
 
 def read_manifest(paths: Paths) -> Manifest:
@@ -147,64 +265,23 @@ def read_manifest(paths: Paths) -> Manifest:
     if not paths.manifest.is_file():
         fail(f"no manifest at {paths.manifest}")
     raw = tomllib.loads(paths.manifest.read_text(encoding="utf-8"))
-    defaults_block = raw.get("defaults", {})
-    if not isinstance(defaults_block, dict):
-        fail("defaults must be a table")
-    defaults = parse_agents(defaults_block.get("agents"), ALL_AGENTS)
-
-    sources = []
-    for block in raw.get("source", []):
-        repo = str(block.get("repo", ""))
-        if not REPO_RE.match(repo):
-            fail(f"bad repo {repo!r}; expected owner/name")
-        commit = str(block.get("hash", ""))
-        if not COMMIT_RE.match(commit):
-            fail(f"bad hash for {repo}: {commit!r}")
-        path = block.get("path")
-        if path is not None:
-            check_path(repo, str(path))
-            path = str(path)
-        source_agents = parse_agents(block.get("agents"), defaults)
-        skills = _skill_entries(block.get("skills", []), source_agents, repo)
-        ref = block.get("ref")
-        sources.append(
-            Source(
-                repo=repo,
-                commit=commit,
-                skills=skills,
-                agents=source_agents,
-                path=path,
-                ref=None if ref is None else str(ref),
-            )
-        )
-
+    defaults = _parse_defaults(raw)
+    state = read_state(paths)
+    sources = tuple(
+        _parse_source(block, defaults, state)
+        for block in raw.get("source", [])
+    )
     authored_raw = raw.get("authored", [])
     if not isinstance(authored_raw, list):
         fail("authored must be an array of tables")
-    authored = []
-    for block in authored_raw:
-        if not isinstance(block, dict):
-            fail("authored must be an array of tables")
-        path = block.get("path")
-        if path is not None:
-            check_path("authored", str(path))
-            path = str(path)
-        group_agents = parse_agents(block.get("agents"), defaults)
-        skills = _skill_entries(
-            block.get("skills", []),
-            group_agents,
-            "authored",
-            store_prefix=path,
-            allow_path=False,
-        )
-        authored.append(
-            AuthoredGroup(path=path, skills=skills, agents=group_agents)
-        )
-
+    authored = tuple(
+        _parse_authored(block, defaults, paths.authored)
+        for block in authored_raw
+    )
     manifest = Manifest(
         defaults=defaults,
-        sources=tuple(sources),
-        authored=tuple(authored),
+        sources=sources,
+        authored=authored,
     )
     validate(manifest, paths.authored)
     return manifest

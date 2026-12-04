@@ -28,6 +28,7 @@ class Source:
     agents: frozenset[str]
     path: str | None = None
     ref: str | None = None
+    wildcard: bool = False
 
 
 @dataclass(frozen=True)

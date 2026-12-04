@@ -27,12 +27,12 @@ skills = [
 [[authored]]
 path = "html-note"
 agents = "*"
-skills = ["link-html-clipper", "researched-html-note"]
+skills = "*"
 
 [[authored]]
 path = "intent-docs"
 agents = "*"
-skills = ["intent-docs-review", "intent-driven-development"]
+skills = "*"
 
 [[source]]
 repo = "Burntgogi/kar-plain"
@@ -122,7 +122,7 @@ skills = [
 repo = "morganlinton/BeautifulRust"
 hash = "b9718436d77ee7bcf17cdcb6aa27628feb95d97a"
 agents = { exclude = ["claude", "vibe"] }
-skills = ["rust-best-practices", "rust-port", "rust-review"]
+skills = "*"
 
 [[source]]
 repo = "samber/cc-skills-golang"

@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from agent_skills.manifest import (
     block_key,
@@ -17,6 +19,7 @@ from agent_skills.manifest import (
 )
 from agent_skills.models import Skill, Source
 from agent_skills.paths import ALL_AGENTS, Paths
+from agent_skills.store import write_state
 
 MANIFEST = """\
 [defaults]
@@ -122,6 +125,61 @@ def test_block_round_trip() -> None:
     assert len(blocks) == 1
     assert blocks[0].strip() == block.strip()
     assert block_key(blocks[0]) == ("example/skills", "")
+
+
+def test_authored_wildcard_discovers_group_skills(
+    paths: Paths,
+    tmp_path,
+) -> None:
+    authored = tmp_path / "authored" / "group"
+    for name in ("one", "two"):
+        (authored / name).mkdir(parents=True)
+        (authored / name / "SKILL.md").write_text(
+            f"---\nname: {name}\n---\n",
+            encoding="utf-8",
+        )
+    test_paths = replace(paths, authored=tmp_path / "authored")
+    test_paths.manifest.write_text(
+        """\
+[[authored]]
+path = "group"
+skills = "*"
+""",
+        encoding="utf-8",
+    )
+    manifest = read_manifest(test_paths)
+    group = manifest.authored[0]
+    assert [skill.name for skill in group.skills] == ["one", "two"]
+    assert [skill.store_path for skill in group.skills] == [
+        "group/one",
+        "group/two",
+    ]
+
+
+def test_source_wildcard_expands_from_state(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/skills"
+hash = "{commit}"
+skills = "*"
+""",
+        encoding="utf-8",
+    )
+    write_state(
+        paths,
+        {
+            "a": {"repo": "example/skills", "commit": commit, "path": None},
+            "b": {"repo": "example/skills", "commit": commit, "path": None},
+            "other": {"repo": "other/skills", "commit": commit, "path": None},
+        },
+    )
+    manifest = read_manifest(paths)
+    source = manifest.sources[0]
+    assert source.wildcard
+    assert [skill.name for skill in source.skills] == ["a", "b"]
+    assert [skill.store_path for skill in source.skills] == ["a", "b"]
 
 
 def test_manifest_preamble_is_preserved(paths: Paths) -> None:
