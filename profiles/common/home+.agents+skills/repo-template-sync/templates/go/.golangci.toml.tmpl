@@ -16,15 +16,30 @@ disable = [
   # Not a pattern used here: TODO comments stay in the code.
   "godox",
 
-  # Style rules that gofumpt cannot fix and that only create churn: line length (gofmt never wraps), blank-line placement, short names, magic numbers, returned interfaces.
+  # Style rules that only create churn: line length (gofmt never wraps), a blank line before return, short names, magic numbers, returned interfaces.
   "ireturn",
   "lll",
   "mnd",
   "nlreturn",
   "varnamelen",
+
+  # Deprecated predecessor of wsl_v5, which stays on.
   "wsl",
-  "wsl_v5",
+
+  # Flags the idiomatic `if err := f(); err != nil {`.
+  "noinlineerr",
 
   # Duplicate of cyclop.
   "gocyclo",
 ]
+
+[linters.settings.nolintlint]
+# A suppression names its linter and says why; without these, a bare //nolint silences every linter on the line unnoticed.
+require-explanation = true
+require-specific = true
+
+[issues]
+# 0 is unlimited. The defaults cut the output at 50 issues per linter and keep one issue per line, which hides the rest from whoever fixes them (a nolintlint finding on a line that also has another issue never shows).
+max-issues-per-linter = 0
+max-same-issues = 0
+uniq-by-line = false
