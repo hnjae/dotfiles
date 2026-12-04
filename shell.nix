@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
 let
-  nixpkgs = fetchTarball "https://github.com/cachix/devenv-nixpkgs/archive/refs/heads/rolling.tar.gz";
+  nixpkgs = fetchTarball "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1";
   pkgs = import nixpkgs {
     config = { };
     overlays = [ ];
