@@ -83,15 +83,15 @@
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high",
-      "autoCompactWindow": 500000
+      "autoCompactWindow": "auto"
     },
     "claude-sonnet-5-5": {
       "effortLevel": "high",
-      "autoCompactWindow": 500000
+      "autoCompactWindow": "auto"
     },
     "claude-haiku-5-5": {
       "effortLevel": "high",
-      "autoCompactWindow": 350000
+      "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
       "effortLevel": "medium"
