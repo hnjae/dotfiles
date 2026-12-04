@@ -115,3 +115,17 @@ command = "stylua"
 options = ["--search-parent-directories"]
 includes = ["*.lua"]
 # <<< lua
+# >>> go
+
+[formatter.goimports]
+command = "goimports"
+options = ["-w"]
+includes = ["*.go"]
+priority = 10
+
+[formatter.gofumpt]
+command = "gofumpt"
+options = ["-w"]
+includes = ["*.go"]
+priority = 20
+# <<< go

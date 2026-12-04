@@ -22,6 +22,7 @@ REUSE licensing (`REUSE.toml`, SPDX headers, license texts) is out of scope: fol
 | `python` | module `python` | `ruff.toml` |
 | `lua` | module `lua` | `stylua.toml` |
 | `rust` | module `rust` | `clippy.toml`, `rustfmt.toml` |
+| `go` | module `go` | `.golangci.toml` |
 
 Shared files carry every module's settings. A block wrapped in `# >>> <tag>` and `# <<< <tag>` lines (marker alone on its line, no nesting) belongs to that tag. To render, keep a block's content when its tag is enabled, drop the block when it is not, delete every marker line, and copy the rest verbatim. Tags are the module names plus `reuse` and the env (`shell-nix`, `flake`, or `devenv`). Template files hold no license header, so rendered files get none.
 
@@ -36,6 +37,7 @@ Enable a module when `git ls-files` shows a matching tracked file. Ignore the mo
 | `python` | `*.py *.pyi` |
 | `lua` | `*.lua` |
 | `rust` | `*.rs` |
+| `go` | `*.go` |
 | `reuse` | `REUSE.toml`, `.reuse/dep5`, or `LICENSES/` |
 
 Everything else is core and always on, including taplo. The environment is `devenv` when the repository has `devenv.nix` or `devenv.yaml`, even alongside `flake.nix`, because devenv then owns the dev shell. Otherwise it is `flake` when the repository has `flake.nix`, then `shell-nix` when it has `shell.nix`; if it has none of these, ask.
@@ -211,7 +213,7 @@ A difference the user has declined will come up again on the next run: that is e
 
 Run each check and report its result. A check that failed to start does not count as passing; when one cannot run, say which and why.
 
-1. In a `flake` repository, check the dev shell: `git add` new files (flakes ignore untracked ones), then run `nix develop --command sh -c 'for c in <executables>; do command -v "$c" >/dev/null || echo "missing: $c"; done'` with the executable of every package in the rendered list (`cocogitto` provides `cog`, `clippy` provides `cargo-clippy`, `stdenv.cc` provides `cc`). It must print nothing. In a `devenv` repository, run the same loop with `devenv shell -- sh -c '...'`.
+1. In a `flake` repository, check the dev shell: `git add` new files (flakes ignore untracked ones), then run `nix develop --command sh -c 'for c in <executables>; do command -v "$c" >/dev/null || echo "missing: $c"; done'` with the executable of every package in the rendered list (`cocogitto` provides `cog`, `clippy` provides `cargo-clippy`, `gotools` provides `goimports`, `stdenv.cc` provides `cc`). It must print nothing. In a `devenv` repository, run the same loop with `devenv shell -- sh -c '...'`.
 2. Run `prek validate-config prek.toml`, `prek run --all-files`, and `prek run --all-files --hook-stage manual`, inside `nix develop` for a flake repository and `devenv shell` for a devenv repository. Report failures that existing repository content causes (for example formatting the new treefmt config would change) instead of fixing unrelated files.
 3. Repeat Sync steps 1–4. Only the differences the user declined may remain.
 

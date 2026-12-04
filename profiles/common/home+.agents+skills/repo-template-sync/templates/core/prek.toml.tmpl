@@ -34,5 +34,8 @@ hooks = [
   # >>> rust
   { id = "clippy", name = "cargo clippy", entry = "cargo clippy --workspace --all-targets --all-features -- -D warnings", language = "system", pass_filenames = false, always_run = true, stages = ["manual"] },
   # <<< rust
+  # >>> go
+  { id = "golangci-lint", name = "golangci-lint", entry = "golangci-lint run", language = "system", pass_filenames = false, always_run = true, stages = ["manual"] },
+  # <<< go
   { id = "cog-verify", name = "cog verify", entry = "cog verify --file", language = "system", stages = ["commit-msg"] },
 ]

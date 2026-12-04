@@ -1,0 +1,31 @@
+#:schema https://golangci-lint.run/jsonschema/golangci.jsonschema.json
+
+version = "2"
+
+[linters]
+# Deny list: every linter is on unless disabled below. The strictness is intended: agents write most of the code, so tighter lint costs little. Linters a newer golangci-lint adds start out enabled.
+default = "all"
+disable = [
+  # Needs per-repository configuration to mean anything (allowed imports, allowed modules, required fields, tag casing).
+  "depguard",
+  "exhaustruct",
+  "gomodguard",
+  "gomodguard_v2",
+  "tagliatelle",
+
+  # Not a pattern used here: TODO comments stay in the code, and programs print instead of setting up a logger.
+  "forbidigo",
+  "godox",
+
+  # Style rules that gofumpt cannot fix and that only create churn: line length (gofmt never wraps), blank-line placement, short names, magic numbers, returned interfaces.
+  "ireturn",
+  "lll",
+  "mnd",
+  "nlreturn",
+  "varnamelen",
+  "wsl",
+  "wsl_v5",
+
+  # Duplicate of cyclop.
+  "gocyclo",
+]
