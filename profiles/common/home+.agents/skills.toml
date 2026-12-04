@@ -169,3 +169,10 @@ repo = "vercel-labs/skills"
 hash = "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862"
 agents = { exclude = ["claude", "vibe"] }
 skills = ["find-skills"]
+
+[[source]]
+repo = "cursor/plugins"
+hash = "eae858f3b0c8f6feb1cc2b37095d13133261fc58"
+path = "harness/pstack/claude-code/skills"
+agents = ["vibe"]
+skills = "*"
