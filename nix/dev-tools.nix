@@ -13,6 +13,7 @@ pkgs: with pkgs; [
   (python3.withPackages (ps: [ ps.pytest ]))
   reuse
   ruff
+  ty
   rumdl
   shellcheck
   shellharden
