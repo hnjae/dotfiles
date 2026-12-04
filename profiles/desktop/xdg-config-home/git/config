@@ -150,4 +150,12 @@
 [url "git@github.com:"]
 	insteadOf = https://github.com/:
 
+[credential "https://github.com"]
+	helper = ""
+	helper = "!gh auth git-credential"
+
+[credential "https://git.hnjae.org"]
+	helper = ""
+	helper = "!tea login helper"
+
 # vi:ft=gitconfig:noexpandtab:sw=8
