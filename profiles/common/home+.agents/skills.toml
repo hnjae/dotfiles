@@ -122,12 +122,8 @@ skills = [
   "golang-continuous-integration",
   "golang-dependency-management",
   "golang-documentation",
+  "golang-lint",
 ]
-
-[[source]]
-repo = "samber/cc-skills-golang"
-hash = "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf"
-skills = ["golang-lint"]
 
 [[source]]
 repo = "vercel-labs/agent-browser"
@@ -143,13 +139,13 @@ path = "skill-data"
 skills = [
   "agentcore",
   "core",
+  "electron",
+  "webmcp-gen",
   # "derive-client",
   # "dogfood",
-  "electron",
   # "protected-vercel-deployments",
   # "slack",
   # "vercel-sandbox",
-  "webmcp-gen",
 ]
 
 [[source]]
