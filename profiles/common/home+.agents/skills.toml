@@ -66,7 +66,10 @@ skills = [
 repo = "ast-grep/agent-skill"
 hash = "0613dc7f82bbfb3b557380b54726b92f73358460"
 path = "ast-grep/skills"
-skills = ["ast-grep", "ast-grep-outline"]
+skills = [
+  "ast-grep",
+  { name = "ast-grep-outline", agents = { exclude = ["maki"] } },
+]
 
 [[source]]
 repo = "ayghri/i-have-adhd"
