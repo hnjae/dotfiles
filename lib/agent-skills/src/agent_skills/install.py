@@ -194,7 +194,9 @@ def restore(paths: Paths, args: argparse.Namespace) -> int:
     Returns:
         The process exit status.
     """
-    manifest = read_manifest(paths)
+    # A real restore can complete a stale inventory; a dry run cannot, so it
+    # treats the current one as final.
+    manifest = read_manifest(paths, check_exclusions=args.dry_run)
     all_sources = manifest.sources
     sources = list(all_sources)
     if args.repo:

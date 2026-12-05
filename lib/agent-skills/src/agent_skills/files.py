@@ -14,13 +14,23 @@ if TYPE_CHECKING:
 
 
 def fail(message: str) -> NoReturn:
-    """Print an error and stop.
+    """Print a runtime error and stop.
 
     Raises:
         SystemExit: Always, with status 1.
     """
     print(f"error: {message}", file=sys.stderr)
     raise SystemExit(1)
+
+
+def fail_config(message: str) -> NoReturn:
+    """Print a manifest or usage error and stop.
+
+    Raises:
+        SystemExit: Always, with status 2.
+    """
+    print(f"error: {message}", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def write_text(path: Path, body: str) -> None:

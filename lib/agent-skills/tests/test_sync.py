@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from agent_skills.paths import Paths
 from agent_skills.skills import sync_exposure, verify
+from agent_skills.store import write_state
 
 MANIFEST = """\
 [defaults]
@@ -104,6 +105,74 @@ skills = ["g"]
     link = paths.home / ".agents/skills/g"
     assert link.is_symlink()
     assert link.readlink() == paths.store / "intent/g"
+    assert verify(paths, None) == 0
+
+
+def test_sync_exposure_hides_excluded_skill(
+    paths: Paths,
+    make_skill,
+) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    for name in ("a", "b"):
+        make_skill(name)
+    write_state(
+        paths,
+        {
+            name: {"repo": "example/skills", "commit": commit, "path": None}
+            for name in ("a", "b")
+        },
+    )
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/skills"
+hash = "{commit}"
+skills = {{ exclude = ["b"] }}
+""",
+        encoding="utf-8",
+    )
+
+    sync_exposure(paths)
+
+    assert {entry.name for entry in paths.global_dir.iterdir()} == {"a"}
+    assert not (paths.home / ".claude/skills/b").exists()
+    assert (paths.store / "b").is_dir()
+    assert verify(paths, None) == 0
+
+
+def test_removing_an_exclusion_links_without_refetch(
+    paths: Paths,
+    make_skill,
+) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    for name in ("a", "b"):
+        make_skill(name)
+    write_state(
+        paths,
+        {
+            name: {"repo": "example/skills", "commit": commit, "path": None}
+            for name in ("a", "b")
+        },
+    )
+    block = """\
+[[source]]
+repo = "example/skills"
+hash = "{commit}"
+skills = {skills}
+"""
+    paths.manifest.write_text(
+        block.format(commit=commit, skills='{ exclude = ["b"] }'),
+        encoding="utf-8",
+    )
+    sync_exposure(paths)
+    paths.manifest.write_text(
+        block.format(commit=commit, skills='"*"'),
+        encoding="utf-8",
+    )
+
+    sync_exposure(paths)
+
+    assert {entry.name for entry in paths.global_dir.iterdir()} == {"a", "b"}
     assert verify(paths, None) == 0
 
 

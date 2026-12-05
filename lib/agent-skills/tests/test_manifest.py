@@ -182,6 +182,139 @@ skills = "*"
     assert [skill.store_path for skill in source.skills] == ["a", "b"]
 
 
+def test_authored_wildcard_excludes_skill(
+    paths: Paths,
+    tmp_path,
+) -> None:
+    authored = tmp_path / "authored" / "group"
+    for name in ("one", "two"):
+        (authored / name).mkdir(parents=True)
+        (authored / name / "SKILL.md").write_text(
+            f"---\nname: {name}\n---\n",
+            encoding="utf-8",
+        )
+    test_paths = replace(paths, authored=tmp_path / "authored")
+    test_paths.manifest.write_text(
+        """\
+[[authored]]
+path = "group"
+skills = { exclude = ["two"] }
+""",
+        encoding="utf-8",
+    )
+    manifest = read_manifest(test_paths)
+    one, two = manifest.authored[0].skills
+    assert one.name == "one"
+    assert one.agents == ALL_AGENTS
+    assert two.name == "two"
+    assert two.agents == frozenset()
+    assert two.store_path == "group/two"
+
+
+def test_authored_exclusion_must_exist(paths: Paths, tmp_path) -> None:
+    authored = tmp_path / "authored" / "group"
+    (authored / "one").mkdir(parents=True)
+    (authored / "one" / "SKILL.md").write_text(
+        "---\nname: one\n---\n",
+        encoding="utf-8",
+    )
+    test_paths = replace(paths, authored=tmp_path / "authored")
+    test_paths.manifest.write_text(
+        """\
+[[authored]]
+path = "group"
+skills = { exclude = ["missing"] }
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as error:
+        read_manifest(test_paths)
+    assert error.value.code == 2
+
+
+def test_source_wildcard_excludes_skill(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/skills"
+hash = "{commit}"
+skills = {{ exclude = ["b"] }}
+""",
+        encoding="utf-8",
+    )
+    write_state(
+        paths,
+        {
+            "a": {"repo": "example/skills", "commit": commit, "path": None},
+            "b": {"repo": "example/skills", "commit": commit, "path": None},
+        },
+    )
+    source = read_manifest(paths).sources[0]
+    assert source.wildcard
+    a, b = source.skills
+    assert a.name == "a"
+    assert a.agents == ALL_AGENTS
+    assert b.name == "b"
+    assert b.agents == frozenset()
+    assert b.store_path == "b"
+
+
+def test_source_exclusion_must_be_installed(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/skills"
+hash = "{commit}"
+skills = {{ exclude = ["missing"] }}
+""",
+        encoding="utf-8",
+    )
+    write_state(
+        paths,
+        {"a": {"repo": "example/skills", "commit": commit, "path": None}},
+    )
+    with pytest.raises(SystemExit) as error:
+        read_manifest(paths)
+    assert error.value.code == 2
+
+
+def test_source_exclusion_waits_for_the_fetch(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/skills"
+hash = "{commit}"
+skills = {{ exclude = ["b"] }}
+""",
+        encoding="utf-8",
+    )
+    write_state(
+        paths,
+        {"a": {"repo": "example/skills", "commit": commit, "path": None}},
+    )
+    source = read_manifest(paths, check_exclusions=False).sources[0]
+    assert [skill.name for skill in source.skills] == ["a"]
+
+
+def test_skills_table_rejects_unknown_keys(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/skills"
+hash = "{commit}"
+skills = {{ include = ["a"] }}
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as error:
+        read_manifest(paths)
+    assert error.value.code == 2
+
+
 def test_manifest_preamble_is_preserved(paths: Paths) -> None:
     body = """\
 [defaults]

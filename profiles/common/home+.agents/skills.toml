@@ -3,6 +3,8 @@
 # Restore with `profiles/common/_install/agent-skills.py restore`.
 # Exposure is defined here: [defaults] for the base, [[authored]] groups for
 # local skills, and each source's agents table.
+# A skills selection is "*", a list, or { exclude = [...] }; an excluded
+# skill stays installed but unexposed.
 
 # [[source]]
 # repo = "Burntgogi/ai-slop-thresher"

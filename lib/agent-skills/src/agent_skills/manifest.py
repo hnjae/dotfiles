@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .files import fail, write_text
+from .files import fail, fail_config, write_text
 from .models import AuthoredGroup, Manifest, Skill, Source
 from .paths import (
     ALL_AGENTS,
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 def check_path(repo: str, path: str) -> None:
     """Reject a subpath that could escape the repository."""
     if path.startswith("/") or ".." in Path(path).parts:
-        fail(f"bad path for {repo}: {path!r}")
+        fail_config(f"bad path for {repo}: {path!r}")
 
 
 def parse_agents(
@@ -56,11 +56,11 @@ def parse_agents(
     if isinstance(value, dict):
         unknown = sorted(set(value) - {"include", "exclude"})
         if unknown:
-            fail(f"bad agents keys: {', '.join(unknown)}")
+            fail_config(f"bad agents keys: {', '.join(unknown)}")
         include = value.get("include")
         base = ALL_AGENTS if include is None else _names(include, "include")
         return base - _names(value.get("exclude"), "exclude")
-    fail(
+    fail_config(
         "bad agents value: expected '*', a list of agent names, "
         "or {include/exclude}"
     )
@@ -80,10 +80,10 @@ def _names(value: object, field: str) -> frozenset[str]:
             return ALL_AGENTS
         if value in ALL_AGENTS:
             return frozenset({value})
-        fail(f"unknown agent {value!r} in {field}")
+        fail_config(f"unknown agent {value!r} in {field}")
     if isinstance(value, list):
         return frozenset(_list_names(value, field))
-    fail(f"bad {field} value: expected '*' or a list of agent names")
+    fail_config(f"bad {field} value: expected '*' or a list of agent names")
     return frozenset()
 
 
@@ -96,18 +96,75 @@ def _list_names(value: list[object], field: str) -> set[str]:
     names = set()
     for entry in value:
         if not isinstance(entry, str) or entry not in ALL_AGENTS:
-            fail(f"unknown agent {entry!r} in {field}")
+            fail_config(f"unknown agent {entry!r} in {field}")
         names.add(entry)
     return names
 
 
 @dataclass(frozen=True)
 class SkillContext:
-    """Where and how a skills list should be resolved."""
+    """Where and how an explicit skills list should be resolved."""
 
     store_prefix: str | None = None
-    wildcard_dir: Path | None = None
     allow_path: bool = True
+
+
+def _selection(
+    value: object,
+    where: str,
+) -> tuple[bool, tuple[str, ...]]:
+    """Read a skills selection.
+
+    ``"*"`` and ``{ exclude = [...] }`` select every skill a source or group
+    offers. Any other value is an explicit list.
+
+    Returns:
+        Whether the value selects everything, and the excluded names.
+    """
+    if value == "*":
+        return True, ()
+    if not isinstance(value, dict):
+        return False, ()
+    unknown = sorted(set(value) - {"exclude"})
+    if unknown:
+        fail_config(f"bad skills keys in {where}: {', '.join(unknown)}")
+    raw = value.get("exclude", [])
+    if not isinstance(raw, list):
+        fail_config(f"skills.exclude in {where} must be a list")
+    excluded = set()
+    for name in raw:
+        if not isinstance(name, str) or not NAME_RE.match(name):
+            fail_config(
+                f"bad skill name {name!r} in skills.exclude of {where}"
+            )
+        excluded.add(name)
+    return True, tuple(sorted(excluded))
+
+
+def _wildcard_skills(
+    names: list[str],
+    exclude: tuple[str, ...],
+    default_agents: frozenset[str],
+    store_prefix: str | None,
+) -> tuple[Skill, ...]:
+    """Resolve an all-minus-exclusions selection.
+
+    Excluded skills stay in the manifest with no agent targets: their store
+    copies stay installed and pruned only when the block stops selecting
+    them, and removing an exclusion takes effect without a refetch.
+
+    Returns:
+        The resolved skills.
+    """
+    excluded = set(exclude)
+    return tuple(
+        Skill(
+            name,
+            frozenset() if name in excluded else default_agents,
+            f"{store_prefix}/{name}" if store_prefix else name,
+        )
+        for name in names
+    )
 
 
 def _skill_entries(
@@ -116,24 +173,15 @@ def _skill_entries(
     where: str,
     context: SkillContext,
 ) -> tuple[Skill, ...]:
-    """Parse the skills list of a source or an authored group.
+    """Parse an explicit skills list.
 
     Returns:
         The parsed skills.
     """
-    if entries == "*":
-        if context.wildcard_dir is None:
-            fail("skills = '*' is only supported for [[authored]]")
-        if not context.wildcard_dir.is_dir():
-            fail(f"authored group not found: {context.wildcard_dir}")
-        entries = sorted(
-            path.parent.name
-            for path in context.wildcard_dir.glob("*/SKILL.md")
-        )
-        if not entries:
-            fail(f"no skills under {context.wildcard_dir}")
     if not isinstance(entries, list):
-        fail(f"skills in {where} must be a list")
+        fail_config(
+            f"skills in {where} must be a list, '*', or {{ exclude = [...] }}"
+        )
     skills = []
     for entry in entries:
         if isinstance(entry, str):
@@ -143,16 +191,18 @@ def _skill_entries(
         elif isinstance(entry, dict):
             name = entry.get("name")
             if not isinstance(name, str):
-                fail(f"skill without a name in {where}")
+                fail_config(f"skill without a name in {where}")
             path = entry.get("path")
             if path is not None:
                 if not context.allow_path:
-                    fail(f"authored skill entries cannot set path: {name}")
+                    fail_config(
+                        f"authored skill entries cannot set path: {name}"
+                    )
                 check_path(where, str(path))
                 path = str(path)
             agents = parse_agents(entry.get("agents"), default_agents)
         else:
-            fail(f"bad skill entry in {where}")
+            fail_config(f"bad skill entry in {where}")
         store_path = (
             f"{context.store_prefix}/{name}" if context.store_prefix else name
         )
@@ -168,7 +218,7 @@ def _parse_defaults(raw: dict[str, object]) -> frozenset[str]:
     """
     block = raw.get("defaults", {})
     if not isinstance(block, dict):
-        fail("defaults must be a table")
+        fail_config("defaults must be a table")
     return parse_agents(block.get("agents"), ALL_AGENTS)
 
 
@@ -176,6 +226,8 @@ def _parse_source(
     block: dict[str, object],
     defaults: frozenset[str],
     state: dict[str, dict[str, str | None]],
+    *,
+    check_exclusions: bool,
 ) -> Source:
     """Parse one upstream source block.
 
@@ -184,28 +236,34 @@ def _parse_source(
     """
     repo = str(block.get("repo", ""))
     if not REPO_RE.match(repo):
-        fail(f"bad repo {repo!r}; expected owner/name")
+        fail_config(f"bad repo {repo!r}; expected owner/name")
     commit = str(block.get("hash", ""))
     if not COMMIT_RE.match(commit):
-        fail(f"bad hash for {repo}: {commit!r}")
+        fail_config(f"bad hash for {repo}: {commit!r}")
     path = block.get("path")
     if path is not None:
         check_path(repo, str(path))
         path = str(path)
     source_agents = parse_agents(block.get("agents"), defaults)
     raw_skills = block.get("skills", [])
-    wildcard = raw_skills == "*"
-    if wildcard:
-        skills = tuple(
-            Skill(name, source_agents, name)
-            for name in sorted(
-                name
-                for name, origin in state.items()
-                if origin.get("repo") == repo
-                and origin.get("path") == path
-                and origin.get("commit") == commit
-            )
+    select_all, exclude = _selection(raw_skills, repo)
+    if select_all:
+        names = sorted(
+            name
+            for name, origin in state.items()
+            if origin.get("repo") == repo
+            and origin.get("path") == path
+            and origin.get("commit") == commit
         )
+        if check_exclusions and names:
+            missing = sorted(set(exclude) - set(names))
+            if missing:
+                location = f"{repo}/{path}" if path else repo
+                fail_config(
+                    f"no skill named {missing[0]!r} in {location}"
+                    f"@{commit[:10]}; run restore --force to refetch"
+                )
+        skills = _wildcard_skills(names, exclude, source_agents, None)
     else:
         skills = _skill_entries(
             raw_skills,
@@ -221,7 +279,7 @@ def _parse_source(
         agents=source_agents,
         path=path,
         ref=None if ref is None else str(ref),
-        wildcard=wildcard,
+        wildcard=select_all,
     )
 
 
@@ -240,40 +298,72 @@ def _parse_authored(
         check_path("authored", str(path))
         path = str(path)
     group_agents = parse_agents(block.get("agents"), defaults)
-    wildcard_dir = None
-    if authored_dir is not None:
+    raw_skills = block.get("skills", [])
+    select_all, exclude = _selection(raw_skills, "authored")
+    if select_all:
+        if authored_dir is None:
+            fail_config(
+                "cannot resolve a wildcard authored group without the "
+                "authored directory"
+            )
         wildcard_dir = authored_dir / (path or "")
-    skills = _skill_entries(
-        block.get("skills", []),
-        group_agents,
-        "authored",
-        SkillContext(
-            store_prefix=path,
-            wildcard_dir=wildcard_dir,
-            allow_path=False,
-        ),
-    )
+        if not wildcard_dir.is_dir():
+            fail_config(f"authored group not found: {wildcard_dir}")
+        names = sorted(
+            entry.parent.name for entry in wildcard_dir.glob("*/SKILL.md")
+        )
+        if not names:
+            fail_config(f"no skills under {wildcard_dir}")
+        missing = sorted(set(exclude) - set(names))
+        if missing:
+            fail_config(
+                f"no skill named {missing[0]!r} in authored group "
+                f"{path or '.'}"
+            )
+        skills = _wildcard_skills(names, exclude, group_agents, path)
+    else:
+        skills = _skill_entries(
+            raw_skills,
+            group_agents,
+            "authored",
+            SkillContext(store_prefix=path, allow_path=False),
+        )
     return AuthoredGroup(path=path, skills=skills, agents=group_agents)
 
 
-def read_manifest(paths: Paths) -> Manifest:
+def read_manifest(
+    paths: Paths,
+    *,
+    check_exclusions: bool = True,
+) -> Manifest:
     """Parse and validate skills.toml.
+
+    An exclusion can only be checked against the installed inventory, which
+    is empty or partial before a source is fetched. ``restore`` passes
+    ``check_exclusions=False`` for its pre-install parse so that a stale
+    inventory cannot block the fetch that completes it; the parse after the
+    fetch checks them.
 
     Returns:
         The validated manifest.
     """
     if not paths.manifest.is_file():
-        fail(f"no manifest at {paths.manifest}")
+        fail_config(f"no manifest at {paths.manifest}")
     raw = tomllib.loads(paths.manifest.read_text(encoding="utf-8"))
     defaults = _parse_defaults(raw)
     state = read_state(paths)
     sources = tuple(
-        _parse_source(block, defaults, state)
+        _parse_source(
+            block,
+            defaults,
+            state,
+            check_exclusions=check_exclusions,
+        )
         for block in raw.get("source", [])
     )
     authored_raw = raw.get("authored", [])
     if not isinstance(authored_raw, list):
-        fail("authored must be an array of tables")
+        fail_config("authored must be an array of tables")
     authored = tuple(
         _parse_authored(block, defaults, paths.authored)
         for block in authored_raw
@@ -297,10 +387,10 @@ def _validate_sources(sources: tuple[Source, ...]) -> dict[str, str]:
     for source in sources:
         for skill in source.skills:
             if not NAME_RE.match(skill.name):
-                fail(f"bad skill name {skill.name!r} in {source.repo}")
+                fail_config(f"bad skill name {skill.name!r} in {source.repo}")
             owner = seen.get(skill.name)
             if owner is not None:
-                fail(
+                fail_config(
                     f"skill {skill.name!r} is claimed by "
                     f"{owner} and {source.repo}",
                 )
@@ -317,15 +407,15 @@ def _validate_authored(
     for group in groups:
         for skill in group.skills:
             if not NAME_RE.match(skill.name):
-                fail(f"bad authored skill name {skill.name!r}")
+                fail_config(f"bad authored skill name {skill.name!r}")
             if skill.name in authored_seen:
-                fail(f"duplicate authored skill: {skill.name}")
+                fail_config(f"duplicate authored skill: {skill.name}")
             authored_seen.add(skill.name)
             if authored_dir is None:
                 continue
             base = authored_dir / (group.path or "")
             if not (base / skill.name / "SKILL.md").is_file():
-                fail(f"authored skill not found: {skill.name}")
+                fail_config(f"authored skill not found: {skill.name}")
 
 
 def validate(manifest: Manifest, authored_dir: Path | None) -> None:
@@ -339,7 +429,9 @@ def validate(manifest: Manifest, authored_dir: Path | None) -> None:
     }
     clash = sorted(authored_names & seen.keys())
     if clash:
-        fail("skill name collides with an authored skill: " + ", ".join(clash))
+        fail_config(
+            "skill name collides with an authored skill: " + ", ".join(clash)
+        )
 
 
 def groups(source: Source) -> dict[str | None, list[str]]:
@@ -473,7 +565,7 @@ def update(paths: Paths, args: argparse.Namespace) -> int:
         commit = resolve_commit(repo, ref.group(1) if ref else "HEAD")
         current = re.search(r'^hash = "(.*)"$', text, re.MULTILINE)
         if current is None:
-            fail(f"block without hash: {repo}")
+            fail_config(f"block without hash: {repo}")
         if current.group(1) == commit:
             continue
         changed += 1
