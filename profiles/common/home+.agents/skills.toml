@@ -12,7 +12,7 @@
 # skills = ["ai-slop-thresher"]
 
 [defaults]
-agents = { exclude = ["vibe"] }
+agents = "*"
 
 [[authored]]
 agents = "*"
@@ -28,7 +28,7 @@ skills = [
 
 [[authored]]
 path = "html-note"
-agents = "*"
+agents = { exclude = ["vibe"] }
 skills = "*"
 
 [[authored]]
@@ -44,7 +44,7 @@ skills = ["kar-plain"]
 
 [[source]]
 repo = "anthropics/skills"
-hash = "6e83444ffacecd38b93d1be8381967de84a427f6"
+hash = "c82f95bc9d46711013adb11f692bcd915f559ce0"
 agents = { exclude = ["claude", "vibe"] }
 skills = [
   "algorithmic-art",
@@ -70,8 +70,9 @@ skills = ["ast-grep", "ast-grep-outline"]
 
 [[source]]
 repo = "ayghri/i-have-adhd"
-hash = "08ef2113990e2578f5f3097763211f0d53dc0f87"
+hash = "f53642f735fc59f0b869111816cdb9b2ee958820"
 skills = ["i-have-adhd"]
+agents = "*"
 
 [[source]]
 repo = "cloudflare/security-audit-skill"
@@ -99,7 +100,7 @@ skills = ["show-me"]
 
 [[source]]
 repo = "mattpocock/skills"
-hash = "e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1"
+hash = "f72828b1963140a33111a18bb3c4c64ebac305bc"
 agents = { exclude = ["claude", "vibe"] }
 skills = [
   "grilling",
@@ -129,21 +130,7 @@ skills = "*"
 [[source]]
 repo = "samber/cc-skills-golang"
 hash = "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf"
-skills = [
-  "golang-safety",
-  "golang-concurrency",
-  "golang-error-handling",
-  "golang-testing",
-  "golang-security",
-  "golang-modernize",
-  "golang-performance",
-  "golang-benchmark",
-  "golang-continuous-integration",
-  "golang-dependency-management",
-  "golang-documentation",
-  "golang-lint",
-]
-
+skills = "*"
 
 [[source]]
 repo = "vercel-labs/agent-browser"
@@ -162,7 +149,7 @@ skills = ["agentcore", "core", "electron", "webmcp-gen"]
 
 [[source]]
 repo = "vercel-labs/agent-desktop"
-hash = "11e4b24beec815256736fb7df062cb6d7b4df6da"
+hash = "0cb38a8aa9f52837420cd891da51698d7fea81e4"
 agents = { exclude = ["claude", "vibe"] }
 skills = ["agent-desktop"]
 
@@ -174,7 +161,7 @@ skills = ["find-skills"]
 
 [[source]]
 repo = "cursor/plugins"
-hash = "eae858f3b0c8f6feb1cc2b37095d13133261fc58"
+hash = "a19705b938adff9da71d626b13e8c7901370f8ef"
 path = "harness/pstack/claude-code/skills"
 agents = ["vibe"]
 skills = "*"
