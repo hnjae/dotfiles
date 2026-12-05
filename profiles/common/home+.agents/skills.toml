@@ -121,7 +121,7 @@ skills = [
 [[source]]
 repo = "morganlinton/BeautifulRust"
 hash = "b9718436d77ee7bcf17cdcb6aa27628feb95d97a"
-agents = { exclude = ["claude", "vibe"] }
+agents = { exclude = ["claude"] }
 skills = "*"
 
 [[source]]

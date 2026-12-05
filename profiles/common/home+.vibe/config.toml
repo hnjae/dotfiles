@@ -178,9 +178,6 @@ sensitive_file_patterns = [
   "**/zsh/history",
 ]
 allowlist = [
-  "vibe-path:directory_recursive:**/.vibe",
-  "vibe-path:directory_recursive:**/.local/share/dotfiles",
-  "vibe-path:directory_recursive:/tmp",
   "basename",
   "cat",
   "cd",
@@ -223,6 +220,9 @@ allowlist = [
   "tree",
   "uname",
   "uniq",
+  "vibe-path:directory_recursive:**/.local/share/dotfiles",
+  "vibe-path:directory_recursive:**/.vibe",
+  "vibe-path:directory_recursive:/tmp",
   "wc",
   "which",
   "whoami",
