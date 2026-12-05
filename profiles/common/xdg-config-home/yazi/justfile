@@ -14,9 +14,3 @@ upgrade:
 [group('ci')]
 selene:
     git ls-files -z -- '*.lua' | xargs -0 -r selene
-
-[group('ci')]
-check: selene
-    ruff check
-    ty check
-    typos

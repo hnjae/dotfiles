@@ -17,6 +17,10 @@ Anything under `profiles/<profile>/_install/` runs on every `install.sh` and `ju
 
 Source `lib/sh/log.sh` for the `log` function, `lib/sh/state.sh` for skip-if-unchanged steps (`hash_file`, `hash_tree`, `state_is_current`, `state_save`), and `lib/sh/anchor.sh` to resolve a link source name to its target, instead of copying them into a script. `lib/seed-files.sh <profile-dir>` applies a profile's `@seed` sources.
 
+## Directory checks
+
+A profile justfile owns the checks the root cannot run: those that need the directory's cwd (a tool that reads its config there), its package, or a binary installed for it. A check the root already runs over the same files stays out of the directory. Tag every such recipe `[group('ci')]`, and only recipes without side effects; `just verify` runs each tagged recipe in its own directory, and `just ci` includes it.
+
 ## Agent skills
 
 Third-party and authored skills share one store, `~/.local/share/agent-skills/store/`, and differ by ownership:

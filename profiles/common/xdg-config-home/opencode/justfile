@@ -74,3 +74,8 @@ plugins-status:
         echo "Some plugins are configured but not active." >&2
         exit 1
     fi
+
+[doc('Run the cc-style plugin tests.')]
+[group('ci')]
+verify:
+    cd "{{ justfile_directory() }}/plugins/cc-style" && bun test

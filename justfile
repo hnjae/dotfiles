@@ -25,10 +25,34 @@ lint:
     prek validate-config prek.toml
     prek run --config prek.toml --all-files
     prek run --config prek.toml --all-files --hook-stage manual
-    just pi-check
 
+# Run every ci-tagged recipe in each profile's justfile, in that directory.
 [group('ci')]
-ci: lint
+verify:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    cd "{{ justfile_directory() }}"
+
+    while IFS= read -r justfile; do
+        case "$justfile" in
+        */*) ;;
+        *) continue ;; # the root justfile is the driver
+        esac
+
+        recipes="$(just --dump --dump-format json --justfile "$justfile" |
+            jq -r '.recipes[] | select(any(.attributes[]?; .group == "ci")) | .name')"
+        [ -n "$recipes" ] || continue
+
+        while IFS= read -r recipe; do
+            echo "==> ${justfile%/*}: $recipe"
+            (cd "${justfile%/*}" && just "$recipe")
+        done <<<"$recipes"
+    done < <(git ls-files '*justfile')
+
+# Run the repo-wide checks and then each profile's own checks.
+[group('ci')]
+ci: lint verify
 
 update-submodules:
     lib/update-submodules.sh
@@ -79,11 +103,6 @@ commit:
     esac
 
     git commit --no-verify -m '{{ hostname }}: {{ datetime("%Y-%m-%dT%H:%M:%S%Z") }}'
-
-# Forward to the pi config's own extension check, so `just lint` covers it.
-[group('pi')]
-pi-check:
-    @just --justfile "{{ justfile_directory() }}/profiles/common/home+.pi/justfile" check
 
 [group('nvim')]
 nvim-plugin-restore:

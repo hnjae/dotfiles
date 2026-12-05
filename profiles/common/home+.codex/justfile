@@ -66,5 +66,11 @@ instructions-check:
 
     exec "{{ justfile_directory() }}/lib/base-instructions.py" --check
 
+# Verify the model catalogs offline. `instructions-check` needs `codex --version`,
+# and the `~/.local/bin/codex` wrapper re-executes itself, so add it back here
+# once that wrapper calls the real binary.
+[group('ci')]
+verify: models-check
+
 KILL-SERVER:
     pkill -f 'codex app-server'

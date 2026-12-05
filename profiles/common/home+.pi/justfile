@@ -20,7 +20,8 @@ login-mcp-exa:
     pi mcp login exa
 
 # Typecheck the extensions against the installed pi's own type declarations.
-check:
+[group('ci')]
+verify:
     #!/usr/bin/env bash
     set -euo pipefail
 

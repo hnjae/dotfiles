@@ -5,6 +5,7 @@ pkgs: with pkgs; [
   biome
   cocogitto
   deadnix
+  fd
   git
   just
   nixf-diagnose
@@ -13,6 +14,7 @@ pkgs: with pkgs; [
   (python3.withPackages (ps: [ ps.pytest ]))
   reuse
   ruff
+  selene
   ty
   rumdl
   shellcheck
