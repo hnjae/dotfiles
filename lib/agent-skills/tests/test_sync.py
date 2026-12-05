@@ -43,12 +43,17 @@ skills = ["e"]
 
 def test_sync_exposure_uses_global_claude_and_subset(
     paths: Paths,
-    make_skill,
+    make_source_skill,
     make_authored,
 ) -> None:
     make_authored("a")
-    for name in ("b", "c", "d", "e"):
-        make_skill(name)
+    for name, repo in (
+        ("b", "example/all"),
+        ("c", "example/standard"),
+        ("d", "example/maki"),
+        ("e", "example/claude"),
+    ):
+        make_source_skill(name, repo=repo)
     paths.manifest.write_text(MANIFEST, encoding="utf-8")
 
     sync_exposure(paths)
@@ -65,9 +70,9 @@ def test_sync_exposure_uses_global_claude_and_subset(
 
 def test_sync_exposure_leaves_real_directories(
     paths: Paths,
-    make_skill,
+    make_source_skill,
 ) -> None:
-    make_skill("a")
+    make_source_skill("a")
     paths.manifest.write_text(
         """\
 [[source]]
@@ -110,15 +115,19 @@ skills = ["g"]
 
 def test_sync_exposure_hides_excluded_skill(
     paths: Paths,
-    make_skill,
+    make_source_skill,
 ) -> None:
     commit = "0123456789abcdef0123456789abcdef01234567"
     for name in ("a", "b"):
-        make_skill(name)
+        make_source_skill(name)
     write_state(
         paths,
         {
-            name: {"repo": "example/skills", "commit": commit, "path": None}
+            f"sources/example/skills/{name}": {
+                "repo": "example/skills",
+                "commit": commit,
+                "path": None,
+            }
             for name in ("a", "b")
         },
     )
@@ -136,21 +145,25 @@ skills = {{ exclude = ["b"] }}
 
     assert {entry.name for entry in paths.global_dir.iterdir()} == {"a"}
     assert not (paths.home / ".claude/skills/b").exists()
-    assert (paths.store / "b").is_dir()
+    assert (paths.store / "sources/example/skills/b").is_dir()
     assert verify(paths, None) == 0
 
 
 def test_removing_an_exclusion_links_without_refetch(
     paths: Paths,
-    make_skill,
+    make_source_skill,
 ) -> None:
     commit = "0123456789abcdef0123456789abcdef01234567"
     for name in ("a", "b"):
-        make_skill(name)
+        make_source_skill(name)
     write_state(
         paths,
         {
-            name: {"repo": "example/skills", "commit": commit, "path": None}
+            f"sources/example/skills/{name}": {
+                "repo": "example/skills",
+                "commit": commit,
+                "path": None,
+            }
             for name in ("a", "b")
         },
     )
@@ -176,11 +189,70 @@ skills = {skills}
     assert verify(paths, None) == 0
 
 
+def test_same_name_from_two_sources_with_disjoint_agents(
+    paths: Paths,
+    make_source_skill,
+) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    make_source_skill("tdd", repo="mattpocock/skills")
+    make_source_skill(
+        "tdd",
+        repo="cursor/plugins",
+        path="harness/pstack/claude-code/skills",
+    )
+    write_state(
+        paths,
+        {
+            "sources/mattpocock/skills/tdd": {
+                "repo": "mattpocock/skills",
+                "commit": commit,
+                "path": None,
+            },
+            ("sources/cursor/plugins/harness/pstack/claude-code/skills/tdd"): {
+                "repo": "cursor/plugins",
+                "commit": commit,
+                "path": "harness/pstack/claude-code/skills",
+            },
+        },
+    )
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "mattpocock/skills"
+hash = "{commit}"
+agents = {{ exclude = ["claude", "vibe"] }}
+skills = ["tdd"]
+
+[[source]]
+repo = "cursor/plugins"
+hash = "{commit}"
+path = "harness/pstack/claude-code/skills"
+agents = ["vibe"]
+skills = ["tdd"]
+""",
+        encoding="utf-8",
+    )
+
+    sync_exposure(paths)
+
+    standard = paths.home / ".config/opencode/skills/tdd"
+    vibe = paths.home / ".vibe/skills/tdd"
+    assert standard.readlink() == (
+        paths.store / "sources/mattpocock/skills/tdd"
+    )
+    assert vibe.readlink() == (
+        paths.store
+        / "sources/cursor/plugins/harness/pstack/claude-code/skills/tdd"
+    )
+    assert not (paths.home / ".claude/skills/tdd").exists()
+    assert verify(paths, None) == 0
+
+
 def test_sync_exposure_removes_stale_links(
     paths: Paths,
-    make_skill,
+    make_source_skill,
 ) -> None:
-    make_skill("a")
+    make_source_skill("a")
     paths.manifest.write_text(
         """\
 [[source]]
@@ -192,7 +264,7 @@ skills = ["a"]
     )
     stale = paths.home / ".pi/agent/skills/stale"
     stale.parent.mkdir(parents=True)
-    stale.symlink_to(paths.store / "a")
+    stale.symlink_to(paths.store / "sources/example/skills/a")
 
     sync_exposure(paths)
 

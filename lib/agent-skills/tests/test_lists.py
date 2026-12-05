@@ -8,8 +8,11 @@ from __future__ import annotations
 from agent_skills.models import Manifest, Skill, Source
 from agent_skills.paths import (
     AGENT_BY_NAME,
+    AGENTS,
     ALL_AGENTS,
+    STANDARD_AGENTS,
     STANDARD_SET,
+    visible_agents,
 )
 from agent_skills.skills import (
     effective_names,
@@ -61,3 +64,29 @@ def test_effective_names_accounts_for_compatibility() -> None:
 def test_intended_names_exclude_leaks() -> None:
     assert intended_names(manifest(), "opencode") == {"all", "standard"}
     assert intended_names(manifest(), "maki") == {"all", "standard", "maki"}
+
+
+def test_visible_agents_follow_directory_scanning() -> None:
+    assert visible_agents(ALL_AGENTS) == ALL_AGENTS
+    assert visible_agents(STANDARD_SET) == frozenset(STANDARD_AGENTS)
+    assert visible_agents(frozenset({"claude"})) == frozenset(
+        {"claude", "opencode", "maki"}
+    )
+    assert visible_agents(frozenset({"opencode"})) == frozenset(
+        {"opencode", "maki"}
+    )
+    assert visible_agents(frozenset({"vibe"})) == frozenset({"vibe"})
+    assert visible_agents(frozenset()) == frozenset()
+
+
+def test_visible_agents_matches_effective_names() -> None:
+    manifest_ = manifest()
+    global_skills, claude_skills, per_agent = split_targets(manifest_)
+    for skill in manifest_.sources[0].skills:
+        seen = {
+            agent.name
+            for agent in AGENTS
+            if skill.name
+            in effective_names(agent, global_skills, claude_skills, per_agent)
+        }
+        assert visible_agents(skill.agents) == seen

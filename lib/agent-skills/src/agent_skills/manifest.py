@@ -8,8 +8,8 @@ from __future__ import annotations
 import re
 import subprocess
 import tomllib
-from dataclasses import dataclass
-from pathlib import Path
+from dataclasses import dataclass, replace
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 from .files import fail, fail_config, write_text
@@ -20,7 +20,9 @@ from .paths import (
     HEADING,
     NAME_RE,
     REPO_RE,
+    SOURCES,
     Paths,
+    visible_agents,
 )
 from .store import read_state
 
@@ -32,6 +34,28 @@ def check_path(repo: str, path: str) -> None:
     """Reject a subpath that could escape the repository."""
     if path.startswith("/") or ".." in Path(path).parts:
         fail_config(f"bad path for {repo}: {path!r}")
+
+
+def source_store_prefix(repo: str, subpath: str | None) -> str:
+    """Return the store directory that holds one source subpath.
+
+    Returns:
+        The store-relative prefix, ``sources/<owner>/<repo>/<subpath>``.
+    """
+    owner, name = repo.split("/", 1)
+    parts = [SOURCES, owner, name]
+    if subpath:
+        parts.extend(PurePosixPath(subpath).parts)
+    return "/".join(parts)
+
+
+def _store_path(repo: str, subpath: str | None, name: str) -> str:
+    """Return the namespaced store path of one source skill.
+
+    Returns:
+        The store-relative path.
+    """
+    return f"{source_store_prefix(repo, subpath)}/{name}"
 
 
 def parse_agents(
@@ -249,11 +273,13 @@ def _parse_source(
     select_all, exclude = _selection(raw_skills, repo)
     if select_all:
         names = sorted(
-            name
-            for name, origin in state.items()
-            if origin.get("repo") == repo
-            and origin.get("path") == path
-            and origin.get("commit") == commit
+            {
+                store_path.rsplit("/", 1)[-1]
+                for store_path, origin in state.items()
+                if origin.get("repo") == repo
+                and origin.get("path") == path
+                and origin.get("commit") == commit
+            }
         )
         if check_exclusions and names:
             missing = sorted(set(exclude) - set(names))
@@ -263,13 +289,28 @@ def _parse_source(
                     f"no skill named {missing[0]!r} in {location}"
                     f"@{commit[:10]}; run restore --force to refetch"
                 )
-        skills = _wildcard_skills(names, exclude, source_agents, None)
-    else:
-        skills = _skill_entries(
-            raw_skills,
+        skills = _wildcard_skills(
+            names,
+            exclude,
             source_agents,
-            repo,
-            SkillContext(),
+            source_store_prefix(repo, path),
+        )
+    else:
+        skills = tuple(
+            replace(
+                skill,
+                store_path=_store_path(
+                    repo,
+                    skill.path if skill.path is not None else path,
+                    skill.name,
+                ),
+            )
+            for skill in _skill_entries(
+                raw_skills,
+                source_agents,
+                repo,
+                SkillContext(),
+            )
         )
     ref = block.get("ref")
     return Source(
@@ -297,6 +338,11 @@ def _parse_authored(
     if path is not None:
         check_path("authored", str(path))
         path = str(path)
+        if PurePosixPath(path).parts[:1] == (SOURCES,):
+            fail_config(
+                f"authored path {path!r} is inside the reserved "
+                f"{SOURCES!r} store namespace"
+            )
     group_agents = parse_agents(block.get("agents"), defaults)
     raw_skills = block.get("skills", [])
     select_all, exclude = _selection(raw_skills, "authored")
@@ -377,40 +423,46 @@ def read_manifest(
     return manifest
 
 
-def _validate_sources(sources: tuple[Source, ...]) -> dict[str, str]:
-    """Validate source skill names and return their owners.
-
-    Returns:
-        The repository that claims each skill name.
-    """
-    seen: dict[str, str] = {}
-    for source in sources:
-        for skill in source.skills:
-            if not NAME_RE.match(skill.name):
-                fail_config(f"bad skill name {skill.name!r} in {source.repo}")
-            owner = seen.get(skill.name)
-            if owner is not None:
-                fail_config(
-                    f"skill {skill.name!r} is claimed by "
-                    f"{owner} and {source.repo}",
-                )
-            seen[skill.name] = source.repo
-    return seen
+def _validate_names(entries: list[tuple[Skill, str]]) -> None:
+    """Reject one name exposed to the same agent from two places."""
+    seen: dict[str, list[tuple[Skill, str]]] = {}
+    store_paths: dict[str, str] = {}
+    for skill, owner in entries:
+        if not NAME_RE.match(skill.name):
+            fail_config(f"bad skill name {skill.name!r} in {owner}")
+        claimed = store_paths.get(skill.store_path)
+        if claimed is not None:
+            fail_config(
+                f"store path {skill.store_path!r} is claimed by "
+                f"{claimed} and {owner}"
+            )
+        store_paths[skill.store_path] = owner
+        seen.setdefault(skill.name, []).append((skill, owner))
+    for name, copies in seen.items():
+        for index, (left, left_owner) in enumerate(copies):
+            left_agents = visible_agents(left.agents)
+            for right, right_owner in copies[index + 1 :]:
+                shared = left_agents & visible_agents(right.agents)
+                if shared:
+                    fail_config(
+                        f"skill {name!r} from {left_owner} and "
+                        f"{right_owner} is visible to "
+                        f"{', '.join(sorted(shared))}"
+                    )
 
 
 def _validate_authored(
     groups: tuple[AuthoredGroup, ...],
     authored_dir: Path | None,
 ) -> None:
-    """Validate authored skill names and their source directories."""
-    authored_seen: set[str] = set()
+    """Validate that authored skills exist and stay out of the namespace."""
     for group in groups:
         for skill in group.skills:
-            if not NAME_RE.match(skill.name):
-                fail_config(f"bad authored skill name {skill.name!r}")
-            if skill.name in authored_seen:
-                fail_config(f"duplicate authored skill: {skill.name}")
-            authored_seen.add(skill.name)
+            if skill.store_path.split("/", 1)[0] == SOURCES:
+                fail_config(
+                    f"authored skill {skill.name!r} uses the reserved "
+                    f"{SOURCES!r} store namespace"
+                )
             if authored_dir is None:
                 continue
             base = authored_dir / (group.path or "")
@@ -419,31 +471,31 @@ def _validate_authored(
 
 
 def validate(manifest: Manifest, authored_dir: Path | None) -> None:
-    """Reject duplicate or reserved skill names."""
-    seen = _validate_sources(manifest.sources)
+    """Reject a name that two places would expose to the same agent."""
+    entries = [
+        (skill, source.repo)
+        for source in manifest.sources
+        for skill in source.skills
+    ]
+    entries.extend(
+        (skill, f"authored/{group.path}" if group.path else "authored")
+        for group in manifest.authored
+        for skill in group.skills
+    )
+    _validate_names(entries)
     _validate_authored(manifest.authored, authored_dir)
-    if authored_dir is None or not authored_dir.is_dir():
-        return
-    authored_names = {
-        entry.parent.name for entry in authored_dir.rglob("SKILL.md")
-    }
-    clash = sorted(authored_names & seen.keys())
-    if clash:
-        fail_config(
-            "skill name collides with an authored skill: " + ", ".join(clash)
-        )
 
 
-def groups(source: Source) -> dict[str | None, list[str]]:
+def groups(source: Source) -> dict[str | None, list[Skill]]:
     """Group the skills of a source by the subpath they live under.
 
     Returns:
-        Skill names keyed by the subpath they live under.
+        The skills keyed by the subpath they live under.
     """
-    grouped: dict[str | None, list[str]] = {}
+    grouped: dict[str | None, list[Skill]] = {}
     for skill in source.skills:
         key = skill.path if skill.path is not None else source.path
-        grouped.setdefault(key, []).append(skill.name)
+        grouped.setdefault(key, []).append(skill)
     return grouped
 
 

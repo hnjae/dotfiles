@@ -60,7 +60,7 @@ def test_read_manifest_resolves_defaults_and_overrides(paths: Paths) -> None:
     assert [skill.name for skill in source.skills] == ["b", "c"]
     assert source.skills[0].agents == ALL_AGENTS - {"claude"}
     assert source.skills[1].agents == frozenset({"claude"})
-    assert source.skills[0].store_path == "b"
+    assert source.skills[0].store_path == "sources/example/skills/b"
 
 
 def test_parse_agents_include_and_exclude() -> None:
@@ -103,7 +103,11 @@ def test_groups_use_skill_path() -> None:
         agents=ALL_AGENTS,
         path="skills",
     )
-    assert groups(source) == {
+    grouped = groups(source)
+    assert {
+        path: [skill.name for skill in skills]
+        for path, skills in grouped.items()
+    } == {
         "skills": ["root"],
         "sub/skills": ["nested"],
     }
@@ -170,16 +174,31 @@ skills = "*"
     write_state(
         paths,
         {
-            "a": {"repo": "example/skills", "commit": commit, "path": None},
-            "b": {"repo": "example/skills", "commit": commit, "path": None},
-            "other": {"repo": "other/skills", "commit": commit, "path": None},
+            "sources/example/skills/a": {
+                "repo": "example/skills",
+                "commit": commit,
+                "path": None,
+            },
+            "sources/example/skills/b": {
+                "repo": "example/skills",
+                "commit": commit,
+                "path": None,
+            },
+            "sources/other/skills/other": {
+                "repo": "other/skills",
+                "commit": commit,
+                "path": None,
+            },
         },
     )
     manifest = read_manifest(paths)
     source = manifest.sources[0]
     assert source.wildcard
     assert [skill.name for skill in source.skills] == ["a", "b"]
-    assert [skill.store_path for skill in source.skills] == ["a", "b"]
+    assert [skill.store_path for skill in source.skills] == [
+        "sources/example/skills/a",
+        "sources/example/skills/b",
+    ]
 
 
 def test_authored_wildcard_excludes_skill(
@@ -246,8 +265,16 @@ skills = {{ exclude = ["b"] }}
     write_state(
         paths,
         {
-            "a": {"repo": "example/skills", "commit": commit, "path": None},
-            "b": {"repo": "example/skills", "commit": commit, "path": None},
+            "sources/example/skills/a": {
+                "repo": "example/skills",
+                "commit": commit,
+                "path": None,
+            },
+            "sources/example/skills/b": {
+                "repo": "example/skills",
+                "commit": commit,
+                "path": None,
+            },
         },
     )
     source = read_manifest(paths).sources[0]
@@ -257,7 +284,7 @@ skills = {{ exclude = ["b"] }}
     assert a.agents == ALL_AGENTS
     assert b.name == "b"
     assert b.agents == frozenset()
-    assert b.store_path == "b"
+    assert b.store_path == "sources/example/skills/b"
 
 
 def test_source_exclusion_must_be_installed(paths: Paths) -> None:
@@ -273,7 +300,13 @@ skills = {{ exclude = ["missing"] }}
     )
     write_state(
         paths,
-        {"a": {"repo": "example/skills", "commit": commit, "path": None}},
+        {
+            "sources/example/skills/a": {
+                "repo": "example/skills",
+                "commit": commit,
+                "path": None,
+            }
+        },
     )
     with pytest.raises(SystemExit) as error:
         read_manifest(paths)
@@ -293,7 +326,13 @@ skills = {{ exclude = ["b"] }}
     )
     write_state(
         paths,
-        {"a": {"repo": "example/skills", "commit": commit, "path": None}},
+        {
+            "sources/example/skills/a": {
+                "repo": "example/skills",
+                "commit": commit,
+                "path": None,
+            }
+        },
     )
     source = read_manifest(paths, check_exclusions=False).sources[0]
     assert [skill.name for skill in source.skills] == ["a"]
@@ -312,6 +351,87 @@ skills = {{ include = ["a"] }}
     )
     with pytest.raises(SystemExit) as error:
         read_manifest(paths)
+    assert error.value.code == 2
+
+
+def test_duplicate_names_need_disjoint_visibility(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/standard"
+hash = "{commit}"
+agents = {{ exclude = ["claude", "vibe"] }}
+skills = ["tdd"]
+
+[[source]]
+repo = "example/vibe"
+hash = "{commit}"
+agents = ["vibe"]
+skills = ["tdd"]
+""",
+        encoding="utf-8",
+    )
+    first, second = read_manifest(paths).sources
+    assert first.skills[0].name == second.skills[0].name == "tdd"
+    assert first.skills[0].store_path == "sources/example/standard/tdd"
+    assert second.skills[0].store_path == "sources/example/vibe/tdd"
+
+
+def test_duplicate_store_paths_are_rejected(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/skills"
+hash = "{commit}"
+skills = [
+  {{ name = "a", agents = ["vibe"] }},
+  {{ name = "a", agents = ["maki"] }},
+]
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as error:
+        read_manifest(paths)
+    assert error.value.code == 2
+
+
+def test_store_path_uses_the_skill_subpath(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/repo"
+hash = "{commit}"
+path = "root"
+skills = [
+  "a",
+  {{ name = "b", path = "nested" }},
+]
+""",
+        encoding="utf-8",
+    )
+    a, b = read_manifest(paths).sources[0].skills
+    assert a.store_path == "sources/example/repo/root/a"
+    assert b.store_path == "sources/example/repo/nested/b"
+
+
+def test_authored_path_cannot_use_the_sources_namespace(
+    paths: Paths,
+    tmp_path,
+) -> None:
+    test_paths = replace(paths, authored=tmp_path / "authored")
+    test_paths.manifest.write_text(
+        """\
+[[authored]]
+path = "sources"
+skills = []
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as error:
+        read_manifest(test_paths)
     assert error.value.code == 2
 
 

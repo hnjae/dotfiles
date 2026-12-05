@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from agent_skills.install import move_installed, pending_installs
-from agent_skills.models import Source
+from agent_skills.models import Skill, Source
 from agent_skills.paths import ALL_AGENTS, Paths
 
 
@@ -16,11 +16,11 @@ def test_move_installed_wildcard(paths: Paths) -> None:
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text("---\nname: x\n---\n")
 
-    moved = move_installed(paths, ["*"])
+    moved = move_installed(paths, ["*"], "sources/example/skills")
 
     assert moved == ["one", "two"]
-    assert (paths.store / "one" / "SKILL.md").is_file()
-    assert (paths.store / "two" / "SKILL.md").is_file()
+    assert (paths.store / "sources/example/skills/one/SKILL.md").is_file()
+    assert (paths.store / "sources/example/skills/two/SKILL.md").is_file()
     assert not (paths.global_dir / "one").exists()
 
 
@@ -38,6 +38,20 @@ def test_pending_installs_wildcard(paths: Paths) -> None:
     ]
     current = {"a": {"repo": "example/skills", "commit": commit, "path": None}}
     assert pending_installs(paths, [source], current, force=False) == []
+    expected = Source(
+        repo="example/skills",
+        commit=commit,
+        skills=(Skill("a", ALL_AGENTS, "sources/example/skills/a"),),
+        agents=ALL_AGENTS,
+        wildcard=True,
+    )
+    assert pending_installs(paths, [expected], current, force=False) == [
+        (expected, None, ["*"])
+    ]
+    skill = paths.store / "sources/example/skills/a"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("x", encoding="utf-8")
+    assert pending_installs(paths, [expected], current, force=False) == []
     old = {
         "a": {
             "repo": "example/skills",

@@ -19,6 +19,7 @@ from .manifest import (
     provenance,
     read_manifest,
     resolve_commit,
+    source_store_prefix,
     source_url,
     split_blocks,
     write_manifest,
@@ -97,13 +98,18 @@ def staging(paths: Paths) -> Generator[None, None, None]:
             backup.rename(paths.global_dir)
 
 
-def move_installed(paths: Paths, names: list[str]) -> list[str]:
-    """Move freshly installed skills from the staging directory to the store.
+def move_installed(
+    paths: Paths,
+    names: list[str],
+    prefix: str,
+) -> list[str]:
+    """Move freshly installed skills into one source store directory.
 
     Returns:
         The skill names that were moved.
     """
-    paths.store.mkdir(parents=True, exist_ok=True)
+    destination_dir = paths.store / prefix
+    destination_dir.mkdir(parents=True, exist_ok=True)
     if names == ["*"]:
         names = sorted(
             entry.name
@@ -116,7 +122,7 @@ def move_installed(paths: Paths, names: list[str]) -> list[str]:
         source = paths.global_dir / name
         if not (source / "SKILL.md").is_file():
             fail(f"the CLI did not install {name}")
-        destination = paths.store / name
+        destination = destination_dir / name
         remove_path(destination)
         shutil.move(str(source), str(destination))
     return names
@@ -149,17 +155,24 @@ def pending_installs(
                 or any(
                     origin.get("commit") != source.commit for origin in entries
                 )
+                or any(
+                    not installed(paths, skill.store_path)
+                    for skill in source.skills
+                )
             ):
                 todo.append((source, source.path, ["*"]))
             continue
-        for path, names in groups(source).items():
+        for path, skills in groups(source).items():
             origin = provenance(source, path)
             pending = [
-                name
-                for name in names
+                skill.name
+                for skill in skills
                 if force
-                or not installed(paths, name)
-                or (name in state and state[name] != origin)
+                or not installed(paths, skill.store_path)
+                or (
+                    skill.store_path in state
+                    and state[skill.store_path] != origin
+                )
             ]
             if pending:
                 todo.append((source, path, pending))
@@ -182,9 +195,10 @@ def run_installs(
         for source, path, names in todo:
             if not install(source, path, names, dry_run=False):
                 return False
-            installed_names = move_installed(paths, names)
+            prefix = source_store_prefix(source.repo, path)
+            installed_names = move_installed(paths, names, prefix)
             for name in installed_names:
-                state[name] = provenance(source, path)
+                state[f"{prefix}/{name}"] = provenance(source, path)
     return True
 
 
@@ -221,14 +235,20 @@ def restore(paths: Paths, args: argparse.Namespace) -> int:
     write_state(paths, state)
     manifest = read_manifest(paths)
     all_sources = manifest.sources
-    listed = {skill.name for source in all_sources for skill in source.skills}
+    listed = {
+        skill.store_path for source in all_sources for skill in source.skills
+    }
     if not args.repo:
         removed = prune(paths, listed, dry_run=False)
         if removed:
             print(f"removed {len(removed)} unlisted: {' '.join(removed)}")
     write_state(
         paths,
-        {name: value for name, value in state.items() if name in listed},
+        {
+            store_path: value
+            for store_path, value in state.items()
+            if store_path in listed
+        },
     )
     sync_exposure(paths)
     return 0
@@ -251,11 +271,13 @@ def add(paths: Paths, args: argparse.Namespace) -> int:
     clash = sorted(existing & set(args.skill))
     if clash:
         fail(f"{args.repo} already lists: {', '.join(clash)}")
+    prefix = source_store_prefix(args.repo, args.path)
     source = Source(
         repo=args.repo,
         commit=resolve_commit(args.repo, args.ref or "HEAD"),
         skills=tuple(
-            Skill(name, manifest.defaults, name) for name in args.skill
+            Skill(name, manifest.defaults, f"{prefix}/{name}")
+            for name in args.skill
         ),
         agents=manifest.defaults,
         path=args.path,
@@ -267,10 +289,10 @@ def add(paths: Paths, args: argparse.Namespace) -> int:
     with staging(paths):
         if not install(source, args.path, args.skill, dry_run=False):
             return 1
-        installed_names = move_installed(paths, args.skill)
+        installed_names = move_installed(paths, args.skill, prefix)
     state = read_state(paths)
     for name in installed_names:
-        state[name] = provenance(source, args.path)
+        state[f"{prefix}/{name}"] = provenance(source, args.path)
     write_state(paths, state)
     preamble, blocks = split_blocks(paths.manifest.read_text(encoding="utf-8"))
     blocks.append(block_text(source))

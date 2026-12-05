@@ -37,6 +37,29 @@ def make_skill(paths: Paths):
 
 
 @pytest.fixture
+def make_source_skill(paths: Paths):
+    """Create a third-party skill under the source store namespace."""
+
+    def make(
+        name: str,
+        repo: str = "example/skills",
+        path: str | None = None,
+    ) -> Path:
+        parts = ["sources", *repo.split("/")]
+        if path:
+            parts.extend(path.split("/"))
+        skill = paths.store.joinpath(*parts, name)
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text(
+            f"---\nname: {name}\n---\n",
+            encoding="utf-8",
+        )
+        return skill
+
+    return make
+
+
+@pytest.fixture
 def make_authored(paths: Paths, tmp_path: Path):
     """Create an authored symlink in the store."""
 

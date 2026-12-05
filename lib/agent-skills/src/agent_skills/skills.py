@@ -11,7 +11,12 @@ from typing import TYPE_CHECKING
 from .files import fail
 from .manifest import groups, provenance, read_manifest
 from .paths import AGENT_BY_NAME, AGENTS, STANDARD_AGENTS, STANDARD_SET, Paths
-from .store import count_skills, installed, read_state, store_entries
+from .store import (
+    count_skills,
+    installed,
+    read_state,
+    store_skill_paths,
+)
 
 if TYPE_CHECKING:
     import argparse
@@ -210,22 +215,24 @@ def show_pool(paths: Paths, _: object) -> int:
     """
     manifest = read_manifest(paths)
     skills = managed_skills(manifest)
-    exposed = {skill.name for skill in skills if skill.agents}
+    exposed = {skill.store_path for skill in skills if skill.agents}
     owner = {
-        skill.name: source.repo
+        skill.store_path: source.repo
         for source in manifest.sources
         for skill in source.skills
     }
     hidden: dict[str, list[str]] = {}
-    for name, repo in sorted(owner.items()):
-        if name not in exposed:
-            hidden.setdefault(repo, []).append(name)
-    authored_hidden = [
-        skill.name
-        for group in manifest.authored
-        for skill in group.skills
-        if not skill.agents
-    ]
+    for store_path, repo in sorted(owner.items()):
+        if store_path not in exposed:
+            hidden.setdefault(repo, []).append(store_path.rsplit("/", 1)[-1])
+    authored_hidden = sorted(
+        {
+            skill.name
+            for group in manifest.authored
+            for skill in group.skills
+            if not skill.agents
+        }
+    )
     authored_listed = {
         skill.name for group in manifest.authored for skill in group.skills
     }
@@ -241,11 +248,9 @@ def show_pool(paths: Paths, _: object) -> int:
             f"authored but not in the manifest: {' '.join(authored_unlisted)}"
         )
     unlisted = sorted(
-        entry.name
-        for entry in store_entries(paths)
-        if entry.is_dir()
-        and not entry.is_symlink()
-        and entry.name not in owner
+        store_path
+        for store_path in store_skill_paths(paths)
+        if store_path not in owner
     )
     if unlisted:
         print(f"in the store but not in the manifest: {' '.join(unlisted)}")
@@ -294,7 +299,9 @@ def verify(paths: Paths, _: object) -> int:
     global_skills, claude_skills, per_agent = split_targets(manifest)
     skills = managed_skills(manifest)
     listed = {
-        skill.name for source in manifest.sources for skill in source.skills
+        skill.store_path
+        for source in manifest.sources
+        for skill in source.skills
     }
     authored_listed = {
         skill.name for group in manifest.authored for skill in group.skills
@@ -307,11 +314,9 @@ def verify(paths: Paths, _: object) -> int:
         if not installed(paths, skill.store_path)
     ]
     problems += [
-        f"in the store but not in the manifest: {entry.name}"
-        for entry in store_entries(paths)
-        if entry.is_dir()
-        and not entry.is_symlink()
-        and entry.name not in listed
+        f"in the store but not in the manifest: {store_path}"
+        for store_path in store_skill_paths(paths)
+        if store_path not in listed
     ]
     problems += [
         f"authored skill not in the manifest: {name}"
@@ -325,12 +330,13 @@ def verify(paths: Paths, _: object) -> int:
         problems += check_dir(paths, agent.directory(paths), agent_skills)
     state = read_state(paths)
     for source in manifest.sources:
-        for path, names in groups(source).items():
+        for path, skill_group in groups(source).items():
             origin = provenance(source, path)
             problems += [
-                f"installed from an older commit, run restore: {name}"
-                for name in names
-                if name in state and state[name] != origin
+                f"installed from an older commit, run restore: {skill.name}"
+                for skill in skill_group
+                if skill.store_path in state
+                and state[skill.store_path] != origin
             ]
 
     counts = [

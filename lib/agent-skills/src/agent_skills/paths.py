@@ -99,3 +99,39 @@ AGENT_BY_NAME = {agent.name: agent for agent in AGENTS}
 STANDARD_AGENTS = ("opencode", "maki", "vibe", "pi", "codex")
 STANDARD_SET = frozenset(STANDARD_AGENTS)
 ALL_AGENTS = frozenset(agent.name for agent in AGENTS)
+SOURCES = "sources"
+
+
+def visible_agents(targets: frozenset[str]) -> frozenset[str]:
+    """Return the agents that can see a skill targeting the given agents.
+
+    A skill reaches the global directory only when it targets every standard
+    agent, Claude's directory when it targets Claude, and otherwise the
+    directories of the targeted standard agents. An agent also sees the
+    directories it scans, so a Claude-only skill is visible to OpenCode and
+    Maki.
+
+    Returns:
+        The agents whose effective set would contain the skill.
+    """
+    directories: set[str] = set()
+    if targets >= STANDARD_SET:
+        directories.add("global")
+    if "claude" in targets:
+        directories.add("claude")
+    if not targets >= STANDARD_SET:
+        directories.update(
+            agent for agent in STANDARD_AGENTS if agent in targets
+        )
+    visible: set[str] = set()
+    for agent in AGENTS:
+        if agent.name == "claude":
+            scanned = {"claude"}
+        else:
+            scanned = {agent.name}
+            if agent.scans_global:
+                scanned.add("global")
+            scanned.update(agent.visible_agents)
+        if not scanned.isdisjoint(directories):
+            visible.add(agent.name)
+    return frozenset(visible)
