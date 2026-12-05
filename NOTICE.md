@@ -14,6 +14,7 @@ MIT and Apache-2.0 material is included under AGPL-3.0-or-later, which those lic
 | `profiles/common/xdg-data-home+agent-skills+store/herdr-core/` | herdrdev/herdr-core | Apache-2.0 | `profiles/common/xdg-data-home+agent-skills+store/herdr-core/SKILL.md.license` |
 | `profiles/common/xdg-config-home/zsh/modules/{compinit,direnv,fzf,utilities,zoxide}/` | Zim modules, zim-zoxide | MIT | `NOTICE.md` in each directory |
 | `profiles/common/xdg-config-home/opencode/plugins/direnv/` | madsoftwaredev/opencode-plugins | MIT | `profiles/common/xdg-config-home/opencode/plugins/direnv/NOTICE.md` |
+| `profiles/common/xdg-config-home/maki/lua/plugins/skill/` | tontinton/maki | MIT | `profiles/common/xdg-config-home/maki/lua/plugins/skill/NOTICE.md` |
 | `profiles/common/xdg-config-home/nvim/syntax/asciidoctor.vim` | vim-asciidoctor | MIT | file header |
 | `all` alias in `profiles/desktop/xdg-config-home/git/config` | simnalamburt/.dotfiles | MIT | comment in the file |
 | `profiles/common/xdg-config-home/nvim/syntax/navi.vim` | Vim `syntax/sh.vim` | Vim License, kept | file header, `LICENSES/Vim.txt` |

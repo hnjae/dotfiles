@@ -89,7 +89,6 @@ AGENTS = (
         "maki",
         Path(".config/maki/skills"),
         scans_global=True,
-        visible_agents=("claude", "opencode"),
     ),
     Agent("vibe", Path(".vibe/skills"), scans_global=True),
     Agent("pi", Path(".pi/agent/skills"), scans_global=True),
@@ -108,8 +107,7 @@ def visible_agents(targets: frozenset[str]) -> frozenset[str]:
     A skill reaches the global directory only when it targets every standard
     agent, Claude's directory when it targets Claude, and otherwise the
     directories of the targeted standard agents. An agent also sees the
-    directories it scans, so a Claude-only skill is visible to OpenCode and
-    Maki.
+    directories it scans, so a Claude-only skill is visible to OpenCode.
 
     Returns:
         The agents whose effective set would contain the skill.
