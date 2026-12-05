@@ -2,18 +2,22 @@
   "$schema": "https://opencode.ai/v2/cli.json",
   "plugins": ["./plugins/cc-style"],
   "theme": {
-    "name": "gruvbox",
+    "name": "kanagawa",
     "mode": "system"
   },
   "diffs": {
     "wrap": "word"
   },
   "session": {
-    "sidebar": "hide",
-    "scrollbar": false,
+    "sidebar": "auto",
+    "scrollbar": true,
     "thinking": "show",
-    "verbosity": "low",
-    "image_preview": true
+    "image_preview": true,
+    "verbosity": "medium",
+    "submit_scroll": "bottom",
+    "markdown": "rendered",
+    "grouping": "auto",
+    "permissions": "autoaccept"
   },
   "animations": true,
   "keybinds": {
@@ -36,6 +40,11 @@
   "tabs": {
     "layout": "horizontal",
     "scope": "cwd",
-    "mode": "off"
+    "mode": "off",
+    "indicators": "status"
+  },
+  "terminal": {
+    "title": true,
+    "copy": "select"
   }
 }

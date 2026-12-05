@@ -88,6 +88,7 @@ url = "https://mcp.context7.com/mcp"
 [mcp_servers.nixos]
 command = "uvx"
 args = ["mcp-nixos"]
+startup_timeout_sec = 15
 
 [mcp_servers.deepwiki]
 url = "https://mcp.deepwiki.com/mcp"
