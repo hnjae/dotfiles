@@ -163,8 +163,8 @@ agents = { exclude = ["claude", "vibe"] }
 skills = ["find-skills"]
 
 [[source]]
-repo = "cursor/plugins"
-hash = "a19705b938adff9da71d626b13e8c7901370f8ef"
-path = "harness/pstack/claude-code/skills"
+repo = "michael-denyer/pstack-claude"
+hash = "12c312016126ccb7243fb2e8103580ffbb1e0dde"
+path = "plugins/pstack/skills"
 agents = ["vibe", "maki"]
 skills = "*"
