@@ -3,7 +3,7 @@
 
 require("prompts.conventions")
 -- require("prompts.emphasis")
-require("prompts.i_have_adhd")
+-- require("prompts.i_have_adhd")
 require("prompts.shell_visibility")
 require("prompts.paseo")
 require("prompts.herdr")

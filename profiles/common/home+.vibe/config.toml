@@ -1,6 +1,6 @@
 vim_keybindings = true
 theme = "mistral-dark"
-active_model = "deepseek-v4-1-flash-1017"
+active_model = "zai-glm-5-3-flash"
 default_approval_policy = "smart-approve"
 smart_approve_available = true
 applied_migrations = [
@@ -13,10 +13,18 @@ enable_notifications = true
 keep_awake = true
 include_commit_signature = false
 cursor_blink = false
-models = [
-  { thinking = "high", alias = "zai-glm-5-3-flash" },
-  { thinking = "max", alias = "deepseek-v4-1-flash-1017" },
-]
+
+[[models]]
+thinking = "max"
+alias = "zai-glm-5-3-flash"
+
+[[models]]
+thinking = "max"
+alias = "deepseek-v4-1-flash-1017"
+
+[[models]]
+thinking = "max"
+alias = "zai-glm-5-3"
 
 [[mcp_servers]]
 name = "semble"
