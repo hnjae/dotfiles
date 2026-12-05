@@ -83,7 +83,7 @@ commit:
 # Forward to the pi config's own extension check, so `just lint` covers it.
 [group('pi')]
 pi-check:
-    @just --justfile "{{ justfile_directory() }}/profiles/common/home/.pi/justfile" check
+    @just --justfile "{{ justfile_directory() }}/profiles/common/home+.pi/justfile" check
 
 [group('nvim')]
 nvim-plugin-restore:
