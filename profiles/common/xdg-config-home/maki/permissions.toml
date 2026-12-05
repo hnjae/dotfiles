@@ -126,6 +126,9 @@ allow = ["*"]
 
 [mcp.semble]
 default = "allow"
+allow = [
+  "search",
+]
 
 [edit]
 allow = [
