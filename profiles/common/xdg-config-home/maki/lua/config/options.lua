@@ -27,7 +27,7 @@ maki.setup({
   agent = {
     -- Compact once 50% of the window is spent, leaving the rest as working
     -- room. The default 20% reserves too little for long sessions.
-    compaction_buffer = "50%",
+    compaction_buffer = "40%",
   },
   -- Start every new session at high effort instead of inheriting the last
   -- `/thinking` value. The current session keeps what it already has.

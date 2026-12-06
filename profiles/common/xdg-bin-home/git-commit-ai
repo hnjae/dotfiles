@@ -16,7 +16,7 @@ set -euo pipefail
 
 readonly endpoint='https://openrouter.ai/api/v1/chat/completions'
 readonly key_ref='op://Personal/h6mnkqwoqnlvd3p5pfzlwdof4a/credential'
-readonly default_model='z-ai/glm-5.3-flash'
+readonly default_model='thinkingmachines/inkling-2-mini'
 readonly default_diff_limit=60000
 
 readonly system_prompt='You write exactly one Conventional Commit message for a staged Git change.
