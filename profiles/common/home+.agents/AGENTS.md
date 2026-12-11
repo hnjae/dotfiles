@@ -77,8 +77,13 @@ Tests constrain only what callers or other components durably depend on; everyth
 ## Prose
 
 - When writing instructions, docs, or comments, a sentence earns its place by changing what the reader does or believes: a rule, a requirement, a fact they would otherwise get wrong, a decision they would otherwise make differently. Delete a clause and re-read; if the text still says the same thing to do, leave it deleted.
-- Put mechanism in the document whose subject is that mechanism (e.g. an API reference, a comment at the site) or in the commit message. A rule or a procedure holds the action, the condition that changes it, and a short reason when the reason lets the reader handle cases the rule does not name; how the mechanism works stays out.
+- Put mechanism in the document whose subject is that mechanism (e.g. an API reference) or in the commit message. A rule or a procedure holds the action, the condition that changes it, and a short reason when the reason lets the reader handle cases the rule does not name; how the mechanism works stays out.
 - Keep a measured finding however long it runs: a dated observation or a failure mode seen in practice changes decisions.
+
+## Comments
+
+- A comment states only what the code cannot show: the intent, a constraint from outside the code (an external system's behavior, a bug, a requirement), a rejected alternative and why it fails, a workaround with its removal condition, or a contract callers rely on. Never describe what the code does or how it does it; if the code needs that to be understood, rename or restructure it instead.
+- Test each sentence: if a reader of the code alone would learn the same thing, delete it.
 
 ## Markdown
 

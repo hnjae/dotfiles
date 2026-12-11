@@ -86,11 +86,11 @@
       "autoCompactWindow": "auto"
     },
     "claude-sonnet-5-5": {
-      "effortLevel": "high",
+      "effortLevel": "medium",
       "autoCompactWindow": "auto"
     },
     "claude-haiku-5-5": {
-      "effortLevel": "high",
+      "effortLevel": "medium",
       "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
