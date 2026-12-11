@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
 let
-  nixpkgs = fetchTarball "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1";
+  nixpkgs = fetchTarball "https://flakehub.com/f/NixOS/nixpkgs/0";
   pkgs = import nixpkgs {
     config = { };
     overlays = [ ];
