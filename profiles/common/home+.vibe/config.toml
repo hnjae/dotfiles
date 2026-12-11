@@ -1,6 +1,6 @@
 vim_keybindings = true
 theme = "mistral-dark"
-active_model = "zai-glm-5-3"
+active_model = "deepseek-v4-1-flash-1017"
 default_approval_policy = "smart-approve"
 smart_approve_available = true
 applied_migrations = [
