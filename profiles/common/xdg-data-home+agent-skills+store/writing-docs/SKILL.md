@@ -7,11 +7,24 @@ description: What belongs in a README, a guide, or a file under `docs/`, and how
 
 ## Any documentation
 
-READMEs, guides, and `docs/` hold only what a reader cannot get from the code, `--help`, a spec, or another doc. In `docs/` files, write concise technical prose and use Mermaid for diagrams.
+READMEs, guides, and `docs/` hold only what a reader cannot get from the code, `--help`, a spec, or another doc. In `docs/` files, use Mermaid for diagrams.
 
 - Keep: the purpose and boundaries, the rationale and rejected alternatives, contracts callers depend on, one-time manual steps (bootstrap) the code cannot perform, and gotchas that are costly to rediscover.
 - Drop: option, flag, mount, port, or dependency lists, what a module does line by line, diagrams of code flow, and generic steps (deploy, rollback, status checks).
 - State a fact once and link to it elsewhere. Before deleting a section, search for code comments that point at it.
+
+### English prose
+
+Write English in a controlled style derived from the ASD-STE100 writing rules, without its dictionary: follow the rules below, and do not claim STE compliance. Agents and non-native readers both read these docs.
+
+- In a procedure, write one instruction per sentence, in the imperative, with the condition before the action ("If X, do Y"). If the reader does not perform the action, name who does.
+- Keep a sentence to at most 20 words in a procedure and 25 in a description; a code span or path counts as one word. Keeping a condition with its action takes priority over the limit. To shorten a sentence, split it and repeat the noun instead of opening the next sentence with a pronoun; write an enumeration as a list.
+- Use active voice. Use the passive only when the actor is unknown or irrelevant; a sentence with `must`, `owns`, or `enforces` always names its actor.
+- Use one term for one concept and one concept for one term. Write code identifiers exactly as the code spells them.
+- Use `it`, `this`, or `they` only when one referent is possible; otherwise repeat the noun.
+- State quantities as bounds with units ("at most 30 s"), not as `fast`, `soon`, or `several`. Close a list or write "any other X" instead of `etc.`
+- Do not write `should`; state an obligation with `must` or `must not`.
+- Prefer a single-word verb to an idiom or phrasal verb ("start", not "spin up").
 
 ## Intent docs
 
