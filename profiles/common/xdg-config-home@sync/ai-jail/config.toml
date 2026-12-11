@@ -8,20 +8,27 @@ allow_hosts = [
   # Coding agents:
   "pi.dev",
   "maki.sh",
+  "omp.sh",
   # MCPs
   "exa.ai",
+  "firecrawl.dev",
+  "jina.ai",
+  "tavily.com",
   "context7.com",
   "mozilla.net",
   "deepwiki.com",
-  "firecrawl.dev",
   # VCS:
   "github.com",
   "githubusercontent.com",
+  "gitlab.com",
   # Docs:
   "docs.rs",
   "pypi.org",
   "podman.io",
+  "docker.com",
   "freedesktop.org",
+  "gnome.org",
+  "kde.org",
   "fedoraproject.org",
   "nix-community.github.io",
   "nix-darwin.github.io",
@@ -54,11 +61,9 @@ ro_maps = [
   "~/.local/share/dotfiles/profiles/common/xdg-data-home+agent-skills+store",
   "~/.config/git",
   "~/.config/tea",
+  "~/.cc-safety-net",
 ]
-rw_maps = [
-  "/run/ssh-agent/hnjae/agent.sock",
-  "/run/user/1000/bus",
-]
+rw_maps = ["/run/ssh-agent/hnjae/agent.sock", "/run/user/1000/bus"]
 
 [commands.claude]
 ro_maps = ["~/.local/share/dotfiles/profiles/common/home+.claude"]
@@ -70,19 +75,13 @@ ro_maps = [
 ]
 
 [commands.maki]
-rw_maps = [
-  "~/.config/maki",
-  "~/.local/state/maki",
-]
+rw_maps = ["~/.config/maki", "~/.local/state/maki"]
 
 [commands.opencode]
 ro_maps = [
   "~/.local/share/dotfiles/profiles/common/_agents:/home/hnjae/_agents",
 ]
-rw_maps = [
-  "~/.config/opencode",
-  "~/.local/state/opencode",
-]
+rw_maps = ["~/.config/opencode", "~/.local/state/opencode"]
 
 [commands.pi]
 ro_maps = ["~/.local/share/dotfiles/profiles/common/home+.pi"]
