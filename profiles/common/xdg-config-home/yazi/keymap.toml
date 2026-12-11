@@ -73,7 +73,7 @@ prepend_keymap = [
   # Clipboard
   {on = ["c", "c"], run = "yank", desc = "copy"},
   {on = ["c", "x"], run = "yank --cut", desc = "move"},
-  {on = ["c", "v"], run = "paste", desc = "paste"},
+  {on = ["c", "v"], run = "plugin local-paste-skip-same-dir", desc = "paste"},
   {on = ["c", "V"], run = "paste --force", desc = "!PASTE"},
   {on = ["c", "u"], run = "unyank", desc = "UNYANK-all"},
 
