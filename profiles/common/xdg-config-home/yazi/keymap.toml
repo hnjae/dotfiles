@@ -38,10 +38,11 @@ prepend_keymap = [
 
   # Files
   {on = ["d"], run = "create --dir", desc = "Create a directory"},
-  {on = ["<F7>"], run = "create --dir", desc = "Create a directory"},                                          # NOTE: tow-panel FM 관습
+  {on = ["<F7>"], run = "create --dir", desc = "Create a directory"},                                                    # NOTE: tow-panel FM 관습
   {on = ["%"], run = "plugin local-file-create", desc = "Create a file"},
   {on = ["D"], run = "remove", desc = "Trash selected files"},
   {on = ["<F8>"], run = "plugin local-rmdir", desc = "Remove empty directories"},
+  {on = ["<S-F6>"], run = "plugin local-move-to-other-tab", desc = "Move hovered or selected entries to the other tab"}, # NOTE: two-panel FM 관습
   {on = ["<F3>"], run = "plugin local-trash-with-trace", desc = "Trash hovered file and create a trace file"},
   {on = ["a"], run = "rename --hovered --cursor=before_ext", desc = "Rename hovered file before extension"},
   {on = ["A"], run = "rename --hovered --cursor=end", desc = "Rename hovered file at end"},
