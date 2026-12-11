@@ -49,44 +49,85 @@ allow_hosts = [
   "notashelf.dev",
 ]
 
-env_from_file = ["~/.config/ai-jail/common.env"]
+# Passed from the host only when set there.
+env_pass = [
+  "SSH_AUTH_SOCK",
+  "DBUS_SESSION_BUS_ADDRESS",
+  "CARGO_HOME",
+  "RUSTUP_HOME",
+  "PNPM_HOME",
+  "GOPATH",
+  "GOMODCACHE",
+  "BUN_INSTALL",
+  "NPM_CONFIG_CACHE",
+  "PATH",
+]
 no_status_bar = true
 ro_maps = [
+  "/nix",
   "/run/current-system/sw",
   "~/.nix-profile",
   "~/.agents",
-  "~/.local/share/dotfiles/profiles/common/_agents:/home/_agents",
-  "~/.local/share/dotfiles/profiles/common/home+.agents",
+  "~/.local/share/dotfiles",
   "~/.local/share/agent-skills",
   "~/.local/share/dotfiles/profiles/common/xdg-data-home+agent-skills+store",
   "~/.config/git",
   "~/.config/tea",
   "~/.cc-safety-net",
 ]
-rw_maps = ["/run/ssh-agent/hnjae/agent.sock", "/run/user/1000/bus"]
+rw_maps = [
+  "/run/ssh-agent/hnjae/agent.sock",
+  "/run/user/1000/bus",
+  # Dev-tool caches. Never map a whole *_HOME: its bin/ is on the host PATH and
+  # cargo/credentials.toml holds registry tokens.
+  "~/.local/share/cargo/registry",
+  "~/.local/share/cargo/git",
+  "~/.local/share/cargo/.package-cache",
+  "~/.local/share/cargo/.package-cache-mutate",
+  "~/.local/share/cargo/.global-cache",
+  "~/.local/share/pnpm/store",
+  "~/.local/share/pnpm/package-manager-store",
+  "~/.local/share/bun/install",
+  "~/.cache/go",
+  "~/.cache/go-build",
+  "~/.cache/bun",
+  "~/.cache/npm",
+]
 
 [commands.claude]
-ro_maps = ["~/.local/share/dotfiles/profiles/common/home+.claude"]
+rw_maps = [
+  "~/.local/share/dotfiles/profiles/common/home+.claude",
+  "~/.claude",
+]
 
 [commands.codex]
-ro_maps = [
+rw_maps = [
   "~/.local/share/dotfiles/profiles/common/home+.codex",
-  "~/.local/share/dotfiles/profiles/common/_agents",
+  "~/.codex",
 ]
 
 [commands.maki]
-rw_maps = ["~/.config/maki", "~/.local/state/maki"]
+rw_maps = [
+  "~/.config/maki",
+  "~/.local/state/maki",
+  "~/.local/share/dotfiles/profiles/common/xdg-config-home/maki",
+]
 
 [commands.opencode]
-ro_maps = [
-  "~/.local/share/dotfiles/profiles/common/_agents:/home/hnjae/_agents",
+rw_maps = [
+  "~/.config/opencode",
+  "~/.local/state/opencode",
+  "~/.local/share/dotfiles/profiles/common/xdg-config-home/opencode",
 ]
-rw_maps = ["~/.config/opencode", "~/.local/state/opencode"]
 
 [commands.pi]
-ro_maps = ["~/.local/share/dotfiles/profiles/common/home+.pi"]
-rw_maps = ["~/.pi"]
+rw_maps = [
+  "~/.pi",
+  "~/.local/share/dotfiles/profiles/common/home+.pi",
+]
 
 [commands.vibe]
-ro_maps = ["~/.local/share/dotfiles/profiles/common/home+.vibe"]
-rw_maps = ["~/.vibe"]
+rw_maps = [
+  "~/.vibe",
+  "~/.local/share/dotfiles/profiles/common/home+.vibe",
+]
