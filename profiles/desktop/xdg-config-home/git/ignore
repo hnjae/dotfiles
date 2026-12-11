@@ -39,6 +39,7 @@ __pycache__
 # Agents
 **/.claude/settings.local.json
 **/.sisyphus/boulder.json
+**/.commandcode/taste/**/*
 .codex
 !.codex/
 .omo

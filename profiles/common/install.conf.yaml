@@ -38,6 +38,9 @@
     ~/.agents:
       glob: true
       path: home+.agents/*
+    ~/.commandcode:
+      glob: true
+      path: home+.commandcode/*
     ~/.local/share/agent-skills/store:
       glob: true
       path: xdg-data-home+agent-skills+store/*
