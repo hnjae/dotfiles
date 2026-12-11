@@ -1,36 +1,47 @@
 allow_hosts = [
+  # AI Providers:
+  "openrouter.ai",
+  "fireworks.ai",
   "openai.com",
   "mistral.ai",
   "anthropic.com",
-  "openrouter.ai",
+  # Coding agents:
+  "pi.dev",
+  "maki.sh",
+  # MCPs
   "exa.ai",
   "context7.com",
   "mozilla.net",
+  "deepwiki.com",
+  "firecrawl.dev",
+  # VCS:
   "github.com",
   "githubusercontent.com",
+  # Docs:
   "docs.rs",
   "pypi.org",
   "podman.io",
   "freedesktop.org",
-  "archlinux.org",
-  "debian.org",
   "fedoraproject.org",
-  "nixos.org",
   "nix-community.github.io",
   "nix-darwin.github.io",
-  "flakehub.com",
   "nix.dev",
   "noogle.dev",
   "devbox.sh",
-  "notashelf.dev",
   "traefik.io",
-  "skills.sh",
-  "maki.sh",
   "models.dev",
-  "deepwiki.com",
-  "pi.dev",
+  "skills.sh",
+  # Repositories:
+  "nixos.org",
+  "determinate.systems",
+  "flakehub.com",
+  "debian.org",
+  "archlinux.org",
+  # Miscellaneous:
   "hnjae.org",
+  "notashelf.dev",
 ]
+
 env_from_file = ["~/.config/ai-jail/common.env"]
 no_status_bar = true
 ro_maps = [
