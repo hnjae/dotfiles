@@ -27,7 +27,7 @@ if [ ! -x "$devenv_bin" ]; then
     exit 126
 fi
 
-cache_namespace="${DEVENV_GC_WRAPPER_NAMESPACE:-homelab-infra/devenv-gc}"
+cache_namespace="${DEVENV_GC_WRAPPER_NAMESPACE:-dotfiles/devenv-gc}"
 cache_parent="${cache_home}/${cache_namespace}"
 workdir=""
 

@@ -66,5 +66,5 @@ user_systemd_units_nix_profile_wipe_history_persistent: true
 user_systemd_units_devenv_gc_enabled: true
 user_systemd_units_devenv_gc_on_calendar: daily
 user_systemd_units_devenv_gc_persistent: true
-user_systemd_units_devenv_gc_cache_namespace: homelab-infra/devenv-gc
+user_systemd_units_devenv_gc_cache_namespace: dotfiles/devenv-gc
 user_systemd_units_devenv_gc_script_path: "{{ user_systemd_base_libexec_dir }}/devenv-gc.sh"
