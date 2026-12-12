@@ -37,6 +37,9 @@ del_key "konsolerc" "Notification Messages" "CloseAllEmptyTabs"
 del_key "konsolerc" "Notification Messages" "CloseAllTabs"
 del_key "konsolerc" "Notification Messages" "CloseSingleTab"
 
+set_key "kcminputrc" "Keyboard" "RepeatDelay" "200"
+set_key "kcminputrc" "Keyboard" "RepeatRate" "30"
+
 set_key "kdeglobals" "General" "fixed" "ui-monospace,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 set_key "kdeglobals" "General" "font" "system-ui,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 set_key "kdeglobals" "General" "menuFont" "system-ui,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
