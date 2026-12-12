@@ -90,7 +90,13 @@ Analyze the diff to determine:
 - **Type**: What kind of change is this?
 - **Scope**: What area/module is affected?
 - **Description**: One-line summary of what changed (imperative, present tense, at most 72 chars)
-- **Body**: State why the change was made, unless the description already makes the reason obvious.
+- **Body**: What changed and why, one paragraph per area, unless the subject already carries it.
+
+Write the message from the diff, not from the session that produced it:
+
+- Name files, commands, configuration keys, and observable behavior. `fix: retry the upload when the server returns 502` says what changed; `chore: sync tooling with the shared template` names a process the repository does not contain.
+- The subject is the whole message in `git log --oneline`, so it must convey the change without the body.
+- Drop the session's frame: skill names, "the plan", step numbers, "as discussed", an unexplained ticket number. When the reason comes from outside the repository, state the reason, not its source.
 
 ### 4. Execute Commit
 
