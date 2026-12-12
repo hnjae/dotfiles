@@ -1,5 +1,5 @@
 ---
-- name: "Nyx: hnjae user"
+- name: "NYX: hnjae user"
   hosts: hnjae@nyx
   roles:
     - user_env
@@ -7,8 +7,15 @@
     - user_cli_packages
     - user_flatpak
     - user_systemd_units
-- name: "Eris: hnjae user"
+- name: "ERIS: hnjae user"
   hosts: hnjae@eris
+  roles:
+    - user_env
+    - user_cli_packages
+    - user_systemd_units
+    - user_dotfiles
+- name: "IRIS: hnjae user"
+  hosts: hnjae@iris
   roles:
     - user_env
     - user_cli_packages

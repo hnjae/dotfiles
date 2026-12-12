@@ -7,3 +7,6 @@ all:
     hnjae@nyx:
       ansible_host: nyx
       ansible_user: hnjae
+    hnjae@iris:
+      ansible_host: iris
+      ansible_user: hnjae
