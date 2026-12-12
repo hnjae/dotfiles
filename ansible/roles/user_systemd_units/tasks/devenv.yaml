@@ -1,0 +1,90 @@
+---
+- name: Check for devenv executable
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    follow: true
+  loop:
+    - "{{ ansible_facts.env.HOME }}/.nix-profile/bin/devenv"
+    - "{{ user_env_xdg_state_home }}/nix/profile/bin/devenv"
+    - /nix/var/nix/profiles/default/bin/devenv
+    - /run/current-system/sw/bin/devenv
+  loop_control:
+    label: "{{ item }}"
+  register: user_systemd_units_devenv_executable
+  changed_when: false
+- name: Manage devenv garbage collection unit
+  vars:
+    user_systemd_units_devenv_gc_executable_paths: >-
+      {{
+        user_systemd_units_devenv_executable.results
+        | default([])
+        | selectattr('stat.exists')
+        | selectattr('stat.executable')
+        | map(attribute='item')
+        | list
+      }}
+    user_systemd_units_devenv_gc_devenv_path: >-
+      {{ user_systemd_units_devenv_gc_executable_paths | first | default('', true) }}
+    user_systemd_units_devenv_gc_active: >-
+      {{
+        user_systemd_units_devenv_gc_enabled | bool
+        and (user_systemd_units_devenv_gc_devenv_path | length > 0)
+      }}
+  block:
+    - name: Deploy devenv garbage collection helper
+      when: user_systemd_units_devenv_gc_active
+      ansible.builtin.copy:
+        src: devenv-gc.sh
+        dest: "{{ user_systemd_units_devenv_gc_script_path }}"
+        mode: "0755"
+    - name: Deploy devenv garbage collection service
+      when: user_systemd_units_devenv_gc_active
+      register: user_systemd_units_devenv_gc_service
+      ansible.builtin.template:
+        src: devenv-gc.service.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/devenv-gc.service"
+        mode: "0644"
+    - name: Deploy devenv garbage collection timer
+      when: user_systemd_units_devenv_gc_active
+      register: user_systemd_units_devenv_gc_timer
+      ansible.builtin.template:
+        src: devenv-gc.timer.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/devenv-gc.timer"
+        mode: "0644"
+    - name: Disable devenv garbage collection timer
+      when: not user_systemd_units_devenv_gc_active
+      ansible.builtin.systemd:
+        name: devenv-gc.timer
+        enabled: false
+        state: stopped
+        scope: user
+        daemon_reload: true
+      failed_when: false
+    - name: Remove devenv garbage collection service
+      when: not user_systemd_units_devenv_gc_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/devenv-gc.service"
+        state: absent
+    - name: Remove devenv garbage collection timer
+      when: not user_systemd_units_devenv_gc_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/devenv-gc.timer"
+        state: absent
+    - name: Remove devenv garbage collection helper
+      when: not user_systemd_units_devenv_gc_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_devenv_gc_script_path }}"
+        state: absent
+    - name: Enable devenv garbage collection timer
+      when:
+        - user_systemd_units_devenv_gc_active
+        - >-
+          not (ansible_check_mode
+          and ((user_systemd_units_devenv_gc_service.changed | default(false))
+          or (user_systemd_units_devenv_gc_timer.changed | default(false))))
+      ansible.builtin.systemd:
+        name: devenv-gc.timer
+        enabled: true
+        state: started
+        scope: user
+        daemon_reload: true

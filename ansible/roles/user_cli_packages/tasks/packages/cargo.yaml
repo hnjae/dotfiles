@@ -1,0 +1,26 @@
+---
+- name: List installed Cargo packages
+  when: (user_cli_packages_cargo | default([])) | length > 0
+  ansible.builtin.command:
+    argv:
+      - cargo
+      - install
+      - --list
+  environment: "{{ user_env_cargo_env }}"
+  register: user_cli_packages_cargo_installed
+  changed_when: false
+- name: Install configured Cargo packages # noqa: no-changed-when
+  when:
+    - (user_cli_packages_cargo | default([])) | length > 0
+    - not ((user_cli_packages_cargo_installed.stdout | default('')) | regex_search('(^|\n)' ~ (item | regex_escape) ~ ' v'))
+  ansible.builtin.command:
+    argv:
+      - cargo
+      - install
+      - --locked
+      - "{{ item }}"
+  environment: "{{ user_env_cargo_env }}"
+  loop: "{{ user_cli_packages_cargo }}"
+  loop_control:
+    label: "{{ item }}"
+  changed_when: true

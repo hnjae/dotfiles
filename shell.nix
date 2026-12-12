@@ -2,11 +2,7 @@
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
 let
-  nixpkgs = fetchTarball "https://flakehub.com/f/NixOS/nixpkgs/0";
-  pkgs = import nixpkgs {
-    config = { };
-    overlays = [ ];
-  };
+  pkgs = import ./nix/pkgs.nix;
 in
 pkgs.mkShellNoCC {
   packages = import ./nix/dev-tools.nix pkgs;

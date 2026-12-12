@@ -1,0 +1,28 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Update installed Cargo CLI packages
+Documentation=https://crates.io/crates/cargo-update
+Wants={{ user_env_systemd_import_service_name }}
+After={{ user_env_systemd_import_service_name }}
+
+[Service]
+Type=oneshot
+{% if user_systemd_units_cli_package_auto_update_cpu_scheduling_policy | default('', true) %}
+CPUSchedulingPolicy={{ user_systemd_units_cli_package_auto_update_cpu_scheduling_policy }}
+{% endif %}
+IOSchedulingClass=idle
+ExecCondition={{ user_systemd_base_check_internet_script_path }} --url={{ user_systemd_units_cargo_auto_update_check_url }} --timeout-seconds={{ user_systemd_units_cli_package_auto_update_internet_check_timeout_seconds }} --interval-seconds={{ user_systemd_units_cli_package_auto_update_internet_check_interval_seconds }}
+{% if user_systemd_base_has_networkmanager | bool %}
+ExecCondition={{ user_systemd_base_update_network_check_script_path }}
+{% endif %}
+{% if ansible_facts.distribution != "NixOS" %}
+Environment=CC={{ user_systemd_units_cargo_update_system_cc }}
+{% endif %}
+Environment=CARGO_HOME={{ user_env_cargo_home }}
+{% if ansible_facts.distribution != "NixOS" %}
+Environment=PKG_CONFIG={{ user_systemd_units_cargo_update_system_pkg_config }}
+Environment=RUSTFLAGS={{ user_systemd_units_cargo_update_system_rustflags }}
+{% endif %}
+Environment=RUSTUP_HOME={{ user_env_rustup_home }}
+ExecStart=/usr/bin/env cargo install-update --all

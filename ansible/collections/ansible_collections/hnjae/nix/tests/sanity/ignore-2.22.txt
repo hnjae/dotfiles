@@ -1,0 +1,2 @@
+justfile shebang
+plugins/modules/profile_package.py validate-modules:missing-gplv3-license

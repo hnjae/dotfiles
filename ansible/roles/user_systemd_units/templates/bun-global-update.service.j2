@@ -1,0 +1,25 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Update installed Bun global packages
+Documentation=https://bun.com/docs/pm/cli/update
+Wants={{ user_env_systemd_import_service_name }}
+After={{ user_env_systemd_import_service_name }}
+ConditionPathExists={{ user_systemd_units_bun_global_dir }}/package.json
+
+[Service]
+Type=oneshot
+TimeoutStartSec={{ user_systemd_units_bun_update_timeout_seconds }}
+{% if user_systemd_units_cli_package_auto_update_cpu_scheduling_policy | default('', true) %}
+CPUSchedulingPolicy={{ user_systemd_units_cli_package_auto_update_cpu_scheduling_policy }}
+{% endif %}
+IOSchedulingClass=idle
+ExecCondition={{ user_systemd_base_check_internet_script_path }} --url={{ user_systemd_units_bun_global_auto_update_check_url }} --timeout-seconds={{ user_systemd_units_cli_package_auto_update_internet_check_timeout_seconds }} --interval-seconds={{ user_systemd_units_cli_package_auto_update_internet_check_interval_seconds }}
+{% if user_systemd_base_has_networkmanager | bool %}
+ExecCondition={{ user_systemd_base_update_network_check_script_path }}
+{% endif %}
+Environment=CI=true
+Environment=BUN_INSTALL={{ user_env_bun_install }}
+Environment=BUN_INSTALL_CACHE_DIR={{ user_env_bun_install_cache_dir }}
+Environment=BUN_INSTALL_GLOBAL_DIR={{ user_systemd_units_bun_global_dir }}
+ExecStart=/usr/bin/env flock --exclusive %t/bun-update.lock bun update --global --latest

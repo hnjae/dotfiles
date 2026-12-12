@@ -1,0 +1,20 @@
+---
+- name: Require user_env variables for nix profile packages
+  ansible.builtin.assert:
+    that:
+      - user_env_xdg_bin_home is defined
+    fail_msg: user_cli_packages nix profile package management requires user_env to run first
+- name: Ensure configured absent nix profile packages
+  when: (user_cli_packages_nix_absent | length) > 0
+  hnjae.nix.profile_package:
+    packages: "{{ user_cli_packages_nix_absent }}"
+    state: absent
+  environment:
+    PATH: "{{ user_env_xdg_bin_home }}:{{ ansible_facts.env.PATH }}"
+- name: Ensure configured present nix profile packages
+  when: (user_cli_packages_nix_present | length) > 0
+  hnjae.nix.profile_package:
+    packages: "{{ user_cli_packages_nix_present }}"
+    state: present
+  environment:
+    PATH: "{{ user_env_xdg_bin_home }}:{{ ansible_facts.env.PATH }}"

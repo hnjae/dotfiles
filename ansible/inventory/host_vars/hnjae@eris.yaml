@@ -1,0 +1,15 @@
+---
+user_systemd_units_cli_package_auto_update_cpu_scheduling_policy: idle
+user_systemd_units_nix_cpu_scheduling_policy: idle
+user_cli_packages_nix_present_extra:
+  # Downloads
+  - attr: yt-dlp
+    flake_ref: github:nixos/nixpkgs/nixpkgs-unstable # latest nixpkgs
+  - attr: gallery-dl
+    flake_ref: github:nixos/nixpkgs/nixpkgs-unstable # latest nixpkgs
+  # Misc
+  - attr: timg # chafa lacks webp support
+  - attr: press
+    flake_ref: git+ssh://git@github.com/hnjae/utils.git
+  - attr: mtime-sync
+    flake_ref: git+ssh://git@github.com/hnjae/utils.git

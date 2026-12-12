@@ -1,0 +1,13 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Periodically wipe old nix profile history entries
+
+[Timer]
+Unit=nix3-profile-wipe-history.service
+OnCalendar={{ user_systemd_units_nix_profile_wipe_history_on_calendar }}
+RandomizedDelaySec={{ user_systemd_units_nix_profile_wipe_history_randomized_delay_sec }}
+Persistent={{ 'true' if user_systemd_units_nix_profile_wipe_history_persistent | bool else 'false' }}
+
+[Install]
+WantedBy=timers.target

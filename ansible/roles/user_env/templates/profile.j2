@@ -1,0 +1,24 @@
+# shellcheck shell=sh
+# vi:sw=4:expandtab
+# Managed by Ansible.
+
+# NOTE: SDDM 을 사용하는 경우, .profile 을 읽어들이는 것 같다.
+
+if [ "${__DOT_PROFILE_SOURCED:-}" != "" ]; then return; fi
+__DOT_PROFILE_SOURCED=1
+
+user_env_config_home="${XDG_CONFIG_HOME:-{{ user_env_xdg_config_home }}}"
+
+for user_env_file in "$user_env_config_home/env.d"/*.sh; do
+    [ -r "$user_env_file" ] || continue
+    # shellcheck disable=SC1090
+    . "$user_env_file"
+done
+
+for user_profile_file in "$user_env_config_home/profile.d"/*.sh; do
+    [ -r "$user_profile_file" ] || continue
+    # shellcheck disable=SC1090
+    . "$user_profile_file"
+done
+
+unset user_env_config_home user_env_file user_profile_file

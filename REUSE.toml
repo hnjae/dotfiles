@@ -35,6 +35,9 @@ path = [
   #Templates whose copies must not inherit a header.
   "**/xdg-data-home+agent-skills+store/**/assets/*.html",
   "**/xdg-data-home+agent-skills+store/repo-template-sync/templates/**",
+  # Deployed by Ansible: a header would land in every host's copy.
+  "ansible/roles/*/files/**",
+  "ansible/roles/*/templates/**",
 ]
 precedence = "closest"
 SPDX-FileCopyrightText = "2022-2026 KIM Hyunjae"

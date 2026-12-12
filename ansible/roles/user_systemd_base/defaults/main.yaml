@@ -1,0 +1,7 @@
+---
+user_systemd_base_linger_enabled: true
+user_systemd_base_linger_user: "{{ ansible_facts.user_id }}"
+user_systemd_base_linger_path: "/var/lib/systemd/linger/{{ user_systemd_base_linger_user }}"
+user_systemd_base_libexec_dir: "{{ user_env_libexec_home }}/homelab-infra"
+user_systemd_base_check_internet_script_path: "{{ user_systemd_base_libexec_dir }}/check-internet.sh"
+user_systemd_base_update_network_check_script_path: "{{ user_systemd_base_libexec_dir }}/update-network-check.nu"

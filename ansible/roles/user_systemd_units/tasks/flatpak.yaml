@@ -1,0 +1,78 @@
+---
+- name: Probe Flatpak executable
+  register: user_systemd_units_flatpak_probe
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  ansible.builtin.command:
+    argv:
+      - flatpak
+      - --version
+- name: Check user Flatpak remotes
+  when: (user_systemd_units_flatpak_probe.rc | default(1)) == 0
+  register: user_systemd_units_flatpak_remotes
+  changed_when: false
+  failed_when:
+    - (user_systemd_units_flatpak_remotes.rc | default(1)) != 0
+  check_mode: false
+  ansible.builtin.command:
+    argv:
+      - flatpak
+      - --user
+      - remotes
+      - --columns=name
+- name: Manage user Flatpak update timer
+  vars:
+    user_systemd_units_flatpak_auto_update_active: >-
+      {{
+        user_systemd_units_flatpak_auto_update_enabled | bool
+        and (user_systemd_units_flatpak_remotes.rc | default(1)) == 0
+        and ((user_systemd_units_flatpak_remotes.stdout_lines | default([])) | length > 0)
+      }}
+  block:
+    - name: Deploy user Flatpak update service
+      when: user_systemd_units_flatpak_auto_update_active
+      register: user_systemd_units_flatpak_update_service
+      ansible.builtin.template:
+        src: flatpak-user-update.service.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/flatpak-user-update.service"
+        mode: "0644"
+    - name: Deploy user Flatpak update timer
+      when: user_systemd_units_flatpak_auto_update_active
+      register: user_systemd_units_flatpak_update_timer
+      ansible.builtin.template:
+        src: flatpak-user-update.timer.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/flatpak-user-update.timer"
+        mode: "0644"
+    - name: Disable user Flatpak update timer
+      when: not user_systemd_units_flatpak_auto_update_active
+      ansible.builtin.systemd:
+        name: flatpak-user-update.timer
+        enabled: false
+        state: stopped
+        scope: user
+        daemon_reload: true
+      failed_when: false
+    - name: Remove user Flatpak update service
+      when: not user_systemd_units_flatpak_auto_update_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/flatpak-user-update.service"
+        state: absent
+    - name: Remove user Flatpak update timer
+      when: not user_systemd_units_flatpak_auto_update_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/flatpak-user-update.timer"
+        state: absent
+    - name: Enable user Flatpak update timer
+      when:
+        - user_systemd_units_flatpak_auto_update_active
+        - >-
+          not (ansible_check_mode
+          and ((user_systemd_units_flatpak_update_service.changed | default(false))
+          or (user_systemd_units_flatpak_update_timer.changed | default(false))))
+      ansible.builtin.systemd:
+        name: flatpak-user-update.timer
+        enabled: true
+        state: started
+        scope: user
+        daemon_reload: true

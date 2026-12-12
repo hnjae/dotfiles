@@ -1,0 +1,18 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Update and apply dotfiles repository
+Documentation={{ user_dotfiles_repo_url }}
+
+[Service]
+Type=oneshot
+CPUSchedulingPolicy={{ user_dotfiles_update_cpu_scheduling_policy | default('batch') }}
+IOSchedulingClass=idle
+ExecCondition={{ user_systemd_base_check_internet_script_path }} --url={{ user_dotfiles_update_check_url }} --timeout-seconds={{ user_dotfiles_update_internet_check_timeout_seconds }} --interval-seconds={{ user_dotfiles_update_internet_check_interval_seconds }}
+{% if user_systemd_base_has_networkmanager | bool %}
+ExecCondition={{ user_systemd_base_update_network_check_script_path }}
+{% endif %}
+Environment=PATH={{ user_env_xdg_bin_home }}:{{ ansible_facts.env.PATH }}
+ExecStart={{ user_dotfiles_update_script_path }}
+
+# vi:ft=systemd

@@ -1,0 +1,13 @@
+---
+all:
+  hosts:
+    hnjae@eris:
+      ansible_host: eris
+      ansible_user: hnjae
+    hnjae@nyx:
+      ansible_host: nyx
+      ansible_user: hnjae
+  children:
+    nixos_desktop_kde:
+      hosts:
+        hnjae@nyx:

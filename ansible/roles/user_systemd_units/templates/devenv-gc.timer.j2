@@ -1,0 +1,13 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Periodically collect old devenv shell generations
+
+[Timer]
+Unit=devenv-gc.service
+OnCalendar={{ user_systemd_units_devenv_gc_on_calendar }}
+RandomizedDelaySec=12m
+Persistent={{ 'true' if user_systemd_units_devenv_gc_persistent | bool else 'false' }}
+
+[Install]
+WantedBy=timers.target

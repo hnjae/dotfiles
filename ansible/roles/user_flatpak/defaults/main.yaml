@@ -1,0 +1,90 @@
+---
+user_flatpak_apps_default:
+  # Desktop
+  - com.github.tchx84.Flatseal
+  - com.google.Chrome
+  - io.github.kolunmi.Bazaar # flatpak gui gui
+  - io.github.shonebinu.Brief # command line cheatsheet
+  - net.ankiweb.Anki
+  - com.collaboraoffice.Office
+  - org.gimp.GIMP
+  - org.gnome.Papers
+  - org.inkscape.Inkscape
+  - org.jeffvli.feishin # subsonic client
+  - org.libreoffice.LibreOffice
+  - org.mozilla.thunderbird_esr
+  - org.musicbrainz.Picard
+  # Image viewer
+  - org.gnome.Loupe
+  - com.interversehq.qView
+  # Markdown Editors/Viewer
+  - com.github.fabiocolacio.marker # mermaid 까지 rendering 잘 됨. GTK 3 앱 <2026-05-23>
+  # KDE
+  - org.kde.ark
+  - org.kde.kamoso # webcam
+  - org.kde.kwrite
+  - org.kde.okular
+  - org.kde.qrca # barcode, qrcode reader
+  - org.kde.keepsecret # Works with KeepassXC, KWallet, Gnome Keyring, oo7
+  # Hand-installed packages migrated from the system installation <2026-10-24>
+  - com.cassidyjames.dippi
+  - com.discordapp.Discord
+  - com.github._4lex4.ScanTailor-Advanced
+  - com.github.flxzt.rnote
+  - com.github.jeromerobert.pdfarranger
+  - com.meetfranz.Franz
+  - com.ticktick.TickTick
+  - com.usebottles.bottles
+  - com.yacreader.YACReader
+  - de.wwwtech.gitte
+  - io.github.alainm23.planify
+  - io.github.arijanj.Mimic
+  - io.github.ilya_zlobintsev.LACT
+  - io.github.quodlibet.ExFalso # spellchecker:disable-line
+  - io.github.vallabhvidy.CubeTimer
+  - net.puddletag.puddletag
+  - net.stabyourself.nottetris2
+  - org.flatpak.Builder
+  - org.gabmus.notorious
+  - org.gnome.TextEditor
+  - org.gnome.Totem
+  - org.gnome.gitlab.ilhooq.Bookup
+  - org.kde.drawy
+  - org.kde.index
+  - org.kde.kclock
+  - org.kde.kid3
+  - org.kde.koko
+  - org.qownnotes.QOwnNotes
+  - org.scratchmark.Scratchmark
+  - org.telegram.desktop
+  - top.akizip.akizip
+user_flatpak_apps_extra: []
+user_flatpak_apps: "{{ user_flatpak_apps_default + user_flatpak_apps_extra }}"
+user_flatpak_apps_absent_default:
+  - com.getpostman.Postman # use hurl or bruno instead
+  - dev.pulsar_edit.Pulsar # use nvim or zed instead
+  - io.github.jonmagon.kdiskmark # use system package instead
+  - io.httpie.Httpie # use hurl or bruno instead
+  - io.mpv.Mpv # use mpv from distro repository
+  - it.mijorus.gearlever # use appman instead
+  - md.obsidian.Obsidian # use appimage version instead
+  - org.kde.filelight # use qdirstat instead
+  - rest.insomnia.Insomnia # use hurl or bruno instead
+  # Markdown Editors/Viewer
+  - com.github.kmwallio.thiefmd # 2026-05-22 기준 markdown Privew 렌더링 버벅임.
+  - io.github.olaproeis.Ferrite # 2026-05-22 기준 완성도 떨어짐. Server-side rendering. Linux 타겟으로 구현된 프로그램 아닌듯.
+  - io.gitlab.ilshat_apps.manuscript # 2026-05-22 기준 markdown 문서의 table 렌더링 안됨
+  - me.mitya57.ReText # preview 에서 mermaid rendering 못함 <2026-05-23>
+  - me.spaceinbox.swiftynotes # preview 에서 mermaid rendering 못함 <2026-05-23>
+  - org.github.marktext.marktext # 버벅이고, electron 으로 보임 <2026-05-22>
+  - org.gnome.gitlab.somas.Apostrophe # 렌더링 broken <2026-05-23>
+  - org.kde.marknote # preview 에서 mermaid rendering 못함 <2026-05-23>
+  - com.toolstack.Folio # WYSWYG 스타일. mermaid rendering 못함 <2026-06-21>
+  - org.kde.gwenview # Use system package instead (KDE 6.6 기준, flatpak 은 kio 와 그렇게 잘 어울리지 않음.)
+  - org.kde.dolphin # Use system package instead
+  - org.kde.kcalc # use qalculate instead
+  - org.kde.konsole # Use system package instead
+  - org.kde.kontact # Use system package instead (KDE PIM issue) or use thunderbirds instead
+user_flatpak_apps_absent_extra: []
+user_flatpak_apps_absent: "{{ user_flatpak_apps_absent_default + user_flatpak_apps_absent_extra }}"
+user_flatpak_overrides_dir: "{{ user_env_xdg_data_home }}/flatpak/overrides"

@@ -1,0 +1,20 @@
+---
+- name: Reload systemd user manager
+  when:
+    - user_env_systemd_import_enabled | bool
+    - ansible_facts.system == "Linux"
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+    - not ansible_check_mode
+  ansible.builtin.systemd:
+    daemon_reload: true
+    scope: user
+- name: Import PATH into systemd user manager
+  when:
+    - user_env_systemd_import_enabled | bool
+    - ansible_facts.system == "Linux"
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+    - not ansible_check_mode
+  ansible.builtin.systemd:
+    name: "{{ user_env_systemd_import_service_name }}"
+    state: restarted
+    scope: user

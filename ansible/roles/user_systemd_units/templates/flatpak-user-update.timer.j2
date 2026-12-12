@@ -1,0 +1,13 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Periodically update user Flatpak applications
+
+[Timer]
+Unit=flatpak-user-update.service
+OnCalendar={{ user_systemd_units_flatpak_auto_update_on_calendar }}
+RandomizedDelaySec={{ user_systemd_units_flatpak_auto_update_randomized_delay_sec }}
+Persistent={{ 'true' if user_systemd_units_flatpak_auto_update_persistent | bool else 'false' }}
+
+[Install]
+WantedBy=timers.target

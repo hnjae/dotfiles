@@ -1,0 +1,30 @@
+#!/bin/sh
+# Managed by Ansible.
+
+set -eu
+
+if [ -r /usr/local/share/homelab-infra/nix-env.sh ]; then
+    # shellcheck disable=SC1090
+    . /usr/local/share/homelab-infra/nix-env.sh
+fi
+
+user_env_config_home="${XDG_CONFIG_HOME:-{{ user_env_xdg_config_home }}}"
+
+for user_env_file in "${user_env_config_home}/env.d"/*.sh; do
+    [ -r "$user_env_file" ] || continue
+    # shellcheck disable=SC1090
+    . "$user_env_file"
+done
+
+unset user_env_config_home user_env_file
+
+cd "{{ user_dotfiles_repo_path }}"
+
+git fetch --all --prune
+git reset --hard "origin/{{ user_dotfiles_repo_branch }}"
+git submodule sync --recursive
+git submodule update --init --recursive --force
+git clean --force --force -d
+git submodule foreach --recursive 'git reset --hard'
+git submodule foreach --recursive 'git clean --force --force -d'
+./install.sh

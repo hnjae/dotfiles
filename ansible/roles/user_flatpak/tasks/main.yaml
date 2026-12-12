@@ -1,0 +1,55 @@
+---
+- name: Reject unsupported system
+  when: ansible_facts.system != "Linux"
+  ansible.builtin.fail:
+    msg: user_flatpak supports Linux user environments only
+- name: Require user_env variables
+  ansible.builtin.assert:
+    that:
+      - user_env_xdg_data_home is defined
+    fail_msg: user_flatpak requires user_env to run first
+- name: Ensure Flathub user remote exists
+  community.general.flatpak_remote:
+    name: flathub
+    state: present
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+    method: user
+- name: Remove user Flatpak applications marked absent
+  when: (user_flatpak_apps_absent | default([])) | length > 0
+  community.general.flatpak:
+    name: "{{ user_flatpak_apps_absent }}"
+    state: absent
+    method: user
+- name: Ensure user Flatpak applications are installed
+  when: (user_flatpak_apps | default([])) | length > 0
+  community.general.flatpak:
+    name: "{{ user_flatpak_apps }}"
+    state: present
+    method: user
+- name: Ensure Remmina Flatpak application is installed
+  community.general.flatpak:
+    name:
+      - org.gtk.Gtk3theme.adw-gtk3-dark
+      - org.remmina.Remmina
+    state: present
+    method: user
+- name: Ensure user Flatpak overrides directory exists
+  ansible.builtin.file:
+    path: "{{ user_flatpak_overrides_dir }}"
+    state: directory
+    mode: "0755"
+- name: Set Remmina Flatpak GTK theme
+  community.general.ini_file:
+    path: "{{ user_flatpak_overrides_dir }}/org.remmina.Remmina"
+    section: Environment
+    option: GTK_THEME
+    value: adw-gtk3:dark
+    mode: "0644"
+- name: Allow Flatpak applications to access the /nix/store directory
+  when: "'/nix/store' is directory"
+  community.general.ini_file:
+    path: "{{ user_flatpak_overrides_dir }}/global"
+    section: Context
+    option: filesystems
+    value: /nix/store:ro
+    mode: "0644"

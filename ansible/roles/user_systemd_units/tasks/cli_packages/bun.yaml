@@ -1,0 +1,102 @@
+---
+- name: Probe Bun executable
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/env
+      - bun
+      - --version
+  environment: "{{ user_env_bun_env }}"
+  register: user_systemd_units_bun_executable
+  changed_when: false
+  failed_when: false
+  check_mode: false
+- name: Manage Bun update timers
+  vars:
+    user_systemd_units_bun_update_units:
+      - name: bun-global-update
+        enabled: "{{ user_systemd_units_bun_global_auto_update_enabled }}"
+        description: Periodically update installed Bun global packages
+  block:
+    - name: Require flock for Bun update services
+      when:
+        - user_systemd_units_bun_executable.rc == 0
+        - user_systemd_units_bun_global_auto_update_enabled | bool
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/env
+          - flock
+          - --version
+      changed_when: false
+      check_mode: false
+    - name: Deploy Bun update services
+      when:
+        - item.enabled | bool
+        - user_systemd_units_bun_executable.rc == 0
+      ansible.builtin.template:
+        src: "{{ item.name }}.service.j2"
+        dest: "{{ user_systemd_units_systemd_user_dir }}/{{ item.name }}.service"
+        mode: "0644"
+      loop: "{{ user_systemd_units_bun_update_units }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: user_systemd_units_bun_update_services
+    - name: Deploy Bun update timers
+      when:
+        - item.enabled | bool
+        - user_systemd_units_bun_executable.rc == 0
+      ansible.builtin.template:
+        src: package-update.timer.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/{{ item.name }}.timer"
+        mode: "0644"
+      vars:
+        user_systemd_units_timer_description: "{{ item.description }}"
+        user_systemd_units_timer_unit: "{{ item.name }}"
+      loop: "{{ user_systemd_units_bun_update_units }}"
+      loop_control:
+        label: "{{ item.name }}"
+      register: user_systemd_units_bun_update_timers
+    - name: Disable inactive Bun update timers
+      when: not (item.enabled | bool) or user_systemd_units_bun_executable.rc != 0
+      ansible.builtin.systemd:
+        name: "{{ item.name }}.timer"
+        enabled: false
+        state: stopped
+        scope: user
+        daemon_reload: true
+      failed_when: false
+      loop: "{{ user_systemd_units_bun_update_units }}"
+      loop_control:
+        label: "{{ item.name }}"
+    - name: Remove inactive Bun update services
+      when: not (item.enabled | bool) or user_systemd_units_bun_executable.rc != 0
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/{{ item.name }}.service"
+        state: absent
+      loop: "{{ user_systemd_units_bun_update_units }}"
+      loop_control:
+        label: "{{ item.name }}"
+    - name: Remove inactive Bun update timers
+      when: not (item.enabled | bool) or user_systemd_units_bun_executable.rc != 0
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/{{ item.name }}.timer"
+        state: absent
+      loop: "{{ user_systemd_units_bun_update_units }}"
+      loop_control:
+        label: "{{ item.name }}"
+    - name: Enable Bun update timers
+      when:
+        - item.enabled | bool
+        - user_systemd_units_bun_executable.rc == 0
+        - >-
+          not (ansible_check_mode
+          and ((user_systemd_units_bun_update_services.changed | default(false))
+          or (user_systemd_units_bun_update_timers.changed | default(false))))
+      ansible.builtin.systemd:
+        name: "{{ item.name }}.timer"
+        enabled: true
+        state: started
+        scope: user
+        daemon_reload: true
+      loop: "{{ user_systemd_units_bun_update_units }}"
+      loop_control:
+        label: "{{ item.name }}"

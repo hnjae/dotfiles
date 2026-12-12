@@ -1,0 +1,56 @@
+---
+- name: Reject unsupported system
+  when: ansible_facts.system != "Linux"
+  ansible.builtin.fail:
+    msg: user_systemd_base supports Linux user environments only
+- name: Require user_env variables
+  ansible.builtin.assert:
+    that:
+      - user_env_libexec_home is defined
+    fail_msg: user_systemd_base requires user_env to run first
+- name: Gather service facts when unavailable
+  when: ansible_facts.services is not defined
+  ansible.builtin.service_facts:
+- name: Check linger marker for managed user
+  when:
+    - user_systemd_base_linger_enabled | bool
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+  ansible.builtin.stat:
+    path: "{{ user_systemd_base_linger_path }}"
+  register: user_systemd_base_linger_marker
+- name: Require linger for managed user
+  when:
+    - user_systemd_base_linger_enabled | bool
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+    - not (user_systemd_base_linger_marker.stat.exists | default(false))
+  ansible.builtin.fail:
+    msg: >-
+      linger is required for user {{ user_systemd_base_linger_user }} but is not
+      enabled. Run 'sudo loginctl enable-linger {{ user_systemd_base_linger_user }}'
+      or set users.users.{{ user_systemd_base_linger_user }}.linger in the NixOS
+      configuration.
+- name: Detect NetworkManager usage
+  ansible.builtin.set_fact:
+    user_systemd_base_has_networkmanager: "{{ 'NetworkManager.service' in (ansible_facts.services | default({})) }}"
+  changed_when: false
+- name: Ensure user helper directories exist
+  ansible.builtin.file:
+    path: "{{ user_systemd_base_libexec_dir }}"
+    state: directory
+    mode: "0755"
+- name: Deploy internet check helper
+  ansible.builtin.copy:
+    src: check-internet.sh
+    dest: "{{ user_systemd_base_check_internet_script_path }}"
+    mode: "0755"
+- name: Deploy update network check helper
+  when: user_systemd_base_has_networkmanager | bool
+  ansible.builtin.copy:
+    src: update-network-check.nu
+    dest: "{{ user_systemd_base_update_network_check_script_path }}"
+    mode: "0755"
+- name: Remove update network check helper when NetworkManager is unavailable
+  when: not (user_systemd_base_has_networkmanager | bool)
+  ansible.builtin.file:
+    path: "{{ user_systemd_base_update_network_check_script_path }}"
+    state: absent

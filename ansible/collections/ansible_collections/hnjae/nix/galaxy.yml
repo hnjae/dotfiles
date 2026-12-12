@@ -1,0 +1,16 @@
+---
+namespace: hnjae
+name: nix
+version: 0.1.0
+readme: README.md
+authors:
+  - KIM Hyunjae
+description: Manage user-level Nix profile packages.
+license:
+  - AGPL-3.0-or-later
+tags:
+  - nix
+  - linux
+  - packages
+  - tools
+repository: https://github.com/hnjae/dotfiles

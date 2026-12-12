@@ -1,0 +1,101 @@
+---
+- name: Ensure common user directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ user_env_xdg_bin_home }}"
+    - "{{ user_env_xdg_cache_home }}/ansible/tmp"
+    - "{{ user_env_xdg_config_home }}/env.d"
+    - "{{ user_env_xdg_config_home }}/environment.d"
+    - "{{ user_env_xdg_config_home }}/profile.d"
+    - "{{ user_env_zdotdir }}"
+- name: Ensure systemd user environment import directories exist
+  when:
+    - user_env_systemd_import_enabled | bool
+    - ansible_facts.system == "Linux"
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ user_env_systemd_user_dir }}"
+    - "{{ user_env_systemd_import_script_path | dirname }}"
+- name: Check for nix installation
+  when: ansible_facts.system == "Linux"
+  ansible.builtin.stat:
+    path: /nix/store
+  register: user_env_nix_store
+- name: Deploy common user shell environment
+  ansible.builtin.template:
+    src: env.sh.j2
+    dest: "{{ user_env_common_shell_env_path }}"
+    mode: "0644"
+  notify: Import PATH into systemd user manager
+- name: Deploy .profile
+  ansible.builtin.template:
+    src: profile.j2
+    dest: "{{ ansible_facts.env.HOME }}/.profile"
+    mode: "0644"
+- name: Deploy environment.d config
+  ansible.builtin.template:
+    src: environment.d.conf.j2
+    dest: "{{ user_env_xdg_config_home }}/environment.d/00-common-user.conf"
+    mode: "0644"
+- name: Deploy systemd user environment import script
+  when:
+    - user_env_systemd_import_enabled | bool
+    - ansible_facts.system == "Linux"
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+  ansible.builtin.copy:
+    src: import-user-systemd-env.sh
+    dest: "{{ user_env_systemd_import_script_path }}"
+    mode: "0755"
+  notify: Import PATH into systemd user manager
+- name: Deploy systemd user environment import service
+  when:
+    - user_env_systemd_import_enabled | bool
+    - ansible_facts.system == "Linux"
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+  ansible.builtin.template:
+    src: user-env-import.service.j2
+    dest: "{{ user_env_systemd_import_service_path }}"
+    mode: "0644"
+  notify:
+    - Reload systemd user manager
+    - Import PATH into systemd user manager
+- name: Remove legacy default target import service link
+  when:
+    - user_env_systemd_import_enabled | bool
+    - ansible_facts.system == "Linux"
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+  ansible.builtin.file:
+    path: "{{ user_env_systemd_user_dir }}/default.target.wants/{{ user_env_systemd_import_service_name }}"
+    state: absent
+  notify: Reload systemd user manager
+- name: Enable systemd user environment import service
+  when:
+    - user_env_systemd_import_enabled | bool
+    - ansible_facts.system == "Linux"
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+    - not ansible_check_mode
+  ansible.builtin.systemd:
+    name: "{{ user_env_systemd_import_service_name }}"
+    enabled: true
+    scope: user
+    daemon_reload: true
+- name: Disable systemd user environment import service
+  when:
+    - not (user_env_systemd_import_enabled | bool)
+    - ansible_facts.system == "Linux"
+    - (ansible_facts.service_mgr | default("")) == "systemd"
+    - not ansible_check_mode
+  ansible.builtin.systemd:
+    name: "{{ user_env_systemd_import_service_name }}"
+    enabled: false
+    state: stopped
+    scope: user
+    daemon_reload: true
+  failed_when: false

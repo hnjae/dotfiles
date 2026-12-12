@@ -1,0 +1,13 @@
+# Managed by Ansible.
+
+[Unit]
+Description={{ user_systemd_units_timer_description }}
+
+[Timer]
+Unit={{ user_systemd_units_timer_unit }}.service
+OnCalendar={{ user_systemd_units_timer_on_calendar | default(user_systemd_units_cli_package_auto_update_on_calendar) }}
+RandomizedDelaySec={{ user_systemd_units_cli_package_auto_update_randomized_delay_sec }}
+Persistent={{ 'true' if user_systemd_units_cli_package_auto_update_persistent | bool else 'false' }}
+
+[Install]
+WantedBy=timers.target

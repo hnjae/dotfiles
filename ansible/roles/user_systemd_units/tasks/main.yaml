@@ -1,0 +1,68 @@
+---
+- name: Reject unsupported system
+  when: ansible_facts.system != "Linux"
+  ansible.builtin.fail:
+    msg: user_systemd_units supports Linux user environments only
+- name: Require user_env variables
+  ansible.builtin.assert:
+    that:
+      - user_env_xdg_config_home is defined
+      - user_env_xdg_bin_home is defined
+      - user_env_xdg_state_home is defined
+      - user_env_cargo_home is defined
+      - user_env_bun_install is defined
+      - user_env_bun_install_cache_dir is defined
+      - user_env_bun_env is defined
+      - user_env_rustup_home is defined
+      - user_systemd_base_libexec_dir is defined
+      - user_systemd_base_check_internet_script_path is defined
+      - user_systemd_base_has_networkmanager is defined
+      - user_systemd_base_update_network_check_script_path is defined
+    fail_msg: user_systemd_units requires user_env and user_systemd_base to run first
+- name: Ensure user systemd unit directory exists
+  ansible.builtin.file:
+    path: "{{ user_systemd_units_systemd_user_dir }}"
+    state: directory
+    mode: "0755"
+- name: Configure user Flatpak update unit
+  ansible.builtin.include_tasks: flatpak.yaml
+- name: Configure Bun update units
+  ansible.builtin.include_tasks: cli_packages/bun.yaml
+- name: Configure Cargo update unit
+  ansible.builtin.include_tasks: cli_packages/cargo.yaml
+- name: Configure nix profile units
+  ansible.builtin.include_tasks: nix.yaml
+- name: Configure devenv units
+  ansible.builtin.include_tasks: devenv.yaml
+- name: Disable retired pnpm update timer
+  ansible.builtin.systemd:
+    name: pnpm-update.timer
+    enabled: false
+    state: stopped
+    scope: user
+    daemon_reload: true
+  failed_when: false
+- name: Remove retired pnpm update files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ user_systemd_units_systemd_user_dir }}/pnpm-update.service"
+    - "{{ user_systemd_units_systemd_user_dir }}/pnpm-update.timer"
+    - "{{ user_systemd_base_libexec_dir }}/pnpm-global-update.nu"
+    - "{{ user_systemd_base_libexec_dir }}/pnpm-global-reconcile.nu"
+- name: Disable retired Bun runtime update timer
+  ansible.builtin.systemd:
+    name: bun-update.timer
+    enabled: false
+    state: stopped
+    scope: user
+    daemon_reload: true
+  failed_when: false
+- name: Remove retired Bun runtime update files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ user_systemd_units_systemd_user_dir }}/bun-update.service"
+    - "{{ user_systemd_units_systemd_user_dir }}/bun-update.timer"

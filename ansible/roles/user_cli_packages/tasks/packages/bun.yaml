@@ -1,0 +1,178 @@
+---
+- name: Read Bun global package manifest
+  ansible.builtin.slurp:
+    src: "{{ user_cli_packages_bun_global_dir }}/package.json"
+  register: user_cli_packages_bun_global_manifest
+  failed_when: false
+  check_mode: false
+  changed_when: false
+- name: Resolve Bun global dependencies
+  ansible.builtin.set_fact:
+    user_cli_packages_bun_global_dependencies: >-
+      {{
+        (user_cli_packages_bun_global_manifest.content | default('') | b64decode | default('{}', true) | from_json)
+        .get('dependencies', {})
+      }}
+  changed_when: false
+- name: Report Bun packages to remove in check mode
+  when:
+    - (user_cli_packages_bun_absent | default([])) | length > 0
+    - ansible_check_mode
+    - item in user_cli_packages_bun_global_dependencies
+  ansible.builtin.debug:
+    msg: "Would remove Bun global package {{ item }}"
+  loop: "{{ user_cli_packages_bun_absent }}"
+  loop_control:
+    label: "{{ item }}"
+  changed_when: true
+- name: Remove Bun packages configured as absent # noqa: no-changed-when
+  when:
+    - (user_cli_packages_bun_absent | default([])) | length > 0
+    - not ansible_check_mode
+    - item in user_cli_packages_bun_global_dependencies
+  ansible.builtin.command:
+    argv:
+      - bun
+      - remove
+      - --global
+      - "{{ item }}"
+  environment: "{{ user_cli_packages_bun_env }}"
+  async: "{{ user_cli_packages_bun_package_install_timeout_seconds }}"
+  poll: "{{ user_cli_packages_bun_package_install_poll_seconds }}"
+  loop: "{{ user_cli_packages_bun_absent }}"
+  loop_control:
+    label: "{{ item }}"
+  changed_when: true
+- name: Probe installed Bun packages
+  when: (user_cli_packages_bun_present | default([])) | length > 0
+  vars:
+    user_cli_packages_bun_package_name: >-
+      {{ item if item.startswith('@') and item.count('@') == 1 else (item.rsplit('@', 1) | first) }}
+  ansible.builtin.slurp:
+    src: "{{ user_cli_packages_bun_global_dir }}/node_modules/{{ user_cli_packages_bun_package_name }}/package.json"
+  register: user_cli_packages_bun_probes
+  failed_when: false
+  check_mode: false
+  changed_when: false
+  loop: "{{ user_cli_packages_bun_present }}"
+  loop_control:
+    label: "{{ item }}"
+- name: Report configured Bun packages in check mode
+  vars:
+    user_cli_packages_bun_package_name: >-
+      {{ item if item.startswith('@') and item.count('@') == 1 else (item.rsplit('@', 1) | first) }}
+    user_cli_packages_bun_package_version: >-
+      {{ '' if item == user_cli_packages_bun_package_name else (item.rsplit('@', 1) | last) }}
+    user_cli_packages_bun_probe: >-
+      {{ (user_cli_packages_bun_probes.results | selectattr('item', 'equalto', item) | first | default({})) }}
+    user_cli_packages_bun_installed_package_version: >-
+      {{
+        (user_cli_packages_bun_probe.content | default('') | b64decode | default('{}', true) | from_json)
+        .get('version', '')
+      }}
+    user_cli_packages_bun_package_install_required: >-
+      {{
+        (user_cli_packages_bun_installed_package_version | length) == 0
+        or (
+          ((user_cli_packages_bun_package_version | regex_search('^[0-9]+[.][0-9]+[.][0-9]+')) is not none)
+          and (user_cli_packages_bun_installed_package_version != user_cli_packages_bun_package_version)
+        )
+      }}
+  when:
+    - (user_cli_packages_bun_present | default([])) | length > 0
+    - ansible_check_mode
+    - user_cli_packages_bun_package_install_required | bool
+  ansible.builtin.debug:
+    msg: "Would install Bun global package {{ item }}"
+  loop: "{{ user_cli_packages_bun_present }}"
+  loop_control:
+    label: "{{ item }}"
+  changed_when: true
+- name: Install configured Bun packages # noqa: no-changed-when
+  vars:
+    user_cli_packages_bun_package_name: >-
+      {{ item if item.startswith('@') and item.count('@') == 1 else (item.rsplit('@', 1) | first) }}
+    user_cli_packages_bun_package_version: >-
+      {{ '' if item == user_cli_packages_bun_package_name else (item.rsplit('@', 1) | last) }}
+    user_cli_packages_bun_probe: >-
+      {{ (user_cli_packages_bun_probes.results | selectattr('item', 'equalto', item) | first | default({})) }}
+    user_cli_packages_bun_installed_package_version: >-
+      {{
+        (user_cli_packages_bun_probe.content | default('') | b64decode | default('{}', true) | from_json)
+        .get('version', '')
+      }}
+    user_cli_packages_bun_package_install_required: >-
+      {{
+        (user_cli_packages_bun_installed_package_version | length) == 0
+        or (
+          ((user_cli_packages_bun_package_version | regex_search('^[0-9]+[.][0-9]+[.][0-9]+')) is not none)
+          and (user_cli_packages_bun_installed_package_version != user_cli_packages_bun_package_version)
+        )
+      }}
+  when:
+    - (user_cli_packages_bun_present | default([])) | length > 0
+    - not ansible_check_mode
+    - user_cli_packages_bun_package_install_required | bool
+  ansible.builtin.command:
+    argv:
+      - bun
+      - add
+      - --global
+      - --trust
+      - "{{ item }}"
+  environment: "{{ user_cli_packages_bun_env }}"
+  async: "{{ user_cli_packages_bun_package_install_timeout_seconds }}"
+  poll: "{{ user_cli_packages_bun_package_install_poll_seconds }}"
+  loop: "{{ user_cli_packages_bun_present }}"
+  loop_control:
+    label: "{{ item }}"
+  changed_when: true
+- name: Probe blocked build scripts in Bun global packages
+  when:
+    - (user_cli_packages_bun_present | default([])) | length > 0
+    - (user_cli_packages_bun_global_manifest.content | default('') | length) > 0
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/env
+      - bun
+      - pm
+      - untrusted
+    chdir: "{{ user_cli_packages_bun_global_dir }}"
+  environment: "{{ user_cli_packages_bun_env }}"
+  register: user_cli_packages_bun_untrusted
+  check_mode: false
+  changed_when: false
+  failed_when: false
+- name: Collect blocked build scripts in Bun global packages
+  when:
+    - (user_cli_packages_bun_present | default([])) | length > 0
+    - user_cli_packages_bun_untrusted.stdout is defined
+  ansible.builtin.set_fact:
+    user_cli_packages_bun_untrusted_packages: >-
+      {{ user_cli_packages_bun_untrusted.stdout | regex_findall('[.]/node_modules/([^ ]+) @') }}
+  changed_when: false
+- name: Report blocked builds in Bun global packages in check mode
+  when:
+    - ansible_check_mode
+    - user_cli_packages_bun_untrusted_packages | default([]) | length > 0
+  ansible.builtin.debug:
+    msg: >-
+      Would run blocked build scripts for {{ user_cli_packages_bun_untrusted_packages | length }}
+      Bun global package(s):
+      {{ user_cli_packages_bun_untrusted_packages | join(', ') }}
+  changed_when: true
+- name: Repair blocked builds in Bun global packages
+  when:
+    - not ansible_check_mode
+    - user_cli_packages_bun_untrusted_packages | default([]) | length > 0
+  ansible.builtin.command:
+    argv:
+      - bun
+      - pm
+      - trust
+      - --all
+    chdir: "{{ user_cli_packages_bun_global_dir }}"
+  environment: "{{ user_cli_packages_bun_env }}"
+  async: "{{ user_cli_packages_bun_package_install_timeout_seconds }}"
+  poll: "{{ user_cli_packages_bun_package_install_poll_seconds }}"
+  changed_when: true

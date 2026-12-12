@@ -1,0 +1,141 @@
+---
+- name: Check for nix executable
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    follow: true
+  loop:
+    - "{{ ansible_facts.env.HOME }}/.nix-profile/bin/nix"
+    - "{{ user_env_xdg_state_home }}/nix/profile/bin/nix"
+    - /nix/var/nix/profiles/default/bin/nix
+    - /run/current-system/sw/bin/nix
+  loop_control:
+    label: "{{ item }}"
+  register: user_systemd_units_nix_executable
+  changed_when: false
+- name: Manage nix profile units
+  vars:
+    user_systemd_units_nix_executable_paths: >-
+      {{
+        user_systemd_units_nix_executable.results
+        | default([])
+        | selectattr('stat.exists')
+        | selectattr('stat.executable')
+        | map(attribute='item')
+        | list
+      }}
+    user_systemd_units_nix_executable_path: >-
+      {{ user_systemd_units_nix_executable_paths | first | default('', true) }}
+    user_systemd_units_nix_profile_wide_upgrade_active: >-
+      {{
+        user_systemd_units_nix_profile_wide_upgrade_enabled | bool
+        and (user_systemd_units_nix_executable_path | length > 0)
+      }}
+    user_systemd_units_nix_profile_wipe_history_active: >-
+      {{
+        user_systemd_units_nix_profile_wipe_history_enabled | bool
+        and (user_systemd_units_nix_executable_path | length > 0)
+      }}
+  block:
+    - name: Deploy nix profile upgrade helper
+      when: user_systemd_units_nix_profile_wide_upgrade_active
+      ansible.builtin.copy:
+        src: nix-profile-upgrade.nu
+        dest: "{{ user_systemd_units_nix_profile_upgrade_script_path }}"
+        mode: "0755"
+    - name: Deploy nix profile-wide upgrade service
+      when: user_systemd_units_nix_profile_wide_upgrade_active
+      register: user_systemd_units_nix_profile_wide_upgrade_service
+      ansible.builtin.template:
+        src: nix3-profile-upgrade.service.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/nix3-profile-upgrade.service"
+        mode: "0644"
+    - name: Deploy nix profile-wide upgrade timer
+      when: user_systemd_units_nix_profile_wide_upgrade_active
+      register: user_systemd_units_nix_profile_wide_upgrade_timer
+      ansible.builtin.template:
+        src: nix3-profile-upgrade.timer.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/nix3-profile-upgrade.timer"
+        mode: "0644"
+    - name: Disable nix profile-wide upgrade timer
+      when: not user_systemd_units_nix_profile_wide_upgrade_active
+      ansible.builtin.systemd:
+        name: nix3-profile-upgrade.timer
+        enabled: false
+        state: stopped
+        scope: user
+        daemon_reload: true
+      failed_when: false
+    - name: Remove nix profile-wide upgrade service
+      when: not user_systemd_units_nix_profile_wide_upgrade_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/nix3-profile-upgrade.service"
+        state: absent
+    - name: Remove nix profile-wide upgrade timer
+      when: not user_systemd_units_nix_profile_wide_upgrade_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/nix3-profile-upgrade.timer"
+        state: absent
+    - name: Remove nix profile upgrade helper
+      when: not user_systemd_units_nix_profile_wide_upgrade_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_nix_profile_upgrade_script_path }}"
+        state: absent
+    - name: Enable nix profile-wide upgrade timer
+      when:
+        - user_systemd_units_nix_profile_wide_upgrade_active
+        - >-
+          not (ansible_check_mode
+          and ((user_systemd_units_nix_profile_wide_upgrade_service.changed | default(false))
+          or (user_systemd_units_nix_profile_wide_upgrade_timer.changed | default(false))))
+      ansible.builtin.systemd:
+        name: nix3-profile-upgrade.timer
+        enabled: true
+        state: started
+        scope: user
+        daemon_reload: true
+    - name: Deploy nix profile wipe-history service
+      when: user_systemd_units_nix_profile_wipe_history_active
+      register: user_systemd_units_nix_profile_wipe_history_service
+      ansible.builtin.template:
+        src: nix3-profile-wipe-history.service.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/nix3-profile-wipe-history.service"
+        mode: "0644"
+    - name: Deploy nix profile wipe-history timer
+      when: user_systemd_units_nix_profile_wipe_history_active
+      register: user_systemd_units_nix_profile_wipe_history_timer
+      ansible.builtin.template:
+        src: nix3-profile-wipe-history.timer.j2
+        dest: "{{ user_systemd_units_systemd_user_dir }}/nix3-profile-wipe-history.timer"
+        mode: "0644"
+    - name: Disable nix profile wipe-history timer
+      when: not user_systemd_units_nix_profile_wipe_history_active
+      ansible.builtin.systemd:
+        name: nix3-profile-wipe-history.timer
+        enabled: false
+        state: stopped
+        scope: user
+        daemon_reload: true
+      failed_when: false
+    - name: Remove nix profile wipe-history service
+      when: not user_systemd_units_nix_profile_wipe_history_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/nix3-profile-wipe-history.service"
+        state: absent
+    - name: Remove nix profile wipe-history timer
+      when: not user_systemd_units_nix_profile_wipe_history_active
+      ansible.builtin.file:
+        path: "{{ user_systemd_units_systemd_user_dir }}/nix3-profile-wipe-history.timer"
+        state: absent
+    - name: Enable nix profile wipe-history timer
+      when:
+        - user_systemd_units_nix_profile_wipe_history_active
+        - >-
+          not (ansible_check_mode
+          and ((user_systemd_units_nix_profile_wipe_history_service.changed | default(false))
+          or (user_systemd_units_nix_profile_wipe_history_timer.changed | default(false))))
+      ansible.builtin.systemd:
+        name: nix3-profile-wipe-history.timer
+        enabled: true
+        state: started
+        scope: user
+        daemon_reload: true

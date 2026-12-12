@@ -1,0 +1,70 @@
+---
+user_systemd_units_systemd_user_dir: "{{ user_env_xdg_config_home }}/systemd/user"
+user_systemd_units_flatpak_auto_update_enabled: true
+user_systemd_units_flatpak_auto_update_on_calendar: daily
+user_systemd_units_flatpak_auto_update_randomized_delay_sec: 12m
+user_systemd_units_flatpak_auto_update_persistent: true
+user_systemd_units_flatpak_auto_update_check_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+user_systemd_units_flatpak_auto_update_internet_check_timeout_seconds: 900
+user_systemd_units_flatpak_auto_update_internet_check_interval_seconds: 180
+user_systemd_units_cli_package_auto_update_enabled: true
+user_systemd_units_cli_package_auto_update_cpu_scheduling_policy: batch
+user_systemd_units_cli_package_auto_update_on_calendar: daily
+user_systemd_units_cli_package_auto_update_randomized_delay_sec: 12m
+user_systemd_units_cli_package_auto_update_persistent: true
+user_systemd_units_cli_package_auto_update_internet_check_timeout_seconds: 900
+user_systemd_units_cli_package_auto_update_internet_check_interval_seconds: 180
+user_systemd_units_bun_global_auto_update_enabled: "{{ user_systemd_units_cli_package_auto_update_enabled }}"
+user_systemd_units_bun_global_auto_update_check_url: https://registry.npmjs.org/-/ping
+user_systemd_units_bun_update_timeout_seconds: 1800
+user_systemd_units_bun_global_dir: "{{ user_env_bun_install }}/install/global"
+user_systemd_units_cargo_auto_update_enabled: "{{ user_systemd_units_cli_package_auto_update_enabled }}"
+user_systemd_units_cargo_auto_update_check_url: https://index.crates.io/config.json
+user_systemd_units_cargo_update_nix_flake_ref: nixpkgs
+user_systemd_units_cargo_update_nix_attr: cargo-update
+user_systemd_units_cargo_update_system_cc: /usr/bin/cc
+user_systemd_units_cargo_update_system_pkg_config: /usr/bin/pkg-config
+user_systemd_units_cargo_update_system_rustflags: "-C linker={{ user_systemd_units_cargo_update_system_cc }}"
+user_systemd_units_cargo_update_build_packages_map:
+  Debian:
+    - build-essential
+    - pkg-config
+    - libssl-dev
+  RedHat:
+    - gcc
+    - pkgconf-pkg-config
+    - openssl-devel
+  Archlinux:
+    - base-devel
+    - pkgconf
+    - openssl
+  Alpine:
+    - build-base
+    - pkgconf
+    - openssl-dev
+user_systemd_units_cargo_update_build_packages: >-
+  {{
+    user_systemd_units_cargo_update_build_packages_map[ansible_facts.os_family]
+    | default([])
+  }}
+user_systemd_units_nix_cpu_scheduling_policy: batch
+user_systemd_units_nix_profile_wide_upgrade_enabled: true
+# NOTE: determinate nix updates its packages before Tuesday 06:00:00 UTC <2026-03-31>
+# user_systemd_units_nix_profile_wide_upgrade_on_calendar: Tue *-*-* 10:00:00 UTC
+user_systemd_units_nix_profile_wide_upgrade_on_calendar: "*-*-* 10:00:00 UTC"
+user_systemd_units_nix_profile_wide_upgrade_randomized_delay_sec: 12m
+user_systemd_units_nix_profile_wide_upgrade_persistent: true
+user_systemd_units_nix_profile_wide_upgrade_check_url: https://cache.nixos.org/nix-cache-info
+user_systemd_units_nix_profile_wide_upgrade_internet_check_timeout_seconds: 900
+user_systemd_units_nix_profile_wide_upgrade_internet_check_interval_seconds: 180
+user_systemd_units_nix_profile_upgrade_script_path: "{{ user_systemd_base_libexec_dir }}/nix-profile-upgrade.nu"
+user_systemd_units_nix_profile_wipe_history_enabled: true
+# user_systemd_units_nix_profile_wipe_history_on_calendar: Tue,Thu,Sat,Sun *-*-* 04:00:00
+user_systemd_units_nix_profile_wipe_history_on_calendar: "*-*-* 04:00:00"
+user_systemd_units_nix_profile_wipe_history_randomized_delay_sec: 12m
+user_systemd_units_nix_profile_wipe_history_persistent: true
+user_systemd_units_devenv_gc_enabled: true
+user_systemd_units_devenv_gc_on_calendar: daily
+user_systemd_units_devenv_gc_persistent: true
+user_systemd_units_devenv_gc_cache_namespace: homelab-infra/devenv-gc
+user_systemd_units_devenv_gc_script_path: "{{ user_systemd_base_libexec_dir }}/devenv-gc.sh"

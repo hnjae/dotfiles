@@ -1,0 +1,11 @@
+---
+- name: Manage nix profile CLI packages
+  ansible.builtin.include_tasks: nix.yaml
+  when:
+    - >-
+      ((user_cli_packages_nix_present | default([])) | length > 0)
+      or ((user_cli_packages_nix_absent | default([])) | length > 0)
+- name: Manage Cargo CLI packages
+  ansible.builtin.include_tasks: cargo.yaml
+- name: Manage Bun CLI packages
+  ansible.builtin.include_tasks: bun.yaml

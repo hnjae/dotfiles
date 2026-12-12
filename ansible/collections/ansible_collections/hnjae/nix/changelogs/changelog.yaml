@@ -1,0 +1,6 @@
+---
+ancestor: null
+releases:
+  0.1.0:
+    changes:
+      release_summary: Initial collection release for nix profile package management.

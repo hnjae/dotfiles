@@ -1,0 +1,23 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Update all installed nix profile packages
+Documentation=man:nix3-profile-upgrade(1)
+Documentation=https://nix.dev/manual/nix/latest/command-ref/new-cli/nix3-profile-upgrade
+Wants={{ user_env_systemd_import_service_name }}
+After={{ user_env_systemd_import_service_name }}
+
+[Service]
+Type=oneshot
+{% set cpu_scheduling_policy = user_systemd_units_nix_profile_wide_upgrade_cpu_scheduling_policy | default(user_systemd_units_nix_cpu_scheduling_policy, true) %}
+{% if cpu_scheduling_policy %}
+CPUSchedulingPolicy={{ cpu_scheduling_policy }}
+{% endif %}
+IOSchedulingClass=idle
+ExecCondition={{ user_systemd_base_check_internet_script_path }} --url={{ user_systemd_units_nix_profile_wide_upgrade_check_url }} --timeout-seconds={{ user_systemd_units_nix_profile_wide_upgrade_internet_check_timeout_seconds }} --interval-seconds={{ user_systemd_units_nix_profile_wide_upgrade_internet_check_interval_seconds }}
+{% if user_systemd_base_has_networkmanager | bool %}
+ExecCondition={{ user_systemd_base_update_network_check_script_path }}
+{% endif %}
+Environment=NIXPKGS_ALLOW_UNFREE=1
+Environment=NIX_PROFILE_UPGRADE_NIX_PATH={{ user_systemd_units_nix_executable_path }}
+ExecStart={{ user_systemd_units_nix_profile_upgrade_script_path }}

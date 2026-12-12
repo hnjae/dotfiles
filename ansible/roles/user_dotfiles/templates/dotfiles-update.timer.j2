@@ -1,0 +1,16 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Periodically update and apply dotfiles repository
+
+[Timer]
+Unit=dotfiles-update.service
+OnCalendar=*-*-* 04:00:00
+OnCalendar=*-*-* 16:00:00
+RandomizedDelaySec={{ user_dotfiles_update_randomized_delay_sec | default('1m') }}
+Persistent={{ 'true' if user_dotfiles_update_persistent | bool else 'false' }}
+
+[Install]
+WantedBy=timers.target
+
+# vi:ft=systemd

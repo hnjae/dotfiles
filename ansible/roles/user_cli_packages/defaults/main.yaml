@@ -1,0 +1,162 @@
+---
+user_cli_packages_cargo_default: []
+user_cli_packages_cargo_extra: []
+user_cli_packages_cargo: "{{ user_cli_packages_cargo_default + user_cli_packages_cargo_extra }}"
+user_cli_packages_bun_present_default: []
+user_cli_packages_bun_present_extra: []
+user_cli_packages_bun_present: "{{ user_cli_packages_bun_present_default + user_cli_packages_bun_present_extra }}"
+user_cli_packages_bun_absent_default: []
+user_cli_packages_bun_absent_extra: []
+user_cli_packages_bun_absent: "{{ user_cli_packages_bun_absent_default + user_cli_packages_bun_absent_extra }}"
+user_cli_packages_bun_global_dir: "{{ user_env_bun_install }}/install/global"
+user_cli_packages_bun_env:
+  BUN_INSTALL: "{{ user_env_bun_install }}"
+  BUN_INSTALL_CACHE_DIR: "{{ user_env_bun_install_cache_dir }}"
+  BUN_INSTALL_GLOBAL_DIR: "{{ user_cli_packages_bun_global_dir }}"
+  CI: "true"
+  PATH: "{{ user_env_bun_install }}/bin:{{ ansible_facts.env.PATH }}"
+user_cli_packages_bun_package_install_timeout_seconds: 900
+user_cli_packages_bun_package_install_poll_seconds: 5
+user_cli_packages_nix_present_default:
+  - attr: devenv
+    flake_ref: github:cachix/devenv/latest
+  - attr: oh-my-posh
+user_cli_packages_nix_present_extra: []
+user_cli_packages_nix_present: "{{ user_cli_packages_nix_present_default + user_cli_packages_nix_present_extra }}"
+user_cli_packages_nix_absent_default:
+  # not-in-use
+  - attr: julia
+  - attr: jujutsu
+  # Use devenv when required:
+  - attr: prek # pre-commit-hooks alternative
+  - attr: clang
+  # Use alternatives:
+  - attr: bash-language-server # use neovim's manson build
+  - attr: nil # use nixd instead
+  - attr: pnpm # use bun instead
+  - attr: chafa # use timg instead
+  # Install flollowing packages from other sources:
+  - attr: uv
+  # Install flollowing packages from distro repository:
+  - attr: delta
+  - attr: dig
+  - attr: pandoc
+  - attr: texliveFull
+  - attr: typst
+  - attr: git
+  - attr: git-lfs
+  - attr: git-filter-repo
+  - attr: eza # replace ls
+  - attr: fd # replace find
+  - attr: ripgrep
+  - attr: ripgrep-all # grep PDF, E-books, Office documents
+  - attr: fzf
+  - attr: bfs
+  - attr: jq
+  - attr: yq-go
+  - attr: fastfetch
+  - attr: pfetch-rs
+  - attr: direnv
+  - attr: nix-direnv
+  # Install using official method:
+  - attr: nodejs
+  - attr: nodejs-slim
+  # Installed in nix-config 2026-10-21:
+  - attr: any-nix-shell
+  - attr: asciinema
+  - attr: asciinema-agg
+  - attr: ast-grep
+  - attr: bat
+  - attr: bento4
+  - attr: blesh
+  - attr: broot
+  - attr: cargo
+  - attr: cargo-update
+  - attr: cheat
+  - attr: cog
+  - attr: cpufetch
+  - attr: deadnix
+  - attr: difftastic
+  - attr: exiftool
+  - attr: expect
+  - attr: ffmpeg-headless
+  - attr: fh
+  - attr: flac
+  - attr: flatpak-builder
+  - attr: fnm
+  - attr: gcc
+  - attr: gh
+  - attr: git-open
+  - attr: git-worktree-switcher
+  - attr: glow
+  - attr: gnumake
+  - attr: go
+  - attr: gpac
+  - attr: handlr-regex
+  - attr: hexyl
+  - attr: hydra-check
+  - attr: hyperfine
+  - attr: imagemagick
+  - attr: img2pdf
+  - attr: ipfetch
+  - attr: iw
+  - attr: jre_minimal
+  - attr: just
+  - attr: lazydocker
+  - attr: lazygit
+  - attr: libavif
+  - attr: libheif
+  - attr: librsvg
+  - attr: luajit
+  - attr: luarocks
+  - attr: mani
+  - attr: mediainfo
+  - attr: mkvtoolnix
+  - attr: mozjpeg
+  - attr: navi
+  - attr: neovim
+  - attr: neovim-remote
+  - attr: nix-init
+  - attr: nixd
+  - attr: nixf-diagnose
+  - attr: nixfmt
+  - attr: ocrmypdf
+  - attr: opus-tools
+  - attr: perl
+  - attr: pkg-config
+  - attr: poppler-utils
+  - attr: powershell
+  - attr: procs
+  - attr: pwgen
+  - attr: ramfetch
+  - attr: realesrgan-ncnn-vulkan
+  - attr: reuse
+  - attr: rmlint
+  - attr: rsgain
+  - attr: ruby
+  - attr: ruff
+  - attr: rumdl
+  - attr: sd
+  - attr: shellcheck
+  - attr: shellharden
+  - attr: shfmt
+  - attr: silver-searcher-ng
+  - attr: sops
+  - attr: sqlite
+  - attr: statix
+  - attr: superfile
+  - attr: sysz
+  - attr: taplo
+  - attr: tlrc
+  - attr: tree-sitter
+  - attr: ty
+  - attr: typos
+  - attr: universal-ctags
+  - attr: viddy
+  - attr: vimv-rs
+  - attr: vorbis-tools
+  - attr: yamlfmt
+  - attr: yazi
+  - attr: zoxide
+user_cli_packages_nix_absent_extra: []
+user_cli_packages_nix_absent: "{{ user_cli_packages_nix_absent_default + user_cli_packages_nix_absent_extra }}"

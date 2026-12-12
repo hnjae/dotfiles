@@ -8,6 +8,7 @@ extend-ignore-re = [
 
 [default.extend-words]
 CPY = "CPY"
+Falso = "Falso"     # io.github.quodlibet.ExFalso
 nd = "nd"
 Ratatui = "Ratatui"
 

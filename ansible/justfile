@@ -1,0 +1,57 @@
+#!/usr/bin/env -S just --justfile
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+
+set unstable
+set lazy
+set fallback
+
+_:
+    @just --list
+
+[doc('Run all playbooks on all hosts')]
+[group('ansible-playbook')]
+all:
+    direnv exec . ansible-playbook site.yaml
+
+[doc('Run on this machine over SSH')]
+[group('ansible-playbook')]
+self:
+    direnv exec . ansible-playbook site.yaml --limit "*@$(hostname)"
+
+[doc('Run on a machine (hostname) or a single inventory account (user@host)')]
+[group('ansible-playbook')]
+[script('sh')]
+deploy target:
+    exec direnv exec . ansible-playbook site.yaml --limit {{ if target =~ '@' { quote(target) } else { quote('*@' + target) } }}
+
+[doc('Run a specific role via tags')]
+[group('ansible-playbook')]
+tag name:
+    direnv exec . ansible-playbook site.yaml --tags {{ quote(name) }}
+
+[doc('List all hosts in inventory')]
+hosts:
+    direnv exec . ansible-inventory --list
+
+[doc('Ping all hosts')]
+ping:
+    direnv exec . ansible all -m ping
+
+lint:
+    direnv exec . ansible-lint --offline
+
+syntax-check:
+    direnv exec . ansible-playbook --syntax-check site.yaml
+
+alias ci := check
+
+[group('ci')]
+check: lint syntax-check
+ansible-check-diff:
+    direnv exec . ansible-playbook site.yaml --check --diff
+
+[doc('Dry run on a machine (hostname) or a single inventory account (user@host)')]
+ansible-check-host target:
+    direnv exec . ansible-playbook site.yaml --limit {{ if target =~ '@' { quote(target) } else { quote('*@' + target) } }} --check --diff

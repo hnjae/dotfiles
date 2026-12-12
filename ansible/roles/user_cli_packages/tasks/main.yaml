@@ -1,0 +1,18 @@
+---
+- name: Reject unsupported system
+  when: ansible_facts.system != "Linux"
+  ansible.builtin.fail:
+    msg: user_cli_packages supports Linux user environments only
+- name: Require user_env variables
+  ansible.builtin.assert:
+    that:
+      - user_env_xdg_bin_home is defined
+      - user_env_xdg_cache_home is defined
+      - user_env_xdg_config_home is defined
+      - user_env_cargo_home is defined
+      - user_env_rustup_home is defined
+      - user_env_bun_install is defined
+      - user_env_bun_install_cache_dir is defined
+    fail_msg: user_cli_packages requires user_env to run first
+- name: Install configured user CLI packages
+  ansible.builtin.include_tasks: packages/main.yaml

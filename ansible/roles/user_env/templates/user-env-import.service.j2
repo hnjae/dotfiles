@@ -1,0 +1,15 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Import user PATH into the systemd user manager
+Documentation=man:systemctl(1)
+DefaultDependencies=no
+Before=basic.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart={{ user_env_systemd_import_script_path }}
+
+[Install]
+WantedBy=basic.target

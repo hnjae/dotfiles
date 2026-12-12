@@ -1,0 +1,82 @@
+---
+- name: Reject unsupported system
+  when: ansible_facts.system != "Linux"
+  ansible.builtin.fail:
+    msg: user_podman supports Linux user environments only
+- name: Require user_env variables
+  ansible.builtin.assert:
+    that:
+      - user_env_xdg_config_home is defined
+      - user_env_xdg_data_home is defined
+    fail_msg: user_podman requires user_env to run first
+- name: Ensure Podman user directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ user_podman_config_dir }}"
+    - "{{ user_podman_storage_path }}"
+- name: Detect Podman storage filesystem type
+  ansible.builtin.command:
+    argv:
+      - stat
+      - --file-system
+      - --format=%T
+      - "{{ user_podman_storage_path }}"
+  register: user_podman_storage_filesystem
+  changed_when: false
+- name: Configure Podman shell environment hook
+  when: user_podman_api_enabled | bool
+  ansible.builtin.template:
+    src: env.sh.j2
+    dest: "{{ user_podman_env_path }}"
+    mode: "0644"
+- name: Remove Podman shell environment hook when API is disabled
+  when: not (user_podman_api_enabled | bool)
+  ansible.builtin.file:
+    path: "{{ user_podman_env_path }}"
+    state: absent
+- name: Remove legacy Podman profile hook
+  ansible.builtin.file:
+    path: "{{ user_podman_legacy_profile_path }}"
+    state: absent
+- name: Configure Podman environment.d hook
+  when: user_podman_api_enabled | bool
+  ansible.builtin.template:
+    src: environment.d.conf.j2
+    dest: "{{ user_podman_environment_path }}"
+    mode: "0644"
+- name: Remove Podman environment.d hook when API is disabled
+  when: not (user_podman_api_enabled | bool)
+  ansible.builtin.file:
+    path: "{{ user_podman_environment_path }}"
+    state: absent
+- name: Configure Podman storage driver for btrfs
+  when: user_podman_storage_filesystem.stdout == "btrfs"
+  ansible.builtin.template:
+    src: storage.conf.j2
+    dest: "{{ user_podman_storage_conf_path }}"
+    mode: "0644"
+- name: Remove Podman storage driver override outside btrfs
+  when: user_podman_storage_filesystem.stdout != "btrfs"
+  ansible.builtin.file:
+    path: "{{ user_podman_storage_conf_path }}"
+    state: absent
+- name: Check if podman.socket exists
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - --user
+      - cat
+      - podman.socket
+  register: user_podman_socket_check
+  failed_when: false
+  changed_when: false
+- name: Manage podman.socket
+  when: user_podman_socket_check.rc == 0
+  ansible.builtin.systemd:
+    name: podman.socket
+    enabled: "{{ user_podman_api_enabled | bool }}"
+    state: "{{ 'started' if user_podman_api_enabled | bool else 'stopped' }}"
+    scope: user

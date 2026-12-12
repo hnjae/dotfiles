@@ -1,0 +1,16 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Collect old devenv shell generations
+Documentation=https://devenv.sh/garbage-collection/
+
+[Service]
+Type=oneshot
+{% set cpu_scheduling_policy = user_systemd_units_devenv_gc_cpu_scheduling_policy | default(user_systemd_units_nix_cpu_scheduling_policy, true) %}
+{% if cpu_scheduling_policy %}
+CPUSchedulingPolicy={{ cpu_scheduling_policy }}
+{% endif %}
+IOSchedulingClass=idle
+Environment=DEVENV_GC_DEVENV_PATH={{ user_systemd_units_devenv_gc_devenv_path }}
+Environment=DEVENV_GC_WRAPPER_NAMESPACE={{ user_systemd_units_devenv_gc_cache_namespace }}
+ExecStart={{ user_systemd_units_devenv_gc_script_path }}

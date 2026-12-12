@@ -1,0 +1,29 @@
+#!/usr/bin/env -S just --justfile
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+
+set unstable
+set fallback
+set lazy
+
+_:
+    @just --list
+
+lint:
+    direnv exec . ruff check
+
+[group('ci')]
+typecheck:
+    direnv exec . ty check
+
+[group('ci')]
+unit:
+    direnv exec . sh -eu -c 'ansible-test units --verbose --python-interpreter "$(command -v python)"'
+
+sanity:
+    direnv exec . sh -eu -c 'ansible-test sanity --verbose --python-interpreter "$(command -v python)"'
+
+test: unit sanity
+
+check: lint typecheck test
