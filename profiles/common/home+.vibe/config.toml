@@ -23,8 +23,20 @@ thinking = "max"
 alias = "deepseek-v4-1-flash-1017"
 
 [[models]]
-thinking = "max"
+name = "zai-glm-5-4"
+provider = "mistral"
 alias = "zai-glm-5-4"
+thinking = "max"
+thinking_levels = [
+    "low",
+    "high",
+    "max",
+]
+max_context_length = 1048576
+supports_images = true
+input_price = 1.4
+output_price = 4.4
+cached_input_price = 0.14
 
 [[models]]
 thinking = "max"
