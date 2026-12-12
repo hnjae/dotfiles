@@ -20,24 +20,22 @@ user_cli_packages_bun_package_install_poll_seconds: 5
 user_cli_packages_nix_present_default:
   - attr: devenv
     flake_ref: github:cachix/devenv/latest
-  - attr: oh-my-posh
 user_cli_packages_nix_present_extra: []
 user_cli_packages_nix_present: "{{ user_cli_packages_nix_present_default + user_cli_packages_nix_present_extra }}"
 user_cli_packages_nix_absent_default:
   # not-in-use
   - attr: julia
   - attr: jujutsu
-  # Use devenv when required:
-  - attr: prek # pre-commit-hooks alternative
-  - attr: clang
   # Use alternatives:
   - attr: bash-language-server # use neovim's manson build
   - attr: nil # use nixd instead
   - attr: pnpm # use bun instead
   - attr: chafa # use timg instead
-  # Install flollowing packages from other sources:
-  - attr: uv
   # Install flollowing packages from distro repository:
+  - attr: prek
+  - attr: clang
+  - attr: uv
+  - attr: oh-my-posh
   - attr: delta
   - attr: dig
   - attr: pandoc
