@@ -3,7 +3,7 @@ Profile=Default
 
 [PROFILE_Default]
 EmailAddress=
-EmailClient[$e]=org.mozilla.Thunderbird.desktop
+EmailClient[$e]=org.mozilla.thunderbird.desktop
 FullName=KIM Hyunjae
 Organization=
 ReplyAddr=
