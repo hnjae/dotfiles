@@ -17,7 +17,6 @@
     state: directory
     mode: "0755"
   loop:
-    - "{{ user_dotfiles_repo_path | dirname }}"
     - "{{ user_dotfiles_state_dir }}"
     - "{{ user_dotfiles_systemd_user_dir }}"
     - "{{ user_dotfiles_update_script_path | dirname }}"

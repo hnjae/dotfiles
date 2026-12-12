@@ -9,14 +9,16 @@
       - user_env_xdg_config_home is defined
       - user_env_xdg_data_home is defined
     fail_msg: user_podman requires user_env to run first
-- name: Ensure Podman user directories exist
+- name: Ensure Podman config directory exists
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ user_podman_config_dir }}"
     state: directory
     mode: "0755"
-  loop:
-    - "{{ user_podman_config_dir }}"
-    - "{{ user_podman_storage_path }}"
+- name: Ensure Podman storage directory exists
+  ansible.builtin.file:
+    path: "{{ user_podman_storage_path }}"
+    state: directory
+    mode: "0700" # The mode Podman gives its storage directory.
 - name: Detect Podman storage filesystem type
   ansible.builtin.command:
     argv:
@@ -26,6 +28,7 @@
       - "{{ user_podman_storage_path }}"
   register: user_podman_storage_filesystem
   changed_when: false
+  check_mode: false
 - name: Configure Podman shell environment hook
   when: user_podman_api_enabled | bool
   ansible.builtin.template:
@@ -73,6 +76,7 @@
   register: user_podman_socket_check
   failed_when: false
   changed_when: false
+  check_mode: false
 - name: Manage podman.socket
   when: user_podman_socket_check.rc == 0
   ansible.builtin.systemd:
