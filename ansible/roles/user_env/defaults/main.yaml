@@ -36,7 +36,6 @@ user_env_bun_env:
   BUN_INSTALL_CACHE_DIR: "{{ user_env_bun_install_cache_dir }}"
   BUN_INSTALL: "{{ user_env_bun_install }}"
   PATH: "{{ user_env_bun_install }}/bin:{{ ansible_facts.env.PATH }}"
-user_env_mimeapps_path: "{{ user_env_xdg_config_home }}/mimeapps.list"
 # The single list of variables that env.sh.j2 (shells) and environment.d.conf.j2
 # (systemd user manager) both export. Add a variable here, not to one template.
 user_env_variables:

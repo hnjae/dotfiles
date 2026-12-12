@@ -1,4 +1,4 @@
-# Repository Guidelines
+# Ansible Guidelines
 
 ## Build, Test, and Development Commands
 
@@ -12,7 +12,7 @@ Use `just` for common workflows:
 - `just lint`: run linters.
 - `just ansible-check-diff`: dry-run every host with `--check --diff`; `just ansible-check-host hnjae@nyx`: dry-run a machine or a single inventory account.
 
-Inventory accounts are named `user@host`. Only the `admin@nyx` account uses `become`; it is configured with NOPASSWD sudo in the NixOS system configuration (outside this repository), so runs never prompt for a become password.
+Inventory accounts are named `user@host`. Every inventory host runs NixOS, so no run uses `become`: the only `become` task installs Cargo build dependencies outside NixOS.
 
 ## Command Style Guidelines
 

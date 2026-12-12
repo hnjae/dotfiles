@@ -67,10 +67,6 @@
     cmd: |
       set -eu
 
-      if [ -r /usr/local/share/homelab-infra/nix-env.sh ]; then
-          . /usr/local/share/homelab-infra/nix-env.sh
-      fi
-
       if [ -r "${HOME}/.profile" ]; then
           . "${HOME}/.profile"
       fi

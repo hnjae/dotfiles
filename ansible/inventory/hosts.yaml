@@ -7,7 +7,3 @@ all:
     hnjae@nyx:
       ansible_host: nyx
       ansible_user: hnjae
-  children:
-    nixos_desktop_kde:
-      hosts:
-        hnjae@nyx:
