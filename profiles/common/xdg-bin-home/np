@@ -312,7 +312,7 @@ def "main remove" [] {
     print $"Selected ($selected | length) profile entries:"
     $selected | each { |name| print $"  ($name)" } | ignore
 
-    let answer = (input "Remove selected entries? [y/N] " | str trim | str downcase)
+    let answer = (input "Remove selected entries? [y/N] " | str trim | str lowercase)
     if not ($answer in ["y" "yes"]) {
         print "cancelled"
         return
