@@ -4,6 +4,9 @@ excludes = [
   "*.lock",
   "**/lazy-lock.json",
   "**/zed/*.json",
+  # Rewritten by their own application.
+  "**/home+.commandcode/config.json",
+  "**/home+.vibe/config.toml",
 ]
 
 [formatter.nixfmt]

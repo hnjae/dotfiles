@@ -34,9 +34,13 @@ Done when a fresh `zsh -i` defines what the module provides and `zsh -i -c 'exit
   ```
 
 - Interactive-only code (`widgets`, `bindkey`, `compdef`) checks `[[ $TERM == dumb || $options[zle] != on ]]`; session-specific integration checks its session env (`TMUX`, `HERDR_ENV`, `HC_TERMINAL_ID`).
+
 - The module's last command decides the shell's initial `$?`: end with an `if` block or `return 0`, so a failing test cannot make `ssh` or a fresh tmux pane report status 1.
+
 - Top-level `local` is a normal parameter in zsh, not function-local. Use it for module-private values, `unset` it when a function defined in the module might read it, and use `typeset -g` when a later function must read it.
+
 - Use `${0:A:h}` for the module directory (`:A` resolves the symlink into the repo), `${commands[<tool>]:A}` for a binary path, and `${XDG_*}` instead of hardcoded `$HOME` paths.
+
 - Inside wrappers, prefix calls with `command` (bypass aliases and functions, e.g. zoxide's `cd`) or `builtin` (`builtin cd`). Wrap option-changing bodies in `emulate -L zsh` so options do not leak.
 
 ## Generated caches

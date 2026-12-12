@@ -1,6 +1,6 @@
 default_install_hook_types = ["pre-commit", "commit-msg"]
 default_stages = ["pre-commit"]
-exclude = '(^|/)(.*\.lock|lazy-lock\.json|zed/[^/]*\.json|fcitx5/conf/hangul\.conf|fcitx5/profile|kactivitymanagerdrc|kglobalshortcutsrc)$'
+exclude = '(^|/)(.*\.lock|lazy-lock\.json|zed/[^/]*\.json|fcitx5/conf/hangul\.conf|fcitx5/profile|kactivitymanagerdrc|kglobalshortcutsrc|kxkbrc|home\+\.commandcode/config\.json|home\+\.vibe/config\.toml)$'
 
 [[repos]]
 repo = "builtin"
