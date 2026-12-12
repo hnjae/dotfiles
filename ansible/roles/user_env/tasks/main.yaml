@@ -28,6 +28,13 @@
   ansible.builtin.stat:
     path: /nix/store
   register: user_env_nix_store
+- name: Resolve exported user environment variables
+  ansible.builtin.set_fact:
+    user_env_exported_variables: >-
+      {{
+        user_env_variables
+        | combine({'NIXPKGS_ALLOW_UNFREE': '1'} if (user_env_nix_store.stat.exists | default(false)) else {})
+      }}
 - name: Deploy common user shell environment
   ansible.builtin.template:
     src: env.sh.j2

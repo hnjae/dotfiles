@@ -14,7 +14,7 @@ if [[ -n "${__DOT_ZSHENV_SOURCED-}" ]]; then return; fi
 typeset -g __DOT_ZSHENV_SOURCED=1
 
 # XDG Base Directory Specification
-export XDG_BIN_DIR="${XDG_BIN_DIR:-${HOME}/.local/bin}"
+export XDG_BIN_HOME="${XDG_BIN_HOME:-${HOME}/.local/bin}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-${HOME}/.cache}"
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"

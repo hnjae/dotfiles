@@ -11,6 +11,12 @@ Under `profiles/<profile>/`, a link source is named `<anchor>[+<subpath>][@<mode
 - `@seed` copies once. `@sync` copies on every install and wins over the target when content or mode differs; it never deletes target-only files. Below the anchor, synced files are `0600` (`0755` for `xdg-bin-home`) and directories are `0700`; use it only when the target must be a real file or directory, such as ai-jail's trusted config. A directory starting with `_` is not a link source (`_install` holds scripts run by `install.conf.yaml`).
 - Give a target its own link source only when the target must stay a real directory because programs write runtime files into it (`xdg-data-home+agent-skills+store/` → `~/.local/share/agent-skills/store/`, where `agent-skills.py restore` installs third-party skills). Otherwise put the directory under its anchor so the whole directory is one symlink (`xdg-config-home/nvim/` → `~/.config/nvim`).
 
+## Ansible
+
+`ansible/` manages the hosts in `ansible/inventory/hosts.yaml` from a control node; `install.sh` never runs it. Its own rules are in `ansible/AGENTS.md`.
+
+- The `user_env` role owns `~/.config/env.d/`, `~/.config/environment.d/`, and `~/.profile`. Add a shared environment variable to `user_env_variables` in `ansible/roles/user_env/defaults/main.yaml`. Do not ship files to those paths from `profiles/` or export the same variables in shell configuration: the XDG lines in `.zshenv` are fallbacks for a host without `env.d`.
+
 ## Install scripts
 
 Anything under `profiles/<profile>/_install/` runs on every `install.sh` and `just update-dotfiles`, so it must be idempotent. A second run with nothing to do changes no file, link, or state, and reports that nothing changed instead of rewriting: compare before writing, and make a removal conditional on what is actually there.

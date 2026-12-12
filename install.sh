@@ -55,7 +55,7 @@ main() {
     install_profile "common"
 
     case "$_hostname" in
-    hemera | nyx)
+    nyx)
         install_profile "desktop"
 
         # Install others:
