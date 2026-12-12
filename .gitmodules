@@ -29,6 +29,3 @@
 [submodule "profiles/desktop/xdg-config-home/mpv/shaders-repo/ssim-superres"]
 	path = profiles/desktop/xdg-config-home/mpv/shaders-repo/ssim-superres
 	url = https://gist.github.com/igv/2364ffa6e81540f29cb7ab4c9bc05b6b.git
-[submodule "profiles/common/_agents/jailbreaks@togg53192-cmd"]
-	path = profiles/common/_agents/jailbreaks@togg53192-cmd
-	url = https://github.com/togg53192-cmd/jailbreaks
