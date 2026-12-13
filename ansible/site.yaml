@@ -3,6 +3,7 @@
   hosts: hnjae@nyx
   roles:
     - user_env
+    - user_ssh_keys
     - user_podman
     - user_cli_packages
     - user_flatpak
@@ -11,6 +12,7 @@
   hosts: hnjae@eris
   roles:
     - user_env
+    - user_ssh_keys
     - user_cli_packages
     - user_systemd_units
     - user_dotfiles
@@ -18,6 +20,7 @@
   hosts: hnjae@iris
   roles:
     - user_env
+    - user_ssh_keys
     - user_cli_packages
     - user_systemd_units
     - user_dotfiles
