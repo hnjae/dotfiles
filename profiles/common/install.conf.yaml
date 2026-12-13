@@ -53,8 +53,6 @@
       command: _install/pi-packages.sh
     - description: Install/Restore neovim plugins
       command: _install/restore-neovim-plugins.sh
-    - description: Install Mason tools
-      command: _install/install-mason-tools.sh
     - description: Install/Update treesitter parsers
       command: _install/install-treesitter-parsers.sh
     - description: seed files
