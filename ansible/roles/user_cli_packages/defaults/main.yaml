@@ -17,9 +17,7 @@ user_cli_packages_bun_env:
   PATH: "{{ user_env_bun_install }}/bin:{{ ansible_facts.env.PATH }}"
 user_cli_packages_bun_package_install_timeout_seconds: 900
 user_cli_packages_bun_package_install_poll_seconds: 5
-user_cli_packages_nix_present_default:
-  - attr: devenv
-    flake_ref: github:cachix/devenv/latest
+user_cli_packages_nix_present_default: []
 user_cli_packages_nix_present_extra: []
 user_cli_packages_nix_present: "{{ user_cli_packages_nix_present_default + user_cli_packages_nix_present_extra }}"
 user_cli_packages_nix_absent_default:
@@ -32,6 +30,7 @@ user_cli_packages_nix_absent_default:
   - attr: pnpm # use bun instead
   - attr: chafa # use timg instead
   # Install flollowing packages from distro repository:
+  - attr: devenv
   - attr: prek
   - attr: clang
   - attr: uv
