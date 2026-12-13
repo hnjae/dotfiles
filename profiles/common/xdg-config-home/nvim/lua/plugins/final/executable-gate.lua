@@ -16,7 +16,6 @@ end
 -- Servers whose lspconfig `cmd` is a function (it may pick a project-local binary), so the binary cannot be read from `cmd`.
 local function_cmd_binaries = {
   cssls = "vscode-css-language-server",
-  eslint = "vscode-eslint-language-server",
   jsonls = "vscode-json-language-server",
   yamlls = "yaml-language-server",
 }
