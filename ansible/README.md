@@ -42,6 +42,10 @@ Global updates read `user_systemd_units_bun_global_dir`. The default is `{{ user
 
 Inspect the timer with `systemctl --user list-timers bun-global-update.timer`. Run the update manually with `systemctl --user start bun-global-update.service` to retain locking.
 
+## Cargo
+
+`user_systemd_units` deploys `cargo-install-update.timer` only when both `cargo --version` and `cargo install-update --version` succeed. Otherwise it prints that cargo-update is missing, disables the timer, and removes the units; it never installs cargo-update into the `nix profile`. Install cargo-update by hand on a host that should run the timer: `cargo install --locked cargo-update` into `CARGO_HOME`, or a `nix profile` entry if you accept one there. `user_cli_packages` lists `cargo-update` in `user_cli_packages_nix_absent_default`, so a host without that manual install keeps the timer off.
+
 Earlier versions downloaded a standalone Bun binary into `~/.local/share/bun/bin` and ran `bun upgrade --stable`. Remove `~/.local/share/bun/bin/bun` and `~/.local/share/bun/bin/bunx` once by hand. Keep `~/.local/share/bun/bin` on `PATH`, because Bun places global package executables there.
 
 ## NOTE

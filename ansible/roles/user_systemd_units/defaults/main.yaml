@@ -20,8 +20,6 @@ user_systemd_units_bun_update_timeout_seconds: 1800
 user_systemd_units_bun_global_dir: "{{ user_env_bun_install }}/install/global"
 user_systemd_units_cargo_auto_update_enabled: "{{ user_systemd_units_cli_package_auto_update_enabled }}"
 user_systemd_units_cargo_auto_update_check_url: https://index.crates.io/config.json
-user_systemd_units_cargo_update_nix_flake_ref: nixpkgs
-user_systemd_units_cargo_update_nix_attr: cargo-update
 user_systemd_units_cargo_update_system_cc: /usr/bin/cc
 user_systemd_units_cargo_update_system_pkg_config: /usr/bin/pkg-config
 user_systemd_units_cargo_update_system_rustflags: "-C linker={{ user_systemd_units_cargo_update_system_cc }}"

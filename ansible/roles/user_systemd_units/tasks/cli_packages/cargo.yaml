@@ -15,14 +15,37 @@
     PATH: "{{ user_env_cargo_home }}/bin:{{ ansible_facts.env.PATH }}"
 - name: Manage Cargo update timer
   vars:
-    user_systemd_units_cargo_auto_update_active: >-
+    user_systemd_units_cargo_present: >-
       {{
         user_systemd_units_cargo_auto_update_enabled | bool
         and (user_systemd_units_cargo_executable.rc | default(1)) == 0
       }}
+    user_systemd_units_cargo_auto_update_active: >-
+      {{
+        user_systemd_units_cargo_present
+        and (user_systemd_units_cargo_update_executable.rc | default(1)) == 0
+      }}
   block:
+    - name: Validate Cargo native build dependency packages outside NixOS
+      when:
+        - user_systemd_units_cargo_present
+        - ansible_facts.distribution != "NixOS"
+      ansible.builtin.assert:
+        that:
+          - (user_systemd_units_cargo_update_build_packages | default([])) | length > 0
+        fail_msg: >-
+          user_systemd_units_cargo_update_build_packages must be configured for
+          {{ ansible_facts.os_family }} before cargo-update can be built.
+    - name: Ensure Cargo native build dependencies are installed outside NixOS
+      when:
+        - user_systemd_units_cargo_present
+        - ansible_facts.distribution != "NixOS"
+      become: true
+      ansible.builtin.package:
+        name: "{{ user_systemd_units_cargo_update_build_packages }}"
+        state: present
     - name: List installed Cargo packages for update unit
-      when: user_systemd_units_cargo_auto_update_active
+      when: user_systemd_units_cargo_present
       register: user_systemd_units_cargo_installed
       changed_when: false
       check_mode: false
@@ -35,38 +58,9 @@
         CARGO_HOME: "{{ user_env_cargo_home }}"
         RUSTUP_HOME: "{{ user_env_rustup_home }}"
         PATH: "{{ user_env_cargo_home }}/bin:{{ ansible_facts.env.PATH }}"
-    - name: Install cargo-update from nix profile on NixOS
-      when:
-        - user_systemd_units_cargo_auto_update_active
-        - ansible_facts.distribution == "NixOS"
-      hnjae.nix.profile_package:
-        packages:
-          - flake_ref: "{{ user_systemd_units_cargo_update_nix_flake_ref }}"
-            attr: "{{ user_systemd_units_cargo_update_nix_attr }}"
-        state: present
-      environment:
-        PATH: "{{ user_env_xdg_bin_home }}:{{ ansible_facts.env.PATH }}"
-    - name: Validate Cargo native build dependency packages outside NixOS
-      when:
-        - user_systemd_units_cargo_auto_update_active
-        - ansible_facts.distribution != "NixOS"
-      ansible.builtin.assert:
-        that:
-          - (user_systemd_units_cargo_update_build_packages | default([])) | length > 0
-        fail_msg: >-
-          user_systemd_units_cargo_update_build_packages must be configured for
-          {{ ansible_facts.os_family }} before cargo-update can be built.
-    - name: Ensure Cargo native build dependencies are installed outside NixOS
-      when:
-        - user_systemd_units_cargo_auto_update_active
-        - ansible_facts.distribution != "NixOS"
-      become: true
-      ansible.builtin.package:
-        name: "{{ user_systemd_units_cargo_update_build_packages }}"
-        state: present
     - name: Install cargo-update for Cargo update timer # noqa: no-changed-when
       when:
-        - user_systemd_units_cargo_auto_update_active
+        - user_systemd_units_cargo_present
         - ansible_facts.distribution != "NixOS"
         - not ansible_check_mode
         - not ((user_systemd_units_cargo_installed.stdout | default('')) | regex_search('(^|\n)cargo-update v'))
@@ -84,6 +78,30 @@
         RUSTUP_HOME: "{{ user_env_rustup_home }}"
         PATH: "{{ user_env_cargo_home }}/bin:{{ ansible_facts.env.PATH }}"
       changed_when: true
+    - name: Probe Cargo update executable
+      when: user_systemd_units_cargo_present
+      register: user_systemd_units_cargo_update_executable
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/env
+          - cargo
+          - install-update
+          - --version
+      environment:
+        CARGO_HOME: "{{ user_env_cargo_home }}"
+        RUSTUP_HOME: "{{ user_env_rustup_home }}"
+        PATH: "{{ user_env_cargo_home }}/bin:{{ ansible_facts.env.PATH }}"
+    - name: Report skipped Cargo update timer
+      when:
+        - user_systemd_units_cargo_present
+        - not user_systemd_units_cargo_auto_update_active
+      ansible.builtin.debug:
+        msg: >-
+          cargo-update is not available, so the Cargo update timer stays
+          disabled. Install cargo-update on this host to enable it.
     - name: Deploy Cargo update service
       when: user_systemd_units_cargo_auto_update_active
       register: user_systemd_units_cargo_update_service
