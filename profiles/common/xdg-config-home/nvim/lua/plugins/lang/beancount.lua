@@ -32,8 +32,6 @@ return {
     opts = {
       servers = {
         beancount = {
-          -- 빌드에 cargo 필요, rustc 버전 mismatch 발생. 2026-01-13
-          mason = false,
           enabled = vim.fn.executable("beancount-language-server") == 1,
           init_options = {
             journal_file = os.getenv("HOME") .. "/Projects/my-ledger/main.beancount",

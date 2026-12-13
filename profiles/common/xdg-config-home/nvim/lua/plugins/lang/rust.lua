@@ -11,6 +11,20 @@ return {
   {
     [1] = "rustaceanvim",
     optional = true,
+    -- LazyVim's rust extra resolves codelldb through Mason only.
+    opts = function(_, opts)
+      local codelldb = vim.fn.exepath("codelldb")
+      if codelldb ~= "" then
+        opts.dap = {
+          adapter = {
+            type = "server",
+            host = "127.0.0.1",
+            port = "${port}",
+            executable = { command = codelldb, args = { "--port", "${port}" } },
+          },
+        }
+      end
+    end,
     specs = {
       {
         [1] = "mrjones2014/codesettings.nvim",

@@ -13,21 +13,13 @@ lastmod: 2026-01-05T15:20:25+0900
 
 - `make`: `LuaSnip` 을 위해 필요
 
-### Mason
+### Language tools
 
-`mason` 에서의 패키지 설치를 위해 다음의 패키지들이 필요합니다. 만일 dependency 가 충족되지 않으면 설치를 건너뛰게 됩니다.
+Mason is disabled. Language servers, linters, formatters, and debug adapters come from the host `PATH`.
 
-#### 예시
+If an executable is missing, `lua/plugins/final/executable-gate.lua` turns the feature off without a message. Install the tool on the host to enable it.
 
-- `unzip`: e.g. stylua, codelldb, java-debug-adapter, java-test, tflint, ast-grep
-- `npm`: prettier
-- `go`: goimports, gofumpt, delve, sqls
-- `python3`: ansible-lint, cmakelang, cmakelint, sqlfluff
-- `pip`: ruff, xmlformatter
-- `meson`: `vala-language-server`
-- `gem`: `steep`, `stree`
-- `luarocks`: `teal-language-server`
-- `cargo`: `svls`
+An LSP server whose lspconfig `cmd` is a function needs an entry in `function_cmd_binaries` in that file, or the gate cannot see its binary.
 
 ## TODO
 

@@ -16,17 +16,8 @@ return {
     -- ---@type lspconfig.options
     opts = {
       servers = {
-        ty = {
-          mason = false,
-        },
-        basedpyright = {
-          enabled = false,
-          mason = false, -- mason 이 venv 안에 설치하는데, 이것이 이슈가 있음. <2025-05-07>
-        },
-        pyright = {
-          enabled = false,
-          mason = false,
-        },
+        basedpyright = { enabled = false },
+        pyright = { enabled = false },
       },
     },
   },
@@ -41,13 +32,6 @@ return {
           [2] = "ruff_format",
           stop_after_first = false,
         },
-      },
-    },
-    specs = {
-      {
-        [1] = "mason.nvim",
-        optional = true,
-        opts = { ensure_installed = { "ruff" } },
       },
     },
   },

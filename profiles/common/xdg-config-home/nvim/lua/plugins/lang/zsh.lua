@@ -25,13 +25,6 @@ return {
         zsh = { "shfmt_zsh" },
       },
     },
-    specs = {
-      {
-        [1] = "mason.nvim",
-        optional = true,
-        opts = { ensure_installed = { "shfmt" } },
-      },
-    },
   },
   {
     [1] = "nvim-lint",

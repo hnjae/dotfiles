@@ -13,7 +13,7 @@ return {
     optional = true,
     opts = {
       formatters_by_ft = {
-        kdl = { "kdlfmt" }, -- not in mason 2025-04-09
+        kdl = { "kdlfmt" },
       },
     },
   },

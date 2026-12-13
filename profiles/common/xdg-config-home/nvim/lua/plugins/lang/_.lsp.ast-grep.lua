@@ -10,11 +10,4 @@ return {
       ast_grep = { enabled = true },
     },
   },
-  specs = {
-    {
-      [1] = "mason.nvim",
-      optional = true,
-      opts = { ensure_installed = { "ast-grep" } },
-    },
-  },
 }

@@ -18,12 +18,5 @@ return {
         },
       },
     },
-    specs = {
-      {
-        [1] = "mason.nvim",
-        optional = true,
-        opts = { ensure_installed = { "css-lsp" } },
-      },
-    },
   },
 }

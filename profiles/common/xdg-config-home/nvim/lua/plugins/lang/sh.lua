@@ -18,11 +18,6 @@ return {
     },
     specs = {
       {
-        [1] = "mason.nvim",
-        optional = true,
-        opts = { ensure_installed = { "shellharden", "shellcheck", "shfmt" } },
-      },
-      {
         [1] = "conform.nvim",
         optional = true,
         opts = function()
@@ -58,13 +53,6 @@ return {
   --   opts = {
   --     linters_by_ft = {
   --       sh = { "shellcheck" },
-  --     },
-  --   },
-  --   specs = {
-  --     {
-  --       [1] = "mason.nvim",
-  --       optional = true,
-  --       opts = { ensure_installed = { "shellcheck" } },
   --     },
   --   },
   -- },

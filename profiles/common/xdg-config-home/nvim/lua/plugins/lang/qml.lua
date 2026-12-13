@@ -14,7 +14,6 @@ return {
     opts = {
       servers = {
         qmlls = {
-          mason = false,
           enabled = vim.fn.executable("qmlls") == 1,
         },
       },

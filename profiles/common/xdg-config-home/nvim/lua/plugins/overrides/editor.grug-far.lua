@@ -82,12 +82,4 @@ return {
       key,
     })
   end,
-  specs = {
-    {
-      -- provide binary
-      [1] = "mason.nvim",
-      optional = true,
-      opts = { ensure_installed = { "ast-grep" } },
-    },
-  },
 }

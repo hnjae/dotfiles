@@ -16,11 +16,4 @@ return {
       toml = { "taplo", lsp_format = "never" },
     },
   },
-  specs = {
-    {
-      [1] = "mason.nvim",
-      optional = true,
-      opts = { ensure_installed = { "taplo" } },
-    },
-  },
 }

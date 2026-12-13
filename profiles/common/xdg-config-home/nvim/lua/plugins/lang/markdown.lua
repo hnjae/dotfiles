@@ -10,10 +10,6 @@
 ---@type LazySpec[]
 return {
   {
-    "mason.nvim",
-    opts = { ensure_installed = { "rumdl" } },
-  },
-  {
     "conform.nvim",
     optional = true,
     opts = {

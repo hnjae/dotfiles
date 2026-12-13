@@ -30,7 +30,6 @@ return {
         opts.servers.devenv = {
           cmd = { "devenv", "lsp" },
           filetypes = { "nix" },
-          mason = false,
           root_dir = function(bufnr, on_dir)
             if is_devenv_nix(bufnr) then
               on_dir(vim.fs.root(bufnr, { "devenv.nix", "devenv.yaml", "devenv.lock", ".git" }))
@@ -71,14 +70,6 @@ return {
 
       return opts
     end,
-    specs = {
-      -- NOTE: 제공 안함 <2025-04-09>
-      --[[ {
-      [1] = "mason.nvim",
-      optional = true,
-      opts = { ensure_installed = {} },
-    }, ]]
-    },
   },
   {
     -- :h conform-formatters
