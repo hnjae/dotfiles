@@ -201,6 +201,7 @@
       "~/.cache/go-build",
       "~/.cache/bun",
       "~/.cache/npm",
+      "~/.cache/uv",
       "~/.claude/.credentials.json",
       "~/.claude/.claude.json",
       "~/.claude/backups",
