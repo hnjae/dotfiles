@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+[Unit]
+Description=Hermes Agent gateway
+
+[Container]
+ContainerName=hermes
+Image=docker.io/nousresearch/hermes-agent:stable
+Exec=gateway run
+Network=host
+UserNS=keep-id
+User=0:0
+Timezone=local
+Environment=HERMES_UID=1000 HERMES_GID=100 LANG=C.UTF-8
+Volume=%h/.hermes:/opt/data
+PodmanArgs=--passwd=false
+StopTimeout=60
+
+[Service]
+Restart=always
+TimeoutStopSec=90
+
+[Install]
+WantedBy=default.target
