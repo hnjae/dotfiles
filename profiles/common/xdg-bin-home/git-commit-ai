@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 # Generate one Conventional Commit message for the staged changes and commit
-# with it. The message comes from OpenRouter directly: the model receives the
-# staged context as text and has no tools, so it cannot read the repository or
-# run git.
+# with it. The message comes from the self-hosted bifrost gateway: the model
+# receives the staged context as text and has no tools, so it cannot read the
+# repository or run git.
 #
 # The staged patch is truncated at GIT_COMMIT_LLM_DIFF_LIMIT bytes (default
 # 60000, about 15k tokens). GIT_COMMIT_LLM_MODEL selects the model. Setting
@@ -14,9 +14,9 @@
 
 set -euo pipefail
 
-readonly endpoint='https://openrouter.ai/api/v1/chat/completions'
-readonly key_ref="op://Personal/h6mnkqwoqnlvd3p5pfzlwdof4a/credential"
-readonly default_model='thinkingmachines/inkling-2-mini'
+readonly endpoint='https://llm.hnjae.org/v1/chat/completions'
+readonly key_ref="op://Personal/j5qogjhayr2vx4mp3pxux6nnby/credential"
+readonly default_model='oneshot-cheap'
 readonly default_diff_limit=60000
 
 readonly system_prompt='You write exactly one Conventional Commit message for a staged Git change.
@@ -99,17 +99,16 @@ request_message() {
         --write-out '%{http_code}'
         --header @-
         --header 'Content-Type: application/json'
-        --header 'X-Title: git-commit-ai'
         --data-binary "@$tmpdir/request.json"
         "$endpoint"
     )
 
     # The key goes through stdin so it never appears in curl's argv.
     http_code=$(curl "${curl_args[@]}" <<<"Authorization: Bearer $key") ||
-        die 'the OpenRouter request failed'
+        die 'the bifrost request failed'
 
     if [[ $http_code != 200 ]]; then
-        printf 'git-commit-ai: OpenRouter returned HTTP %s\n' "$http_code" >&2
+        printf 'git-commit-ai: bifrost returned HTTP %s\n' "$http_code" >&2
         jq -r '.error.message? // empty' "$tmpdir/response.json" >&2 2>/dev/null || true
         exit 1
     fi
@@ -242,7 +241,7 @@ main() {
     if [[ -z $key ]]; then
         key=$(op read "$key_ref") || die "cannot read the API key with 'op read'"
     fi
-    [[ -n $key ]] || die 'the OpenRouter API key is empty'
+    [[ -n $key ]] || die 'the API key is empty'
 
     jq --null-input \
         --arg model "$model" \
@@ -253,7 +252,6 @@ main() {
             model: $model,
             temperature: 0,
             max_tokens: 2048,
-            reasoning: {effort: "low"},
             messages: [
                 {role: "system", content: $system},
                 {role: "user", content: ($requirements + "\n\n" + $context)}
