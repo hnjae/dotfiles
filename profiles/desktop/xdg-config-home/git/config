@@ -147,15 +147,22 @@
 	process = git-lfs filter-process
 	required = true
 
-[url "git@github.com:"]
-	insteadOf = https://github.com/:
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+
+[url "https://git.hnjae.org/"]
+	insteadOf = git@git.hnjae.org:
+
+[url "https://codeberg.org/"]
+	insteadOf = git@codeberg.org:
 
 [credential "https://github.com"]
-	helper = ""
 	helper = "!gh auth git-credential"
 
 [credential "https://git.hnjae.org"]
-	helper = ""
+	helper = "!tea login helper"
+
+[credential "https://codeberg.org"]
 	helper = "!tea login helper"
 
 # vi:ft=gitconfig:noexpandtab:sw=8

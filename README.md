@@ -1,6 +1,6 @@
 ---
 date: 2026-03-22T20:44:34+0900
-lastmod: 2026-03-22T20:44:34+0900
+lastmod: 2026-12-13T13:04:30+0900
 ---
 
 > [!NOTE]
@@ -27,7 +27,7 @@ git clone --recurse-submodules --shallow-submodules 'https://github.com/hnjae/do
     ~/.local/share/dotfiles/install.sh
 ```
 
-## 데스크톱 가이드
+## Bootstrap
 
 1. `install.sh` 실행.
 1. 1Password 로그인 및 설정
@@ -37,4 +37,6 @@ git clone --recurse-submodules --shallow-submodules 'https://github.com/hnjae/do
         - Ask approval for each new **application** 으로 설정하기
         - `$HOME/.config/1Password/ssh/agent.toml` 수정
 1. `install.sh` 재실행.
-1. `gh auth login` 으로 인증하기
+1. 로그인
+    1. `gh auth login`
+    1. `tea login add`
