@@ -1,0 +1,29 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "bifrost": {
+      "name": "bifrost",
+      "baseUrl": "https://llm.hnjae.org/v1",
+      "api": "openai-completions",
+      "apiKey": "!op read op://Personal/j5qogjhayr2vx4mp3pxux6nnby/credential",
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "name": "deepseek-v4.1-flash"
+        },
+        {
+          "id": "deepseek-v4.1-flash-fast",
+          "name": "deepseek-v4.1-flash-fast"
+        },
+        {
+          "id": "z-ai/glm-5.3-flash",
+          "name": "glm-5.3-flash"
+        },
+        {
+          "id": "commandcode/typesafe/jev",
+          "name": "typesafe/jev"
+        }
+      ]
+    }
+  }
+}
