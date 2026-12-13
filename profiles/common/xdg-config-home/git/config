@@ -5,7 +5,7 @@
 [user]
 	email = 42675338+hnjae@users.noreply.github.com
 	name = KIM Hyunjae
-	signingkey = key::ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPROr9A3N5ILIPWC6BJOgMjhxbMxaIPV5eqkl/x39nl0 42675338+hnjae@users.noreply.github.com
+	signingkey = "~/.ssh/github"
 
 [init]
 	defaultBranch = main
