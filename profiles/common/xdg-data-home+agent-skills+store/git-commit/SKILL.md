@@ -95,7 +95,7 @@ Analyze the diff to determine:
 Write the message from the diff, not from the session that produced it:
 
 - Name files, commands, configuration keys, and observable behavior. `fix: retry the upload when the server returns 502` says what changed; `chore: sync tooling with the shared template` names a process the repository does not contain.
-- The subject is the whole message in `git log --oneline`, so it must convey the change without the body.
+- The subject is the whole message in `git log --oneline`, so it must convey the change without the body. Read it as the only line a stranger sees a year from now, with no access to this session. `fix: close the review's findings`, `fix: address feedback` and `refactor: second pass` name the process that produced the change, not the change; `fix: make both saved files atomic and the input errors typed` names what moved.
 - Drop the session's frame: skill names, "the plan", step numbers, "as discussed", an unexplained ticket number. When the reason comes from outside the repository, state the reason, not its source.
 
 ### 4. Execute Commit
@@ -112,6 +112,8 @@ git commit -m "<type>[scope]: <description>" -m "<optional body>"
 git commit -m "<type>[scope]: <description>" -m "<optional body>" \
   --trailer "Assisted-by: codex:gpt-6.2-astra"
 ```
+
+Before you commit, read the subject alone: it fits in 72 characters, and it makes sense to a reader who has never seen this session. A subject naming a review, feedback, a round, a plan step, or `various` fails the second check, and so does one that needs the body.
 
 ### 5. Rewrite the Last Local Commit
 
