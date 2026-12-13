@@ -20,6 +20,8 @@ StopTimeout=60
 [Service]
 Restart=always
 TimeoutStopSec=90
+CPUQuota=800%
+MemoryHigh=16G
 
 [Install]
 WantedBy=default.target
