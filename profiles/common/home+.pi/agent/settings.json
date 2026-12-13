@@ -1,11 +1,10 @@
 {
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.10.0",
   "defaultProvider": "mistral",
   "defaultModel": "deepseek-v4-1-flash-1017",
   "packages": [
     "npm:cc-safety-net",
     "git:github.com/johnlindquist/pi-emphasis",
-    "npm:pi-claude-code-ui",
     "npm:@tintinweb/pi-subagents",
     "npm:@tintinweb/pi-tasks",
     "npm:pi-schedule-prompt",
@@ -31,7 +30,7 @@
     "{\"source\":\"npm:@narumitw/pi-progress\",\"scope\":\"user\"}": "0.8.0",
     "{\"source\":\"npm:@tintinweb/pi-tasks\",\"scope\":\"user\"}": "0.9.1",
     "{\"source\":\"npm:pi-schedule-prompt\",\"scope\":\"user\"}": "0.5.1",
-    "{\"source\":\"npm:pi-advisor-flow\",\"scope\":\"user\"}": "0.18.0"
+    "{\"source\":\"npm:pi-advisor-flow\",\"scope\":\"user\"}": "0.18.2"
   },
   "terminalTheme": true,
   "groupToolCalls": true,

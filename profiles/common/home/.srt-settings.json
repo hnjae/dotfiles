@@ -85,9 +85,7 @@
     "deniedDomains": []
   },
   "filesystem": {
-    "denyRead": [
-      "/home"
-    ],
+    "denyRead": ["/home"],
     "allowRead": [
       ".",
       "~/.nix-profile",
@@ -282,9 +280,6 @@
       "~/.local/share/agent-skills/store",
       "~/.local/share/dotfiles/profiles/common/xdg-data-home+agent-skills+store"
     ],
-    "denyWrite": [
-      ".env",
-      ".git/hooks"
-    ]
+    "denyWrite": [".env", ".git/hooks"]
   }
 }
