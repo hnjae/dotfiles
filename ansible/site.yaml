@@ -4,6 +4,7 @@
   roles:
     - user_env
     - user_ssh_keys
+    - user_sops_age
     - user_podman
     - user_cli_packages
     - user_flatpak

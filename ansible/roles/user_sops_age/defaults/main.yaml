@@ -1,0 +1,6 @@
+---
+user_sops_age_op_vault: Critical
+user_sops_age_op_item: ssh-home
+user_sops_age_op_section: age
+user_sops_age_op_field: private-key
+user_sops_age_dir: "{{ user_env_xdg_config_home }}/sops/age"

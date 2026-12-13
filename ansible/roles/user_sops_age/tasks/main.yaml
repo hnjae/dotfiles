@@ -1,0 +1,17 @@
+---
+- name: Ensure sops age directory exists
+  ansible.builtin.file:
+    path: "{{ user_sops_age_dir }}"
+    state: directory
+    mode: "0700"
+- name: Deploy sops age key from 1Password
+  # The lookup output is the private key: keep it out of logs and --diff output.
+  no_log: true
+  diff: false
+  ansible.builtin.copy:
+    content: >-
+      {{ lookup('community.general.onepassword', user_sops_age_op_item,
+      vault=user_sops_age_op_vault, section=user_sops_age_op_section,
+      field=user_sops_age_op_field) ~ '\n' }}
+    dest: "{{ user_sops_age_dir }}/keys.txt"
+    mode: "0600"
