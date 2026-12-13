@@ -82,7 +82,8 @@
       "hnjae.org",
       "*.hnjae.org"
     ],
-    "deniedDomains": []
+    "deniedDomains": [],
+    "allowAllUnixSockets": true
   },
   "filesystem": {
     "denyRead": ["/home"],
