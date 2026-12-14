@@ -12,7 +12,10 @@ Network=host
 UserNS=keep-id
 User=0:0
 Timezone=local
-Environment=HERMES_UID=1000 HERMES_GID=100 LANG=C.UTF-8
+Environment=HERMES_UID=1000
+Environment=HERMES_GID=100
+Environment=LANG=C.UTF-8
+Environment=HERMES_DASHBOARD_SESSION_TOKEN=file:/opt/data/.webapp-token
 Volume=%h/.hermes:/opt/data
 PodmanArgs=--passwd=false
 StopTimeout=60
