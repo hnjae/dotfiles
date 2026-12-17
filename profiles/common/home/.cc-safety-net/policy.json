@@ -61,6 +61,7 @@
       "~/.local/state/nvim/sessions/",
       "~/.local/state/nvim/swap/",
       "~/.local/state/nvim/undo/",
+      "~/.local/state/maki/auth/",
       "~/.config/codexbar/config.json",
       "~/.config/1Password",
       "~/.config/BraveSoftware",
