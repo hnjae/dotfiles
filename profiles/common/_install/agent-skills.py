@@ -12,7 +12,7 @@ from pathlib import Path
 
 if sys.version_info < (3, 11):  # ruff: ignore[outdated-version-block]
     print(
-        "error: python3 3.11+ is required (tomllib)",
+        "ERR: python3 3.11+ is required (tomllib)",
         file=sys.stderr,
     )
     raise SystemExit(1)

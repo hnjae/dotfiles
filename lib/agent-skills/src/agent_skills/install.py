@@ -5,9 +5,9 @@
 
 from __future__ import annotations
 
+import logging
 import shutil
 import subprocess
-import sys
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
@@ -32,6 +32,8 @@ from .store import installed, prune, read_state, write_state
 if TYPE_CHECKING:
     import argparse
     from collections.abc import Generator
+
+LOGGER = logging.getLogger(__name__)
 
 
 def install(
@@ -62,9 +64,14 @@ def install(
         "universal",
         "-y",
     ]
-    print(f"installing {', '.join(names)} from {where}@{source.commit[:10]}")
+    LOGGER.info(
+        "installing %s from %s@%s",
+        ", ".join(names),
+        where,
+        source.commit[:10],
+    )
     if subprocess.run(command, check=False).returncode != 0:
-        print(f"failed: {where}", file=sys.stderr)
+        LOGGER.error("failed: %s", where)
         return False
     return True
 
@@ -241,7 +248,9 @@ def restore(paths: Paths, args: argparse.Namespace) -> int:
     if not args.repo:
         removed = prune(paths, listed, dry_run=False)
         if removed:
-            print(f"removed {len(removed)} unlisted: {' '.join(removed)}")
+            LOGGER.info(
+                "removed %d unlisted: %s", len(removed), " ".join(removed)
+            )
     write_state(
         paths,
         {

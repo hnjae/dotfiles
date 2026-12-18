@@ -5,12 +5,14 @@
 
 from __future__ import annotations
 
+import logging
 import shutil
-import sys
 from typing import TYPE_CHECKING, NoReturn
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+LOGGER = logging.getLogger(__name__)
 
 
 def fail(message: str) -> NoReturn:
@@ -19,13 +21,13 @@ def fail(message: str) -> NoReturn:
     Raises:
         SystemExit: Always, with status 1.
     """
-    print(f"error: {message}", file=sys.stderr)
+    LOGGER.error("%s", message)
     raise SystemExit(1)
 
 
 def warn(message: str) -> None:
     """Print a problem that does not stop the command."""
-    print(f"warning: {message}", file=sys.stderr)
+    LOGGER.warning("%s", message)
 
 
 def fail_config(message: str) -> NoReturn:
@@ -34,7 +36,7 @@ def fail_config(message: str) -> NoReturn:
     Raises:
         SystemExit: Always, with status 2.
     """
-    print(f"error: {message}", file=sys.stderr)
+    LOGGER.error("%s", message)
     raise SystemExit(2)
 
 

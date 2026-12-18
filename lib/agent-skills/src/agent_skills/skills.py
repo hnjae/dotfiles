@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-import sys
+import logging
 from typing import TYPE_CHECKING
 
 from .files import fail
@@ -24,6 +24,8 @@ if TYPE_CHECKING:
 
     from .models import Manifest, Skill
     from .paths import Agent
+
+LOGGER = logging.getLogger(__name__)
 
 
 def managed_skills(manifest: Manifest) -> list[Skill]:
@@ -162,10 +164,7 @@ def sync_dir(
                 continue
             link.unlink()
         elif link.exists():
-            print(
-                f"skip {link}: a real directory is in the way",
-                file=sys.stderr,
-            )
+            LOGGER.warning("skip %s: a real directory is in the way", link)
             continue
         link.symlink_to(target)
     for entry in sorted(directory.iterdir()):

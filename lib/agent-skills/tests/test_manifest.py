@@ -478,13 +478,13 @@ skills = ["tdd"]
 
 
 def test_shared_visibility_warns_when_asked(
-    paths: Paths, capsys: pytest.CaptureFixture[str]
+    paths: Paths, caplog: pytest.LogCaptureFixture
 ) -> None:
     _write_colliding_manifest(paths)
     read_manifest(paths)
-    assert capsys.readouterr().err == ""
+    assert caplog.records == []
     read_manifest(paths, names="warn")
-    assert "tdd" in capsys.readouterr().err
+    assert [record.levelname for record in caplog.records] == ["WARNING"]
 
 
 def test_shared_visibility_fails_when_strict(paths: Paths) -> None:

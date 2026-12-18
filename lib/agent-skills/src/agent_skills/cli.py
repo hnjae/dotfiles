@@ -10,6 +10,7 @@ import sys
 from typing import TYPE_CHECKING
 
 from .install import add, restore
+from .log import configure_logging
 from .manifest import update
 from .paths import AGENTS, Paths
 from .skills import do_list, do_sync, show_pool, verify
@@ -92,6 +93,7 @@ def main(
     Returns:
         The process exit status.
     """
+    configure_logging()
     paths = Paths.default(authored=authored_dir)
     args = build_parser().parse_args(sys.argv[1:] if argv is None else argv)
     return args.func(paths, args)
