@@ -7,6 +7,16 @@
   "websearch": {
     "provider": "exa"
   },
+  "experimental": {
+    "litellm": true
+  },
+  "providers": {
+    "litellm": {
+      "settings": {
+        "baseURL": "https://llm.hnjae.org/v1"
+      }
+    }
+  },
   "permissions": [
     {
       "action": "websearch",
