@@ -25,3 +25,7 @@
     - user_cli_packages
     - user_systemd_units
     - user_dotfiles
+- name: "WSL: nixos user"
+  hosts: nixos@nixos
+  roles:
+    - user_env

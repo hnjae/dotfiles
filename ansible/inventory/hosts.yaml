@@ -10,3 +10,6 @@ all:
     hnjae@iris:
       ansible_host: iris
       ansible_user: hnjae
+    nixos@nixos:
+      ansible_connection: local
+      ansible_user: nixos
