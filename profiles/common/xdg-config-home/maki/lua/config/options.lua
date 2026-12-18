@@ -39,4 +39,9 @@ maki.setup({
   plugins = {
     skill = { enabled = false },
   },
+  -- llm.hnjae.org resolves to a Tailscale address (100.64.0.0/10), which maki
+  -- blocks for Lua HTTP calls such as the LiteLLM provider's model list.
+  net = {
+    allowed_private_hosts = { "llm.hnjae.org" },
+  },
 })

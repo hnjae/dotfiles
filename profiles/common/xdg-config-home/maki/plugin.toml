@@ -9,12 +9,16 @@
 # plugins/guard/cc_safety_net/ wraps the same slot and runs node to check
 # commands.
 # The grants exist only to let the layers fire.
+#
+# plugins/litellm/ registers a provider, which needs `net_hosts` to name the
+# only host it may reach.
 [permissions]
 run = true
 env = true
 fs_read = true
 fs_write = true
 net = true
+net_hosts = ["llm.hnjae.org"]
 agent = true
 session_read = true
 session_write = true
