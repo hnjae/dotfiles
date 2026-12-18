@@ -1,0 +1,16 @@
+---
+- defaults:
+    link:
+      create: true
+      relink: true
+      force: true
+- link:
+    ~/.ssh:
+      glob: true
+      path: home+.ssh/*
+    ~/.config/systemd/user:
+      glob: true
+      path: xdg-config-home+systemd+user/*
+- shell:
+    - description: Bridge the Windows 1Password SSH agent to ~/.1password/agent.sock
+      command: _install/1password-agent-bridge.sh

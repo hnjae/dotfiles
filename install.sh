@@ -62,6 +62,9 @@ main() {
         install_profile "desktop-linux"
         install_profile "desktop-kde"
         ;;
+    nixos)
+        install_profile "wsl"
+        ;;
     esac
 }
 
