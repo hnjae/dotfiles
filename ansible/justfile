@@ -7,6 +7,9 @@ set unstable
 set lazy
 set fallback
 
+# ansible-playbook aborts when LANG names a locale the host lacks.
+export LC_ALL := 'C.UTF-8'
+
 _:
     @just --list
 
