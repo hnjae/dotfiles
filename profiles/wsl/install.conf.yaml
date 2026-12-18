@@ -8,6 +8,9 @@
     ~/.ssh:
       glob: true
       path: home+.ssh/*
+    ~/.local/bin:
+      glob: true
+      path: xdg-bin-home/*
     ~/.config/systemd/user:
       glob: true
       path: xdg-config-home+systemd+user/*
