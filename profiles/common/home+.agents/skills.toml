@@ -38,7 +38,7 @@ skills = "*"
 
 [[source]]
 repo = "Burntgogi/kar-plain"
-hash = "e18ac7de536fb9f48ae48f38e8cdd3cc6b4484f6"
+hash = "a83ad26e8fc72ca1aeed0fe87eb62f1d9c352ca2"
 agents = { exclude = ["claude", "vibe", "maki"] }
 skills = ["kar-plain"]
 
@@ -64,7 +64,7 @@ skills = [
 
 [[source]]
 repo = "ast-grep/agent-skill"
-hash = "0613dc7f82bbfb3b557380b54726b92f73358460"
+hash = "eeaf83b410a230308f611dccdb8c701c1c667e20"
 path = "ast-grep/skills"
 skills = [
   "ast-grep",
@@ -73,19 +73,19 @@ skills = [
 
 [[source]]
 repo = "ayghri/i-have-adhd"
-hash = "f53642f735fc59f0b869111816cdb9b2ee958820"
+hash = "658a9d0ff51e087300d864d8fa3569426337f997"
 skills = ["i-have-adhd"]
 agents = "*"
 
 [[source]]
 repo = "cloudflare/security-audit-skill"
-hash = "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+hash = "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
 agents = { exclude = ["claude", "vibe", "maki"] }
 skills = ["security-audit"]
 
 [[source]]
 repo = "github/awesome-copilot"
-hash = "43a11657b19afaa96568f4736a14f80583b8f583"
+hash = "b90a917abab5938d6769ccc57ac4d4ef5dfc1172"
 agents = { exclude = ["claude", "vibe", "maki"] }
 skills = [
   "create-readme",
@@ -103,7 +103,7 @@ skills = ["show-me"]
 
 [[source]]
 repo = "mattpocock/skills"
-hash = "f72828b1963140a33111a18bb3c4c64ebac305bc"
+hash = "349eb107553f051004ac8fb48323ba4e0e804193"
 agents = { exclude = ["claude", "vibe", "maki"] }
 skills = [
   "grilling",
@@ -126,8 +126,7 @@ skills = [
 
 [[source]]
 repo = "morganlinton/BeautifulRust"
-hash = "b9718436d77ee7bcf17cdcb6aa27628feb95d97a"
-agents = { exclude = ["claude"] }
+hash = "355776404b0a115df476401f86e3cbe2bc9cd15d"
 skills = "*"
 
 [[source]]
@@ -139,7 +138,7 @@ skills = "*"
 repo = "vercel-labs/agent-browser"
 hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
 ref = "v0.41.2"
-agents = { exclude = ["claude", "vibe"] }
+agents = { exclude = ["claude", "vibe", "opencode"] }
 skills = ["agent-browser"]
 
 [[source]]
@@ -147,24 +146,24 @@ repo = "vercel-labs/agent-browser"
 hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
 ref = "v0.41.2"
 path = "skill-data"
-agents = { exclude = ["claude", "vibe"] }
+agents = { exclude = ["claude", "vibe", "opencode"] }
 skills = ["agentcore", "core", "electron", "webmcp-gen"]
 
 [[source]]
 repo = "vercel-labs/agent-desktop"
-hash = "0cb38a8aa9f52837420cd891da51698d7fea81e4"
+hash = "5cea3a7d4a06193191602e34b11f61e2d70ddbd6"
 agents = { exclude = ["claude", "vibe"] }
 skills = ["agent-desktop"]
 
 [[source]]
 repo = "vercel-labs/skills"
-hash = "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862"
+hash = "97dc068369c333513f644050f39315cb745d73d4"
 agents = { exclude = ["claude", "vibe"] }
 skills = ["find-skills"]
 
 [[source]]
 repo = "michael-denyer/pstack-claude"
-hash = "12c312016126ccb7243fb2e8103580ffbb1e0dde"
+hash = "e7a33843782be4657b28b1207c24a51cb722d96e"
 path = "plugins/pstack/skills"
-agents = ["vibe", "maki"]
+agents = ["vibe", "maki", "claude"]
 skills = "*"
