@@ -23,7 +23,6 @@ local parse_output = helpers.parse_output
 local PROJECT_SKILL_DIRS = {
   ".maki/skills",
   ".claude/skills",
-  ".opencode/skills",
   ".agents/skills",
 }
 local GLOBAL_SKILL_DIRS = {

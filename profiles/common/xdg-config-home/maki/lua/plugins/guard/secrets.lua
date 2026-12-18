@@ -28,6 +28,7 @@ local PROTECTED_DIRS = {
   home .. "/.config/gcloud",
   home .. "/.gcp",
   home .. "/.cloudflared",
+  xdg_state .. "/maki/auth",
 }
 
 -- Shell and REPL history can hold a password typed by mistake, so the files

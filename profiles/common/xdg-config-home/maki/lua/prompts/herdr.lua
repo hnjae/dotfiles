@@ -15,7 +15,7 @@ if (terminal == nil or terminal == "") and maki.uv.os_getenv("HERDR_ENV") ~= "1"
 end
 
 local content = [[
-- You are running inside herdr-core: `hc` is the CLI here, not the older `herdr`. Terminals you start are your children.
+- You are running inside herdr-core: `hc` is the CLI here. Terminals you start are your children.
 - The `herdr-core` skill only restates this. Do not spend a turn loading it.
 - Before your first `hc` command in a session, read `hc --skill` once with the bash tool. Read `herdr-app --skill` before changing the Herdr window.]]
 

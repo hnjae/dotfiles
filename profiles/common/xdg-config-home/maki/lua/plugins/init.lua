@@ -12,7 +12,7 @@ require("plugins.guard.secrets")
 -- After guard.secrets: it calls `prev` first, so the hard path blocks stay in
 -- front of the ssh prompt.
 require("plugins.guard.ssh")
-require("plugins.guard.build")
+-- require("plugins.guard.build")
 require("plugins.herdr")
 require("plugins.semble")
 require("plugins.ast_grep_outline")
