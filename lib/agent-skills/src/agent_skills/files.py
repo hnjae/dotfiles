@@ -23,6 +23,11 @@ def fail(message: str) -> NoReturn:
     raise SystemExit(1)
 
 
+def warn(message: str) -> None:
+    """Print a problem that does not stop the command."""
+    print(f"warning: {message}", file=sys.stderr)
+
+
 def fail_config(message: str) -> NoReturn:
     """Print a manifest or usage error and stop.
 

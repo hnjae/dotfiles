@@ -89,7 +89,7 @@ skills = ["b"]
         encoding="utf-8",
     )
     with pytest.raises(SystemExit):
-        read_manifest(paths)
+        read_manifest(paths, names="error")
 
 
 def test_groups_use_skill_path() -> None:
@@ -456,3 +456,39 @@ skills = ["b"]
     assert "[[authored]]" in written
     manifest = read_manifest(paths)
     assert [skill.name for skill in manifest.authored[0].skills] == ["a"]
+
+
+def _write_colliding_manifest(paths: Paths) -> None:
+    commit = "0123456789abcdef0123456789abcdef01234567"
+    paths.manifest.write_text(
+        f"""\
+[[source]]
+repo = "example/standard"
+hash = "{commit}"
+skills = ["tdd"]
+
+[[source]]
+repo = "example/claude"
+hash = "{commit}"
+agents = ["claude"]
+skills = ["tdd"]
+""",
+        encoding="utf-8",
+    )
+
+
+def test_shared_visibility_warns_when_asked(
+    paths: Paths, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write_colliding_manifest(paths)
+    read_manifest(paths)
+    assert capsys.readouterr().err == ""
+    read_manifest(paths, names="warn")
+    assert "tdd" in capsys.readouterr().err
+
+
+def test_shared_visibility_fails_when_strict(paths: Paths) -> None:
+    _write_colliding_manifest(paths)
+    with pytest.raises(SystemExit) as error:
+        read_manifest(paths, names="error")
+    assert error.value.code == 2

@@ -176,7 +176,7 @@ def sync_dir(
 
 def sync_exposure(paths: Paths, *, dry_run: bool = False) -> None:
     """Apply the manifest's per-skill agent targets."""
-    manifest = read_manifest(paths)
+    manifest = read_manifest(paths, names="warn")
     global_skills, claude_skills, per_agent = split_targets(manifest)
     for skill in managed_skills(manifest):
         if not installed(paths, skill.store_path):
@@ -295,7 +295,7 @@ def verify(paths: Paths, _: object) -> int:
     Returns:
         The process exit status.
     """
-    manifest = read_manifest(paths)
+    manifest = read_manifest(paths, names="error")
     global_skills, claude_skills, per_agent = split_targets(manifest)
     skills = managed_skills(manifest)
     listed = {

@@ -10,9 +10,9 @@ import subprocess
 import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
-from .files import fail, fail_config, write_text
+from .files import fail, fail_config, warn, write_text
 from .models import AuthoredGroup, Manifest, Skill, Source
 from .paths import (
     ALL_AGENTS,
@@ -381,6 +381,7 @@ def read_manifest(
     paths: Paths,
     *,
     check_exclusions: bool = True,
+    names: Literal["skip", "warn", "error"] = "skip",
 ) -> Manifest:
     """Parse and validate skills.toml.
 
@@ -389,6 +390,11 @@ def read_manifest(
     ``check_exclusions=False`` for its pre-install parse so that a stale
     inventory cannot block the fetch that completes it; the parse after the
     fetch checks them.
+
+    A name that two places expose to one agent leaves the agent with an
+    ambiguous skill but breaks no link, since the copies sit in different
+    directories. ``names`` chooses whether to ignore it, warn, or fail;
+    only ``verify`` fails.
 
     Returns:
         The validated manifest.
@@ -419,12 +425,21 @@ def read_manifest(
         sources=sources,
         authored=authored,
     )
-    validate(manifest, paths.authored)
+    conflicts = validate(manifest, paths.authored)
+    for conflict in conflicts:
+        if names == "error":
+            fail_config(conflict)
+        if names == "warn":
+            warn(conflict)
     return manifest
 
 
-def _validate_names(entries: list[tuple[Skill, str]]) -> None:
-    """Reject one name exposed to the same agent from two places."""
+def _validate_names(entries: list[tuple[Skill, str]]) -> list[str]:
+    """Reject malformed names, then list names two places expose to one agent.
+
+    Returns:
+        One message per name that an agent would see from two places.
+    """
     seen: dict[str, list[tuple[Skill, str]]] = {}
     store_paths: dict[str, str] = {}
     for skill, owner in entries:
@@ -438,17 +453,19 @@ def _validate_names(entries: list[tuple[Skill, str]]) -> None:
             )
         store_paths[skill.store_path] = owner
         seen.setdefault(skill.name, []).append((skill, owner))
+    conflicts: list[str] = []
     for name, copies in seen.items():
         for index, (left, left_owner) in enumerate(copies):
             left_agents = visible_agents(left.agents)
             for right, right_owner in copies[index + 1 :]:
                 shared = left_agents & visible_agents(right.agents)
                 if shared:
-                    fail_config(
+                    conflicts.append(
                         f"skill {name!r} from {left_owner} and "
                         f"{right_owner} is visible to "
                         f"{', '.join(sorted(shared))}"
                     )
+    return conflicts
 
 
 def _validate_authored(
@@ -470,8 +487,12 @@ def _validate_authored(
                 fail_config(f"authored skill not found: {skill.name}")
 
 
-def validate(manifest: Manifest, authored_dir: Path | None) -> None:
-    """Reject a name that two places would expose to the same agent."""
+def validate(manifest: Manifest, authored_dir: Path | None) -> list[str]:
+    """Reject an unusable manifest.
+
+    Returns:
+        The names that two places would expose to the same agent.
+    """
     entries = [
         (skill, source.repo)
         for source in manifest.sources
@@ -482,8 +503,9 @@ def validate(manifest: Manifest, authored_dir: Path | None) -> None:
         for group in manifest.authored
         for skill in group.skills
     )
-    _validate_names(entries)
+    conflicts = _validate_names(entries)
     _validate_authored(manifest.authored, authored_dir)
+    return conflicts
 
 
 def groups(source: Source) -> dict[str | None, list[Skill]]:
