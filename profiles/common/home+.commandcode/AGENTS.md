@@ -1,1 +1,1 @@
-/home/hnjae/.local/share/dotfiles/profiles/common/home+.codex/../home+.agents/AGENTS.md
+../home+.agents/AGENTS.md
