@@ -6,3 +6,4 @@
 require("config.keymaps.input")
 require("config.keymaps.thinking")
 require("config.keymaps.background")
+require("config.keymaps.scroll")

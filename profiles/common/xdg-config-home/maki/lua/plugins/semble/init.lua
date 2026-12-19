@@ -116,6 +116,11 @@ maki.api.register_prompt_hint({
   content = "- To find where code, a symbol or a setting lives, call **semble_search**; from a hit you already have, call **semble_find_related**. Do not run rg, grep, find, fd, ast-grep or git grep in bash to search the codebase. Use **grep** only for an exact text you already know, **glob** for a file-name pattern, and a search in bash only to filter the output of a command you just ran.",
 })
 
+maki.api.register_prompt_hint({
+  slot = "efficient_tools",
+  content = "semble",
+})
+
 maki.api.register_tool({
   name = "semble_search",
   permission = "run",
