@@ -13,7 +13,7 @@ require("plugins.guard.secrets")
 -- front of the ssh prompt.
 require("plugins.guard.ssh")
 -- require("plugins.guard.build")
-require("plugins.herdr")
+require("plugins.program_status")
 require("plugins.semble")
 require("plugins.ast_grep_outline")
 require("plugins.wakelock")
