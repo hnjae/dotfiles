@@ -5,9 +5,9 @@
 
 # Rename the current branch from its commits against the base branch. The name
 # follows GitHub Flow: a short-lived `<type>/<slug>` branch cut from the default
-# branch. The name comes from OpenRouter directly: the model receives the commit
-# messages since the base and has no tools, so it cannot read the repository or
-# run git.
+# branch. The name comes from the self-hosted LiteLLM proxy: the model receives
+# the commit messages since the base and has no tools, so it cannot read the
+# repository or run git.
 #
 # The log is truncated at GIT_BRANCH_LLM_LOG_LIMIT bytes (default 30000).
 # GIT_BRANCH_LLM_MODEL selects the model. GIT_BRANCH_LLM_API_KEY, or
@@ -19,8 +19,8 @@
 
 set -euo pipefail
 
-readonly endpoint='https://openrouter.ai/api/v1/chat/completions'
-readonly key_ref='op://Personal/h6mnkqwoqnlvd3p5pfzlwdof4a/credential'
+readonly endpoint='https://llm.hnjae.org/v1/chat/completions'
+readonly key_ref='op://Personal/xajuz6diefonoxh2g5grt6r3yu/credential'
 readonly default_model='z-ai/glm-5.3-flash'
 readonly default_log_limit=30000
 
@@ -151,17 +151,16 @@ request_name() {
         --write-out '%{http_code}'
         --header @-
         --header 'Content-Type: application/json'
-        --header 'X-Title: git-branch-move-ai'
         --data-binary "@$tmpdir/request.json"
         "$endpoint"
     )
 
     # The key goes through stdin so it never appears in curl's argv.
     http_code=$(curl "${curl_args[@]}" <<<"Authorization: Bearer $key") ||
-        die 'the OpenRouter request failed'
+        die 'the LiteLLM request failed'
 
     if [[ $http_code != 200 ]]; then
-        printf 'git-branch-move-ai: OpenRouter returned HTTP %s\n' "$http_code" >&2
+        printf 'git-branch-move-ai: LiteLLM returned HTTP %s\n' "$http_code" >&2
         jq -r '.error.message? // empty' "$tmpdir/response.json" >&2 2>/dev/null || true
         exit 1
     fi
@@ -224,7 +223,7 @@ main() {
     if [[ -z $key ]]; then
         key=$(op read "$key_ref") || die "cannot read the API key with 'op read'"
     fi
-    [[ -n $key ]] || die 'the OpenRouter API key is empty'
+    [[ -n $key ]] || die 'the LiteLLM API key is empty'
 
     jq --null-input \
         --arg model "$model" \
@@ -235,7 +234,6 @@ main() {
             model: $model,
             temperature: 0,
             max_tokens: 256,
-            reasoning: {effort: "low"},
             messages: [
                 {role: "system", content: $system},
                 {role: "user", content: ($requirements + "\n\n" + $context)}

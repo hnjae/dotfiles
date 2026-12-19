@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 # Generate one Conventional Commit message for the staged changes and commit
-# with it. The message comes from the self-hosted bifrost gateway: the model
+# with it. The message comes from the self-hosted LiteLLM proxy: the model
 # receives the staged context as text and has no tools, so it cannot read the
 # repository or run git.
 #
@@ -15,8 +15,8 @@
 set -euo pipefail
 
 readonly endpoint='https://llm.hnjae.org/v1/chat/completions'
-readonly key_ref="op://Personal/j5qogjhayr2vx4mp3pxux6nnby/credential"
-readonly default_model='oneshot-cheap'
+readonly key_ref="op://Personal/xajuz6diefonoxh2g5grt6r3yu/credential"
+readonly default_model='local/oneshot-cheap'
 readonly default_diff_limit=60000
 
 readonly system_prompt='You write exactly one Conventional Commit message for a staged Git change.
@@ -105,10 +105,10 @@ request_message() {
 
     # The key goes through stdin so it never appears in curl's argv.
     http_code=$(curl "${curl_args[@]}" <<<"Authorization: Bearer $key") ||
-        die 'the bifrost request failed'
+        die 'the LiteLLM request failed'
 
     if [[ $http_code != 200 ]]; then
-        printf 'git-commit-ai: bifrost returned HTTP %s\n' "$http_code" >&2
+        printf 'git-commit-ai: LiteLLM returned HTTP %s\n' "$http_code" >&2
         jq -r '.error.message? // empty' "$tmpdir/response.json" >&2 2>/dev/null || true
         exit 1
     fi
