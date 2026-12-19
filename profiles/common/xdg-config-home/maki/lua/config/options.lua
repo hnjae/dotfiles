@@ -31,7 +31,8 @@ maki.setup({
   },
   -- Start every new session at high effort instead of inheriting the last
   -- `/thinking` value. The current session keeps what it already has.
-  always_thinking = "high",
+  -- `MAKI_THINKING` lets a delegating agent pick the effort per `maki -p` run.
+  always_thinking = maki.uv.os_getenv("MAKI_THINKING") or "high",
   -- The bundled skill plugin reads `~/.claude/skills` and
   -- `~/.config/opencode/skills`, which leaks claude-only and opencode-only
   -- skills into maki. The vendored copy in `lua/plugins/skill/` takes the

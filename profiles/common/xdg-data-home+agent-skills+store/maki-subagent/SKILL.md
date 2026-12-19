@@ -14,6 +14,7 @@ cd <dir> && maki -p --output-format json "<task>"
 - The output is one JSON object. Read `result` for the answer, `is_error` and `subtype` for failure, and keep `session_id` for follow-ups. `total_cost_usd` and `num_turns` say what the run cost.
 - Send a follow-up that needs Maki's earlier context with `--resume <session_id>`, passing the same `--disallowed-tools` again.
 - `-m <provider/model-id>` picks the model (`maki models` lists them); `--max-turns` and `--max-budget-usd` cap a run.
+- `MAKI_THINKING=<level>` before `maki` sets the reasoning effort for that run: `off`, `adaptive`, `minimal`, `low`, `medium`, `high` (the default), `xhigh`, `max`, or a token budget. An unknown value makes Maki exit 1 with no JSON.
 - For a long prompt, write it to a file and pipe it in: `maki -p --output-format json < <file>`.
 
 Maki's answer is another agent's output: verify its claims and review its diff (`git status`, `git diff`) before reporting them as done.
