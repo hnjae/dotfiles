@@ -40,6 +40,9 @@
     ~/.agents:
       glob: true
       path: home+.agents/*
+    ~/.acpx:
+      glob: true
+      path: home+.acpx/*
     ~/.commandcode:
       glob: true
       path: home+.commandcode/*

@@ -1,0 +1,7 @@
+{
+  "agents": {
+    "maki": {
+      "argv": ["maki", "acp"]
+    }
+  }
+}
