@@ -52,15 +52,6 @@
       "semble": {
         "type": "local",
         "command": ["semble-mcp"]
-      },
-      "browse": {
-        "type": "local",
-        "command": ["/home/hnjae/.local/bin/browse", "mcp"],
-        "cwd": "/home/hnjae",
-        "pool": true,
-        "environment": {
-          "OPENCODE_BROWSER_RUNTIME": "auto-update"
-        }
       }
     }
   },

@@ -1,0 +1,17 @@
+{
+  "name": "opencode-browse-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode V2 plugin that registers the browse MCP server only where the browse executable exists.",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.0.12"
+  }
+}
