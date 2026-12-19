@@ -27,6 +27,10 @@ Source `lib/sh/log.sh` for the `log` function, `lib/sh/state.sh` for skip-if-unc
 
 A profile justfile owns the checks the root cannot run: those that need the directory's cwd (a tool that reads its config there), its package, or a binary installed for it. A check the root already runs over the same files stays out of the directory. Tag every such recipe `[group('ci')]`, and only recipes without side effects; `just verify` runs each tagged recipe in its own directory, and `just ci` includes it.
 
+## Agent instructions
+
+`profiles/common/home+.agents/AGENTS.md` holds the rules every coding agent shares; each agent's global instruction file is a symlink to it. Put a rule that only one agent can use in that agent's own native slot for extra instructions, which it loads alongside the shared file (Claude Code: `home+.claude/rules/`), so other agents never receive it. Where an agent has no such slot, use its in-file import; generate a combined file only for an agent that has neither, and only for that agent.
+
 ## Agent skills
 
 Third-party and authored skills share one store, `~/.local/share/agent-skills/store/`, and differ by ownership:
