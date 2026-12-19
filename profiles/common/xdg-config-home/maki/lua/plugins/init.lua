@@ -2,7 +2,7 @@
 -- SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 -- require("plugins.mode_thinking")
-require("plugins.goal")
+-- require("plugins.goal")
 require("plugins.skill")
 -- Before the guards: layers registered later run first, and this one must see
 -- the model's own command before it prefixes a `source` line.
