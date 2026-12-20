@@ -4,4 +4,7 @@
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 # WSL has no native `op`: run the Windows CLI, which holds the 1Password session.
+# WSL forwards only the variables named in WSLENV to Windows programs; op.exe needs the service account token that unattended runs (Ansible) rely on.
+WSLENV="OP_SERVICE_ACCOUNT_TOKEN${WSLENV:+:$WSLENV}"
+export WSLENV
 exec op.exe "$@"

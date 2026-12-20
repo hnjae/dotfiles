@@ -17,6 +17,14 @@ Under `profiles/<profile>/`, a link source is named `<anchor>[+<subpath>][@<mode
 
 - The `user_env` role owns `~/.config/env.d/`, `~/.config/environment.d/`, and `~/.profile`. Add a shared environment variable to `user_env_variables` in `ansible/roles/user_env/defaults/main.yaml`. Do not ship files to those paths from `profiles/` or export the same variables in shell configuration: the XDG lines in `.zshenv` are fallbacks for a host without `env.d`.
 
+## Secret files
+
+A secret that a tool needs as a file lives outside the repository at `$XDG_CONFIG_HOME/secrets/<service>/<kind>/<name>`, for example `secrets/1password/service-account/dotfiles`.
+
+- `<service>` is the provider, `<kind>` the credential type, and `<name>` the scope the credential grants (its purpose), not a person or host, so several credentials of one kind never collide.
+- Directories are `0700` and files `0600`. A file holds only the value; readers strip trailing whitespace.
+- Nothing under `profiles/` or `ansible/` creates, copies, or links these files.
+
 ## Install scripts
 
 Anything under `profiles/<profile>/_install/` runs on every `install.sh` and `just update-dotfiles`, so it must be idempotent. A second run with nothing to do changes no file, link, or state, and reports that nothing changed instead of rewriting: compare before writing, and make a removal conditional on what is actually there.
