@@ -75,3 +75,7 @@ user_env_variables:
   JQ_COLORS: "0;90:0;33:0;33:0;33:0;32:0;39:0;39:0;34"
   RUMDL_CACHE_DIR: "{{ user_env_xdg_cache_home }}/rumdl"
   DEVENV_TUI: "false"
+  # https://consoledonottrack.com/
+  DO_NOT_TRACK: "1"
+  # T3 Code also honors DO_NOT_TRACK; this keeps it off if that support goes.
+  T3CODE_TELEMETRY_ENABLED: "false"
