@@ -40,16 +40,16 @@ path = "intent-docs"
 agents = "*"
 skills = "*"
 
-[[source]]
-repo = "Burntgogi/kar-plain"
-hash = "a83ad26e8fc72ca1aeed0fe87eb62f1d9c352ca2"
-agents = { exclude = ["claude", "vibe", "maki"] }
-skills = ["kar-plain"]
+# [[source]]
+# repo = "Burntgogi/kar-plain"
+# hash = "a83ad26e8fc72ca1aeed0fe87eb62f1d9c352ca2"
+# agents = { exclude = ["claude", "maki"] }
+# skills = ["kar-plain"]
 
 [[source]]
 repo = "anthropics/skills"
 hash = "c82f95bc9d46711013adb11f692bcd915f559ce0"
-agents = { exclude = ["claude", "vibe", "maki"] }
+agents = { exclude = ["claude"] }
 skills = [
   "algorithmic-art",
   "brand-guidelines",
@@ -84,13 +84,13 @@ agents = "*"
 [[source]]
 repo = "cloudflare/security-audit-skill"
 hash = "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
-agents = { exclude = ["claude", "vibe", "maki"] }
+agents = "*"
 skills = ["security-audit"]
 
 [[source]]
 repo = "github/awesome-copilot"
 hash = "b90a917abab5938d6769ccc57ac4d4ef5dfc1172"
-agents = { exclude = ["claude", "vibe", "maki"] }
+agents = "*"
 skills = [
   "create-readme",
   "github-actions-efficiency",
@@ -99,22 +99,22 @@ skills = [
   # "mcp-security-audit",
 ]
 
-[[source]]
-repo = "humanlayer/skills"
-hash = "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329"
-agents = { exclude = ["claude", "vibe", "maki"] }
-skills = ["show-me"]
+# [[source]]
+# repo = "humanlayer/skills"
+# hash = "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329"
+# agents = { exclude = ["claude", "vibe", "maki"] }
+# skills = ["show-me"]
 
-[[source]]
-repo = "mattpocock/skills"
-hash = "349eb107553f051004ac8fb48323ba4e0e804193"
-agents = { exclude = ["claude", "vibe", "maki"] }
-skills = [
-  "grilling",
-  "tdd",
-  "writing-for-agents", # Writes AGENTS.md
-  "research",
-]
+# [[source]]
+# repo = "mattpocock/skills"
+# hash = "349eb107553f051004ac8fb48323ba4e0e804193"
+# agents = { exclude = ["claude", "vibe", "maki"] }
+# skills = [
+#   "grilling",
+#   "tdd",
+#   "writing-for-agents", # Writes AGENTS.md
+#   "research",
+# ]
 
 # [[source]]
 # repo = "miqdadbadjuber/anti-slop"
@@ -156,18 +156,18 @@ skills = ["agentcore", "core", "electron", "webmcp-gen"]
 [[source]]
 repo = "vercel-labs/agent-desktop"
 hash = "5cea3a7d4a06193191602e34b11f61e2d70ddbd6"
-agents = { exclude = ["claude", "vibe"] }
+agents = { exclude = ["claude"] }
 skills = ["agent-desktop"]
 
 [[source]]
 repo = "vercel-labs/skills"
 hash = "97dc068369c333513f644050f39315cb745d73d4"
-agents = { exclude = ["claude", "vibe"] }
+agents = { exclude = ["claude"] }
 skills = ["find-skills"]
 
 [[source]]
 repo = "michael-denyer/pstack-claude"
 hash = "e7a33843782be4657b28b1207c24a51cb722d96e"
 path = "plugins/pstack/skills"
-agents = ["vibe", "maki", "claude"]
+agents = ["maki", "claude", "opencode"]
 skills = "*"
