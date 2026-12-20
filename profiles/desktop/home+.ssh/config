@@ -1,5 +1,10 @@
 # vi:et:sw=2
 
+Match user agent
+  IdentityFile ~/.ssh/agent
+  IdentitiesOnly yes
+  IdentityAgent none
+
 Host *
   Compression no
   UserKnownHostsFile ~/.ssh/known_hosts ~/.ssh/known_hosts.permanent
