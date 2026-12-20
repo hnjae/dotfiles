@@ -6,11 +6,12 @@ Use `just` for common workflows:
 
 - `just all`: run `site.yaml` for every host.
 - `just self`: apply the playbook to the current machine over SSH.
+- `just reachable`: apply the playbook to every host that answers a ping, skipping hosts that are down.
 - `just deploy nyx`: target every managed account on a machine; `just deploy hnjae@nyx` targets a single inventory account.
 - `just tag packages`: run only one role or tagged section.
 - `treefmt ansible`: run repository formatters for Ansible files.
 - `just lint`: run linters.
-- `just ansible-check-diff`: dry-run every host with `--check --diff`; `just ansible-check-host hnjae@nyx`: dry-run a machine or a single inventory account.
+- `just check-diff`: dry-run every host with `--check --diff`; `just check-host hnjae@nyx`: dry-run a machine or a single inventory account.
 
 Inventory accounts are named `user@host`. Every inventory host runs NixOS, so no run uses `become`: the only `become` task installs Cargo build dependencies outside NixOS.
 
@@ -26,8 +27,8 @@ There is no unit-test suite; verification is lint- and dry-run-based.
 
 ## Playbook Execution Guidelines
 
-- Do not run the playbook against real hosts (`just all`, `just self`, `just deploy`, `just tag`, or direct `ansible-playbook` without `--check`). Applying changes to managed machines is a human-run step.
-- Verification by agents is lint- and dry-run-based only (`just lint`, `just ansible-check-diff`, `just ansible-check-host <target>`).
+- Do not run the playbook against real hosts (`just all`, `just reachable`, `just self`, `just deploy`, `just tag`, or direct `ansible-playbook` without `--check`). Applying changes to managed machines is a human-run step.
+- Verification by agents is lint- and dry-run-based only (`just lint`, `just check-diff`, `just check-host <target>`).
 
 ## Security & Configuration Tips
 

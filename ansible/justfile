@@ -18,21 +18,38 @@ _:
 all:
     direnv exec . ansible-playbook site.yaml
 
-[doc('Run on this machine over SSH')]
-[group('ansible-playbook')]
-self:
-    direnv exec . ansible-playbook site.yaml --limit "*@$(hostname)"
-
-[doc('Run on a machine (hostname) or a single inventory account (user@host)')]
+[doc('Run on every host that answers a ping; extra arguments go to ansible-playbook')]
 [group('ansible-playbook')]
 [script('sh')]
-deploy target:
-    exec direnv exec . ansible-playbook site.yaml --limit {{ if target =~ '@' { quote(target) } else { quote('*@' + target) } }}
+reachable *args:
+    hosts="$(direnv exec . ansible all --module-name ping --one-line --timeout 5 2>/dev/null | sed --quiet 's/ | SUCCESS.*//p' | paste --serial --delimiters=,)"
+    [ -n "$hosts" ] || { echo 'no reachable hosts' >&2; exit 1; }
+    echo "reachable: $hosts" >&2
+    exec direnv exec . ansible-playbook site.yaml --limit "$hosts" {{ args }}
+
+[doc('Run on this machine over SSH')]
+[group('ansible-playbook')]
+self: (deploy `hostname`)
+
+[doc('Run on a machine (hostname) or a single inventory account (user@host); extra arguments go to ansible-playbook')]
+[group('ansible-playbook')]
+[script('sh')]
+deploy target *args:
+    exec direnv exec . ansible-playbook site.yaml --limit {{ if target =~ '@' { quote(target) } else { quote('*@' + target) } }} {{ args }}
 
 [doc('Run a specific role via tags')]
 [group('ansible-playbook')]
 tag name:
     direnv exec . ansible-playbook site.yaml --tags {{ quote(name) }}
+
+[doc('Dry run on every host')]
+[group('ansible-playbook')]
+check-diff:
+    direnv exec . ansible-playbook site.yaml --check --diff
+
+[doc('Dry run on a machine (hostname) or a single inventory account (user@host)')]
+[group('ansible-playbook')]
+check-host target: (deploy target '--check' '--diff')
 
 [doc('List all hosts in inventory')]
 hosts:
@@ -40,21 +57,20 @@ hosts:
 
 [doc('Ping all hosts')]
 ping:
-    direnv exec . ansible all -m ping
+    direnv exec . ansible all --module-name ping
 
+[doc('Run ansible-lint')]
+[group('ci')]
 lint:
     direnv exec . ansible-lint --offline
 
+[doc('Check playbook syntax')]
+[group('ci')]
 syntax-check:
     direnv exec . ansible-playbook --syntax-check site.yaml
 
 alias ci := check
 
+[doc('Lint and syntax-check')]
 [group('ci')]
 check: lint syntax-check
-ansible-check-diff:
-    direnv exec . ansible-playbook site.yaml --check --diff
-
-[doc('Dry run on a machine (hostname) or a single inventory account (user@host)')]
-ansible-check-host target:
-    direnv exec . ansible-playbook site.yaml --limit {{ if target =~ '@' { quote(target) } else { quote('*@' + target) } }} --check --diff
