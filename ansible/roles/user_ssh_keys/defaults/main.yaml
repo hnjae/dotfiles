@@ -1,4 +1,5 @@
 ---
 user_ssh_keys_op_vault: Personal
 user_ssh_keys_op_item: ssh-github
+user_ssh_keys_op_agent_item: ssh-agent
 user_ssh_keys_dir: "{{ ansible_facts.env.HOME }}/.ssh"
