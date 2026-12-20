@@ -22,7 +22,8 @@
       "git.stash-clear": "off",
       "git.stash-drop": "off",
       "git.switch-discard-changes": "off",
-      "git.switch-force": "off"
+      "git.switch-force": "off",
+      "git.worktree-remove-force": "off"
     },
     "allow_paths": []
   },
