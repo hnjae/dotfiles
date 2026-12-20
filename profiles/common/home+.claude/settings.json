@@ -1,6 +1,7 @@
 {
   "env": {
     "CLAUDE_CODE_SHELL": "bash",
+    "BASH_DEFAULT_TIMEOUT_MS": "600000",
     "DISABLE_AUTOUPDATER": "1"
   },
   "attribution": {
