@@ -8,8 +8,6 @@ user_cli_packages_nix_present_extra:
   # Downloads
   - attr: yt-dlp
     flake_ref: github:nixos/nixpkgs/nixpkgs-unstable # latest nixpkgs
-  - attr: qbit-helper
-    flake_ref: git+ssh://git@github.com/hnjae/utils.git
   # Misc
   - attr: timg # chafa lacks webp support
   - attr: press

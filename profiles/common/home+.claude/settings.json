@@ -7,7 +7,7 @@
     "commit": "",
     "pr": ""
   },
-  "model": "opus",
+  "model": "sonnet",
   "hooks": {
     "SessionStart": [
       {
@@ -97,7 +97,6 @@
       "effortLevel": "medium"
     }
   },
-  "advisorModel": "opus",
   "tui": "fullscreen",
   "theme": "auto",
   "remoteControlAtStartup": true,
