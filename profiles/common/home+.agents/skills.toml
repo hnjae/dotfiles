@@ -27,10 +27,6 @@ skills = [
 ]
 
 [[authored]]
-agents = { exclude = ["maki"] }
-skills = ["maki-subagent"]
-
-[[authored]]
 path = "html-note"
 agents = { exclude = ["vibe", "maki"] }
 skills = "*"
