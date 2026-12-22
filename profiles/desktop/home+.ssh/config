@@ -5,28 +5,13 @@ Match user agent
   IdentitiesOnly yes
   IdentityAgent none
 
+Host github.com
+  Compression yes
+  IdentityFile ~/.ssh/github
+  IdentitiesOnly yes
+  IdentityAgent none
+
 Host *
   Compression no
+  IdentityAgent ~/.1password/agent.sock
   UserKnownHostsFile ~/.ssh/known_hosts ~/.ssh/known_hosts.permanent
-  IdentityAgent ~/.1password/agent.sock
-
-Host forgejo-runner
-  IdentityAgent ~/.1password/agent.sock
-
-Host nyx
-  IdentityAgent ~/.1password/agent.sock
-
-Host eris
-  IdentityAgent ~/.1password/agent.sock
-
-Host aether
-  IdentityAgent ~/.1password/agent.sock
-
-Host 192.168.*
-  IdentityAgent ~/.1password/agent.sock
-
-Host 10.*
-  IdentityAgent ~/.1password/agent.sock
-
-Host *.local
-  IdentityAgent ~/.1password/agent.sock

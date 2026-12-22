@@ -59,7 +59,7 @@ user_flatpak_apps_default:
   - org.telegram.desktop
   - top.akizip.akizip
 user_flatpak_apps_extra: []
-user_flatpak_apps: "{{ user_flatpak_apps_default + user_flatpak_apps_extra }}"
+user_flatpak_apps: "{{ user_flatpak_apps_default + (user_flatpak_apps_extra | default([], true)) }}"
 user_flatpak_apps_absent_default:
   - com.getpostman.Postman # use hurl or bruno instead
   - dev.pulsar_edit.Pulsar # use nvim or zed instead
@@ -86,5 +86,5 @@ user_flatpak_apps_absent_default:
   - org.kde.konsole # Use system package instead
   - org.kde.kontact # Use system package instead (KDE PIM issue) or use thunderbirds instead
 user_flatpak_apps_absent_extra: []
-user_flatpak_apps_absent: "{{ user_flatpak_apps_absent_default + user_flatpak_apps_absent_extra }}"
+user_flatpak_apps_absent: "{{ user_flatpak_apps_absent_default + (user_flatpak_apps_absent_extra | default([], true)) }}"
 user_flatpak_overrides_dir: "{{ user_env_xdg_data_home }}/flatpak/overrides"

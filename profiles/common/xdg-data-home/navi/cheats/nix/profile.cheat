@@ -7,7 +7,7 @@ nix profile list
 nix profile add --refresh '<flake_ref>#<package>'
 
 # install nix package from private repo
-nix profile add --refresh 'git+ssh://git@github.com/hnjae/utils.git?shallow=1#cwebp-lossless'
+nix profile add --refresh 'git+https://github.com/hnjae/utils.git?shallow=1#cwebp-lossless'
 
 # remove nix profile
 nix profile remove <profile>

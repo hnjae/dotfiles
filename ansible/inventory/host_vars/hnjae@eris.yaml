@@ -10,6 +10,6 @@ user_cli_packages_nix_present_extra:
   # Misc
   - attr: timg # chafa lacks webp support
   - attr: press
-    flake_ref: git+ssh://git@github.com/hnjae/utils.git
+    flake_ref: git+https://github.com/hnjae/utils.git
   - attr: mtime-sync
-    flake_ref: git+ssh://git@github.com/hnjae/utils.git
+    flake_ref: git+https://github.com/hnjae/utils.git

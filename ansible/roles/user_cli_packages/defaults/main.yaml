@@ -1,13 +1,13 @@
 ---
 user_cli_packages_cargo_default: []
 user_cli_packages_cargo_extra: []
-user_cli_packages_cargo: "{{ user_cli_packages_cargo_default + user_cli_packages_cargo_extra }}"
+user_cli_packages_cargo: "{{ user_cli_packages_cargo_default + (user_cli_packages_cargo_extra | default([], true)) }}"
 user_cli_packages_bun_present_default: []
 user_cli_packages_bun_present_extra: []
-user_cli_packages_bun_present: "{{ user_cli_packages_bun_present_default + user_cli_packages_bun_present_extra }}"
+user_cli_packages_bun_present: "{{ user_cli_packages_bun_present_default + (user_cli_packages_bun_present_extra | default([], true)) }}"
 user_cli_packages_bun_absent_default: []
 user_cli_packages_bun_absent_extra: []
-user_cli_packages_bun_absent: "{{ user_cli_packages_bun_absent_default + user_cli_packages_bun_absent_extra }}"
+user_cli_packages_bun_absent: "{{ user_cli_packages_bun_absent_default + (user_cli_packages_bun_absent_extra | default([], true)) }}"
 user_cli_packages_bun_global_dir: "{{ user_env_bun_install }}/install/global"
 user_cli_packages_bun_env:
   BUN_INSTALL: "{{ user_env_bun_install }}"
@@ -19,7 +19,7 @@ user_cli_packages_bun_package_install_timeout_seconds: 900
 user_cli_packages_bun_package_install_poll_seconds: 5
 user_cli_packages_nix_present_default: []
 user_cli_packages_nix_present_extra: []
-user_cli_packages_nix_present: "{{ user_cli_packages_nix_present_default + user_cli_packages_nix_present_extra }}"
+user_cli_packages_nix_present: "{{ user_cli_packages_nix_present_default + (user_cli_packages_nix_present_extra | default([], true)) }}"
 user_cli_packages_nix_absent_default:
   # not-in-use
   - attr: julia
@@ -156,4 +156,4 @@ user_cli_packages_nix_absent_default:
   - attr: yazi
   - attr: zoxide
 user_cli_packages_nix_absent_extra: []
-user_cli_packages_nix_absent: "{{ user_cli_packages_nix_absent_default + user_cli_packages_nix_absent_extra }}"
+user_cli_packages_nix_absent: "{{ user_cli_packages_nix_absent_default + (user_cli_packages_nix_absent_extra | default([], true)) }}"

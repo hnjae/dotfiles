@@ -55,7 +55,7 @@ main() {
     install_profile "common"
 
     case "$_hostname" in
-    nyx)
+    nyx | ares)
         install_profile "desktop"
 
         # Install others:
