@@ -115,3 +115,7 @@ Before writing, editing, or reviewing Nix code, invoke the `nix-best-practices` 
 
 - A request to implement a change authorizes committing it on the current branch, including the default branch, without a separate commit instruction. An explicit user instruction ("do not commit", "commit later") overrides this. Don't create a branch for it, even if a tool default says to branch first.
 - Make every commit through the `git-commit` skill; invoke it instead of running `git commit` directly. The skill also decides when a commit is due, what to stage, and when to amend instead of adding a commit.
+
+## Pull requests
+
+- Invoke the `pull-request` skill before you open or edit a pull request.

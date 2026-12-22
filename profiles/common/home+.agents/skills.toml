@@ -17,7 +17,6 @@ agents = "*"
 [[authored]]
 agents = "*"
 skills = [
-  "git-commit",
   "nix-best-practices",
   "prompt-review",
   "repo-template-sync",
@@ -33,6 +32,11 @@ skills = "*"
 
 [[authored]]
 path = "intent-docs"
+agents = "*"
+skills = "*"
+
+[[authored]]
+path = "vcs"
 agents = "*"
 skills = "*"
 
