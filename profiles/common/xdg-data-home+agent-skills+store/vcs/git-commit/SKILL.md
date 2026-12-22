@@ -144,7 +144,7 @@ When to add it:
 - Add it when the agent edited files that are part of this commit during the current session (code, docs, config). A commit that mixes agent and human edits counts.
 - Omit it when the agent did not write any of the committed changes, e.g. the user made them by hand and the agent only stages, writes the message, and commits.
 
-Format: `Assisted-by: <harness>:<model> [<tool> ...]`, e.g. `Assisted-by: claude-code:claude-opus-5-5`.
+Format: `Assisted-by: <harness>:<model> [<tool> ...]`, e.g. `Assisted-by: claude-code:claude-opus-5.5`.
 
 | Harness | `<harness>` |
 | ------- | ----------- |
@@ -156,11 +156,11 @@ Format: `Assisted-by: <harness>:<model> [<tool> ...]`, e.g. `Assisted-by: claude
 | Vibe | `vibe` |
 
 - `<harness>` identifies the tooling, not the model's vendor; never change it per model. For any other harness, use the name its own instructions specify; if none, ask the user instead of inventing one.
-- `<model>` is the model's canonical upstream ID, made portable across providers: not a display name, and not a verbatim copy of whatever the serving provider reports. Normalize in three steps.
+- `<model>` is the model's upstream ID with its version written in dots, made portable across providers: not a display name, and not a verbatim copy of whatever the serving provider reports. Normalize in three steps.
   1. Drop the provider or router namespace: `zai-coding-plan/glm-5.3-flash` becomes `glm-5.3-flash`, `us.anthropic.claude-opus-5-5` becomes `claude-opus-5-5`, `deepseek/deepseek-v4.1-flash-1017` becomes `deepseek-v4.1-flash-1017`.
-  2. Restore the upstream spelling when the serving provider re-spelled the ID. Mistral writes a dotted version as a dash: `deepseek-v4-1-flash-1017` becomes `deepseek-v4.1-flash-1017`. Only the version segment moves; a trailing date or revision block keeps its dash (`-1017`, `-0813`).
+  2. Join the version numbers with dots, whether the upstream or the serving provider writes them with dashes: `claude-opus-5-5` becomes `claude-opus-5.5`, and `deepseek-v4-1-flash-1017` becomes `deepseek-v4.1-flash-1017`. Only the version segment changes. A date or revision block, any numeric block of four or more digits, keeps its dash: `claude-haiku-4-5-20251001` becomes `claude-haiku-4.5-20251001`.
   3. Drop a serving-tier suffix, which selects speed or queue priority rather than a different model. A provider that lists both `deepseek-v4.1-flash` and `deepseek-v4.1-flash-fast` serves one model twice, so the trailer names `deepseek-v4.1-flash`; the same holds for `-highspeed` (`Kimi-K2.7-Code-Highspeed` → `Kimi-K2.7-Code`) and `-ultraspeed` (`mimo-v2.6-pro-ultraspeed` → `mimo-v2.6-pro`). Confirm the tier by finding the provider's listing of the bare ID; if no such listing exists, the suffix may be part of the model's name and stays. Family words that describe the model stay wherever they sit: `flash`, `flashx`, `lite`, `mini`, `code`.
-- Do not blanket-convert dashes to dots. Some families are natively dashed and stay so (`claude-opus-5-5`), and shortening a name is not normalization: keep every version and revision component (`deepseek-v4.1-flash-1017`, not `deepseek-v4.1-flash`). Dropping a serving tier (step 3) is the one exception, because the tier is not part of the model.
+- Convert only the dashes inside the version segment; the dashes between name parts stay. Shortening a name is not normalization: keep every version and revision component (`deepseek-v4.1-flash-1017`, not `deepseek-v4.1-flash`). Dropping a serving tier (step 3) is the one exception, because the tier is not part of the model.
 - When you cannot tell how the upstream spells the ID, check another provider's config for the same model, the harness model catalog, or the vendor's docs. If none of those settles it, ask the user instead of guessing.
 - List a `<tool>` only for a specialized analysis tool the agent ran to produce the change (e.g. `coccinelle`, `sparse`). Never list basic tooling such as git, compilers, editors, or test runners; usually the trailer has no tools.
 - Place it in the footer (the last paragraph) of the commit message. `--trailer` does this.
