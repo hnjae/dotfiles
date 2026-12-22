@@ -17,16 +17,6 @@
 # Failure mode: fail open (exit non-zero -> Vibe warns and lets the call
 # proceed), matching FAIL_CLOSED = false in the maki original.
 
-# cc-safety-net is installed globally with bun:
-#   bun install -g --trust cc-safety-net@latest
-# BUN_INSTALL wins; otherwise bun follows XDG_DATA_HOME, then ~/.bun.
-bun_install="${BUN_INSTALL:-}"
-xdg_data="${XDG_DATA_HOME:-$HOME/.local/share}"
-API_CANDIDATES=(
-    "${bun_install:-$xdg_data/bun}/install/global/node_modules/cc-safety-net/dist/api.js"
-    "$HOME/.bun/install/global/node_modules/cc-safety-net/dist/api.js"
-)
-
 # Same wrapper logic as the maki integration (checkCommand per command,
 # first deny wins); kept as a local copy so Vibe does not depend on the
 # maki config directory.
@@ -42,14 +32,7 @@ fail() {
 
 node_bin=$(command -v node) || fail "node is missing; command guard disabled"
 
-api=""
-for candidate in "${API_CANDIDATES[@]}"; do
-    if [ -f "$candidate" ]; then
-        api="$candidate"
-        break
-    fi
-done
-[ "$api" != "" ] || fail "cc-safety-net api.js is missing; command guard disabled"
+cli=$(command -v cc-safety-net) || fail "cc-safety-net is not on PATH; command guard disabled"
 [ -f "$CHECK_MJS" ] || fail "check wrapper is missing; command guard disabled"
 
 input=$(cat)
@@ -85,7 +68,7 @@ fi
 
 # check.mjs prints one JSON decision and exits 0: the first deny,
 # {kind:"allow"}, or {kind:"error"} on its own failure.
-decision=$("$node_bin" "$CHECK_MJS" "$api" "$payload") ||
+decision=$("$node_bin" "$CHECK_MJS" "$cli" "$payload") ||
     fail "check failed or timed out"
 
 kind=$(printf '%s' "$decision" | jq -r '.kind // empty') ||

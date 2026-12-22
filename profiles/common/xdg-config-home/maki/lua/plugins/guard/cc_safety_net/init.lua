@@ -14,21 +14,8 @@
 -- `code_execution` runs Python, not a shell command, so it is not checked
 -- here; its sandbox is a separate boundary.
 
-local home = maki.uv.os_homedir()
 local config = maki.env.config_dir()
 
--- cc-safety-net is installed globally with bun:
---   bun install -g --trust cc-safety-net@latest
--- BUN_INSTALL wins; otherwise bun follows XDG_DATA_HOME, then ~/.bun.
-local bun_install = maki.uv.os_getenv("BUN_INSTALL")
-local xdg_data = maki.uv.os_getenv("XDG_DATA_HOME") or (home .. "/.local/share")
-local API_CANDIDATES = {
-  maki.fs.joinpath(
-    bun_install or (xdg_data .. "/bun"),
-    "install/global/node_modules/cc-safety-net/dist/api.js"
-  ),
-  maki.fs.joinpath(home, ".bun/install/global/node_modules/cc-safety-net/dist/api.js"),
-}
 local WRAPPER = maki.fs.joinpath(config, "lua/plugins/guard/cc_safety_net/check.mjs")
 local MAX_PAYLOAD = 64 * 1024
 local TIMEOUT_MS = 3000
@@ -36,18 +23,9 @@ local TIMEOUT_MS = 3000
 -- stop every command. Set this to true to block instead.
 local FAIL_CLOSED = false
 
-local function first_existing(paths)
-  for _, path in ipairs(paths) do
-    if maki.fs.metadata(path) then
-      return path
-    end
-  end
-  return nil
-end
-
-local api = first_existing(API_CANDIDATES)
+local cli = maki.fn.executable("cc-safety-net")
 local node = maki.fn.executable("node")
-if not api or not node or not maki.fs.metadata(WRAPPER) then
+if not cli or not node or not maki.fs.metadata(WRAPPER) then
   maki.log.warn(
     "cc_safety_net: node, cc-safety-net, or check.mjs is missing; command guard disabled"
   )
@@ -140,7 +118,7 @@ maki.api.set_slot("tool.*.input", function(prev, input, ctx)
     return fail("input exceeds " .. MAX_PAYLOAD .. " bytes; skipping command check")
   end
 
-  local id, err = maki.fn.jobstart({ node, WRAPPER, api, payload }, {
+  local id, err = maki.fn.jobstart({ node, WRAPPER, cli, payload }, {
     stderr = false,
   })
   if not id then
