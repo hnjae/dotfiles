@@ -5,7 +5,8 @@ user_cli_packages_cargo: "{{ user_cli_packages_cargo_default + (user_cli_package
 user_cli_packages_bun_present_default: []
 user_cli_packages_bun_present_extra: []
 user_cli_packages_bun_present: "{{ user_cli_packages_bun_present_default + (user_cli_packages_bun_present_extra | default([], true)) }}"
-user_cli_packages_bun_absent_default: []
+user_cli_packages_bun_absent_default:
+  - cc-safety-net
 user_cli_packages_bun_absent_extra: []
 user_cli_packages_bun_absent: "{{ user_cli_packages_bun_absent_default + (user_cli_packages_bun_absent_extra | default([], true)) }}"
 user_cli_packages_bun_global_dir: "{{ user_env_bun_install }}/install/global"
