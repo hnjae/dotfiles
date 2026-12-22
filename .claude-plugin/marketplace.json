@@ -1,0 +1,21 @@
+{
+  "name": "hnjae",
+  "description": "Agent skills authored in hnjae/dotfiles",
+  "owner": {
+    "name": "KIM Hyunjae"
+  },
+  "plugins": [
+    {
+      "name": "hnjae",
+      "source": "./profiles/common/xdg-data-home+agent-skills+store",
+      "description": "Commit, pull request, and documentation skills",
+      "skills": [
+        "./vcs/git-commit",
+        "./vcs/pull-request",
+        "./writing-docs",
+        "./intent-docs/intent-driven-development",
+        "./intent-docs/intent-docs-review"
+      ]
+    }
+  ]
+}
