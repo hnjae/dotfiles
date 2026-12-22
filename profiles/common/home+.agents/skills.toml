@@ -27,7 +27,7 @@ skills = [
 
 [[authored]]
 path = "html-note"
-agents = { exclude = ["vibe", "maki"] }
+agents = ["claude", "opencode"]
 skills = "*"
 
 [[authored]]
@@ -142,7 +142,7 @@ skills = "*"
 repo = "vercel-labs/agent-browser"
 hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
 ref = "v0.41.2"
-agents = { exclude = ["claude", "vibe", "opencode"] }
+agents = { exclude = ["claude", "opencode"] }
 skills = ["agent-browser"]
 
 [[source]]
@@ -150,7 +150,7 @@ repo = "vercel-labs/agent-browser"
 hash = "d52a5e90c372ec4710c69adc3837ac14bbd852aa"
 ref = "v0.41.2"
 path = "skill-data"
-agents = { exclude = ["claude", "vibe", "opencode"] }
+agents = { exclude = ["claude", "opencode"] }
 skills = ["agentcore", "core", "electron", "webmcp-gen"]
 
 [[source]]
