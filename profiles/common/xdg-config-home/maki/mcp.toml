@@ -18,8 +18,8 @@ enabled = true
 url = "https://mcp.mdn.mozilla.net"
 enabled = true
 
-[mcp.nixos]
-command = ["uvx", "mcp-nixos"]
+# [mcp.nixos]
+# command = ["uvx", "mcp-nixos"]
 
 # [mcp.datadog]
 # url = "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp?toolsets=all"

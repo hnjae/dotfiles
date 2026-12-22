@@ -45,10 +45,10 @@
         "type": "remote",
         "url": "https://mcp.deepwiki.com/mcp"
       },
-      "nixos": {
-        "type": "local",
-        "command": ["uvx", "mcp-nixos"]
-      },
+      // "nixos": {
+      //   "type": "local",
+      //   "command": ["uvx", "mcp-nixos"]
+      // },
       "semble": {
         "type": "local",
         "command": ["semble-mcp"]
