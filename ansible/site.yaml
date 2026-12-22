@@ -15,7 +15,7 @@
     - user_ssh_keys
     - user_podman
     - user_cli_packages
-    # - user_flatpak
+    - user_flatpak
     - user_systemd_units
 - name: "ERIS: hnjae user"
   hosts: hnjae@eris

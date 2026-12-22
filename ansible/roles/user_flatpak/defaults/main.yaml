@@ -1,8 +1,6 @@
 ---
 user_flatpak_apps_default:
-  # Desktop
   - com.github.tchx84.Flatseal
-  - com.google.Chrome
   - io.github.kolunmi.Bazaar # flatpak gui gui
   - io.github.shonebinu.Brief # command line cheatsheet
   - net.ankiweb.Anki
@@ -11,56 +9,31 @@ user_flatpak_apps_default:
   - org.gnome.Papers
   - org.inkscape.Inkscape
   - org.jeffvli.feishin # subsonic client
-  - org.libreoffice.LibreOffice
-  - org.mozilla.thunderbird_esr
+  - org.mozilla.thunderbird
   - org.musicbrainz.Picard
-  # Image viewer
-  - org.gnome.Loupe
-  - com.interversehq.qView
-  # Markdown Editors/Viewer
-  - com.github.fabiocolacio.marker # mermaid 까지 rendering 잘 됨. GTK 3 앱 <2026-05-23>
-  # KDE
+  - com.discordapp.Discord
+  - com.github.jeromerobert.pdfarranger
+  - com.ticktick.TickTick
+  - com.usebottles.bottles
+  - de.wwwtech.gitte # Manage your code history
+  - io.github.arijanj.Mimic # Easily manage default applications
+  - org.gnome.TextEditor
   - org.kde.ark
   - org.kde.kamoso # webcam
+  - org.kde.keepsecret # Works with KeepassXC, KWallet, Gnome Keyring, oo7
+  - org.kde.kid3
   - org.kde.kwrite
   - org.kde.okular
   - org.kde.qrca # barcode, qrcode reader
-  - org.kde.keepsecret # Works with KeepassXC, KWallet, Gnome Keyring, oo7
-  # Hand-installed packages migrated from the system installation <2026-10-24>
-  - com.cassidyjames.dippi
-  - com.discordapp.Discord
-  - com.github._4lex4.ScanTailor-Advanced
+  # Markdown Editors/Viewer
+  - com.github.fabiocolacio.marker # mermaid 까지 rendering 잘 됨. GTK 3 앱 <2026-05-23>
+  # Note
   - com.github.flxzt.rnote
-  - com.github.jeromerobert.pdfarranger
-  - com.meetfranz.Franz
-  - com.ticktick.TickTick
-  - com.usebottles.bottles
-  - com.yacreader.YACReader
-  - de.wwwtech.gitte
-  - io.github.alainm23.planify
-  - io.github.arijanj.Mimic
-  - io.github.ilya_zlobintsev.LACT
-  - io.github.quodlibet.ExFalso # spellchecker:disable-line
-  - io.github.vallabhvidy.CubeTimer
-  - net.puddletag.puddletag
-  - net.stabyourself.nottetris2
-  - org.flatpak.Builder
-  - org.gabmus.notorious
-  - org.gnome.TextEditor
-  - org.gnome.Totem
-  - org.gnome.gitlab.ilhooq.Bookup
   - org.kde.drawy
-  - org.kde.index
-  - org.kde.kclock
-  - org.kde.kid3
-  - org.kde.koko
-  - org.qownnotes.QOwnNotes
-  - org.scratchmark.Scratchmark
-  - org.telegram.desktop
-  - top.akizip.akizip
 user_flatpak_apps_extra: []
 user_flatpak_apps: "{{ user_flatpak_apps_default + (user_flatpak_apps_extra | default([], true)) }}"
 user_flatpak_apps_absent_default:
+  - org.libreoffice.LibreOffice # use collabora office
   - com.getpostman.Postman # use hurl or bruno instead
   - dev.pulsar_edit.Pulsar # use nvim or zed instead
   - io.github.jonmagon.kdiskmark # use system package instead
