@@ -79,3 +79,5 @@ user_env_variables:
   DO_NOT_TRACK: "1"
   # T3 Code also honors DO_NOT_TRACK; this keeps it off if that support goes.
   T3CODE_TELEMETRY_ENABLED: "false"
+  # Hides free OpenCode models from the catalog and defaults. https://opencode.ai/docs/models#free-models
+  OPENCODE_DISABLE_FREE_MODELS: "1"
