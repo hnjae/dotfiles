@@ -9,6 +9,9 @@
 - create:
     - ~/Projects
 - link:
+    ~/.config:
+      glob: true
+      path: xdg-config-home/*
     ~/.config/containers:
       glob: true
       path: xdg-config-home+containers/*
@@ -19,8 +22,6 @@
       glob: true
       path: xdg-bin-home/*
 - shell:
-    - description: Seed files
-      command: ../../lib/seed-files.sh .
     - description: Create the Hermes web app token
       command: _install/webapp-token.sh
     - description: Build and load the Hermes sandbox image

@@ -31,6 +31,8 @@ Volume=%h/.hermes:/opt/data
 # podman cannot bind from the host. terminal.cwd in config.yaml would also
 # override the directory the CLI is started in.
 Environment=MESSAGING_CWD=%h/.hermes/workspace
+Environment=HERMES_MANAGED_DIR=/etc/hermes-managed
+Volume=%h/.config/hermes-managed:/etc/hermes-managed:ro
 PodmanArgs=--passwd=false
 StopTimeout=60
 

@@ -15,7 +15,8 @@ Hermes runs terminal commands in a separate podman container that sees the curre
 - The gateway holds the podman socket, so code that runs in the gateway process (a plugin, an MCP server) has the full authority of the host user. Only terminal commands are isolated.
 - Hermes can open only directories under `~/Projects`. To add another root, mount it in `hermes-gateway.container` under its host path, and add the same path to `xdg-bin-home/hermes`.
 - A linked git worktree has no usable repository in the sandbox, because its `.git` file points outside the mounted directory.
-- `install.sh` copies `config.yaml` only when `~/.hermes/config.yaml` does not exist. On a host that already has the file, copy the `terminal` section by hand.
+- The `terminal` and `webapp` settings come from `xdg-config-home/hermes-managed/config.yaml`, which overrides `~/.hermes/config.yaml`. Change them there, then restart the gateway. A backend that the desktop app starts on the host does not read this file.
+- Before you restart the gateway, close the desktop app. While the gateway is down, the app may start its own backend, which takes port 9120 and outlives the app.
 
 ## Bootstrap
 
