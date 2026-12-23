@@ -61,3 +61,10 @@ user_gui_packages_flatpak_absent_default:
 user_gui_packages_flatpak_absent_extra: []
 user_gui_packages_flatpak_absent: "{{ user_gui_packages_flatpak_absent_default + (user_gui_packages_flatpak_absent_extra | default([], true)) }}"
 user_gui_packages_flatpak_overrides_dir: "{{ user_env_xdg_data_home }}/flatpak/overrides"
+# user_cli_packages manages the same nix profile: a package listed as present in one role and absent in the other is reinstalled on every run.
+user_gui_packages_nix_present_default: []
+user_gui_packages_nix_present_extra: []
+user_gui_packages_nix_present: "{{ user_gui_packages_nix_present_default + (user_gui_packages_nix_present_extra | default([], true)) }}"
+user_gui_packages_nix_absent_default: []
+user_gui_packages_nix_absent_extra: []
+user_gui_packages_nix_absent: "{{ user_gui_packages_nix_absent_default + (user_gui_packages_nix_absent_extra | default([], true)) }}"
