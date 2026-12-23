@@ -1,6 +1,6 @@
 ---
 date: 2026-12-14T12:32:05+0900
-lastmod: 2026-12-24T01:25:00+0900
+lastmod: 2026-12-24T02:05:46+0900
 authors:
     - hermes
 models:
@@ -11,6 +11,8 @@ models:
 
 Hermes runs terminal commands in a separate podman container that sees the current directory as `/workspace`, not in the gateway container.
 
+- Commands in the sandbox run as `root` (`0:0`), and your files in `/workspace` appear as `root:root`. This is expected: rootless podman maps the container's `0:0` to your host user (`1000:100`), so new files belong to you on the host. Host files that belong to the real root, such as `/nix/store`, appear as `65534` (`nobody`).
+- Do not set `docker_run_as_host_user: true` to avoid `root`. The container's uid 1000 is the host's subordinate uid 100999, not your user. The Docker CLI that Hermes uses also rejects `--userns=keep-id`.
 - The sandbox reaches the host's Nix daemon only through `hermes-nix-daemon.socket`, which strips the trust that the host user has. Do not mount `/nix/var/nix/daemon-socket` instead: a trusted client can turn off the build sandbox and read host files.
 - The gateway holds the podman socket, so code that runs in the gateway process (a plugin, an MCP server) has the full authority of the host user. Only terminal commands are isolated.
 - Hermes can open only directories under `~/Projects`. To add another root, mount it in `hermes-gateway.container` under its host path, and add the same path to `xdg-bin-home/hermes`.
