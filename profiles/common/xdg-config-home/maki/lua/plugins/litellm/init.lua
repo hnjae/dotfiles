@@ -39,6 +39,35 @@ local function listed_id(model)
   return nil
 end
 
+local KNOWN_EFFORTS = {
+  minimal = true,
+  low = true,
+  medium = true,
+  high = true,
+  xhigh = true,
+  max = true,
+}
+
+-- LiteLLM lists `"none"` alongside the effort names; maki keeps off separate.
+local function effort_of(group)
+  local listed = group.supported_reasoning_efforts
+  if type(listed) ~= "table" then
+    return nil
+  end
+  local supported, send_off = {}, false
+  for _, name in ipairs(listed) do
+    if name == "none" then
+      send_off = true
+    elseif type(name) == "string" and KNOWN_EFFORTS[name] then
+      table.insert(supported, name)
+    end
+  end
+  if #supported == 0 and not send_off then
+    return nil
+  end
+  return { supported = supported, send_off = send_off }
+end
+
 -- `max_tokens` counts input plus output in LiteLLM, so it only stands in when
 -- `max_input_tokens` is absent.
 local function context_of(group)
@@ -72,6 +101,7 @@ local function join(listed, groups)
         ),
         supports_thinking = parse.as_bool(group.supports_reasoning),
         supports_vision = parse.as_bool(group.supports_vision),
+        effort = effort_of(group),
       })
     end
   end
