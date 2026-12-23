@@ -68,6 +68,8 @@ user_gui_packages_nix_present: "{{ user_gui_packages_nix_present_default + (user
 user_gui_packages_nix_absent_default:
   - attr: brave
     flake_ref: github:hnjae/nix-packages
+  - attr: hermes-desktop-light
+    flake_ref: github:hnjae/nix-packages/hermes-desktop
     # # Coding Agents
     # - attr: claude-code
     #   flake_ref: github:numtide/llm-agents.nix
