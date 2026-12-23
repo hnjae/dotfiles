@@ -29,9 +29,10 @@ loopback 바인드라 sign-in gate는 꺼져 있지만(`auth_required: false`), 
 
 #### 1) 호스트에서 토큰 파일 생성
 
+`install.sh`가 `~/.hermes/.webapp-token`이 없을 때만 생성합니다. 새로 생성했다면 gateway를 재시작해야 적용됩니다.
+
 ```sh
-python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > ~/.hermes/.webapp-token
-chmod 600 ~/.hermes/.webapp-token
+systemctl --user restart hermes-gateway.service
 cat ~/.hermes/.webapp-token   # 나중에 앱에 붙여넣을 값
 ```
 
@@ -79,5 +80,5 @@ HERMES_DESKTOP_REMOTE_TOKEN="$(cat ~/.hermes/.webapp-token)" \
 
 ## 참고
 
-- `hermes webapp --sign-out`은 브라우저 탭 세션만 끊습니다. 이 토큰은 살아 있으니, 노출됐다고 판단되면 토큰 파일을 새로 만들고 unit 재시작으로 교체하세요.
+- `hermes webapp --sign-out`은 브라우저 탭 세션만 끊습니다. 이 토큰은 살아 있으니, 노출됐다고 판단되면 토큰 파일을 지우고 `install.sh`를 실행한 뒤 unit을 재시작해 교체하세요.
 - 이 토큰은 사실상 셸 권한입니다(에이전트가 `~/.hermes/.env`를 읽고 쓰고 명령을 실행). 채팅에 붙여넣거나 저장소에 커밋하지 마세요.

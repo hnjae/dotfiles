@@ -21,5 +21,7 @@
 - shell:
     - description: Seed files
       command: ../../lib/seed-files.sh .
+    - description: Create the Hermes web app token
+      command: _install/webapp-token.sh
     - description: Build and load the Hermes sandbox image
       command: _install/sandbox-image.sh
