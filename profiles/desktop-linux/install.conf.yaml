@@ -8,9 +8,3 @@
     ~/.config:
       glob: true
       path: xdg-config-home/*
-    ~/.config/containers:
-      glob: true
-      path: xdg-config-home+containers/*
-    ~/.local/bin:
-      glob: true
-      path: xdg-bin-home/*
