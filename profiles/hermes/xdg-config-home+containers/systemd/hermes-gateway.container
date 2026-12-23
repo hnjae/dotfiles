@@ -3,6 +3,8 @@
 
 [Unit]
 Description=Hermes Agent gateway
+Requires=podman.socket hermes-nix-daemon.socket
+After=podman.socket hermes-nix-daemon.socket
 
 [Container]
 ContainerName=hermes
@@ -16,7 +18,19 @@ Environment=HERMES_UID=1000
 Environment=HERMES_GID=100
 Environment=LANG=C.UTF-8
 Environment=HERMES_DASHBOARD_SESSION_TOKEN=file:/opt/data/.webapp-token
+# The docker terminal backend starts sibling containers through the host's
+# podman, which resolves bind sources on the host. Every path Hermes may bind
+# must therefore exist here under its host name.
+Environment=HERMES_HOME=%h/.hermes
+Volume=%h/.hermes:%h/.hermes
+Volume=%h/Projects:%h/Projects
+Volume=%t/podman/podman.sock:/var/run/docker.sock
+# The image hardcodes HOME=/opt/data.
 Volume=%h/.hermes:/opt/data
+# Workspace of sessions that no CLI started; the default is an image path that
+# podman cannot bind from the host. terminal.cwd in config.yaml would also
+# override the directory the CLI is started in.
+Environment=MESSAGING_CWD=%h/.hermes/workspace
 PodmanArgs=--passwd=false
 StopTimeout=60
 
@@ -25,6 +39,7 @@ Restart=always
 TimeoutStopSec=90
 CPUQuota=800%
 MemoryHigh=16G
+MemoryMax=20G
 
 [Install]
 WantedBy=default.target

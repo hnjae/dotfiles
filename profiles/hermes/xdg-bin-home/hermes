@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
-# Runs the hermes CLI inside the container kept up by hermes.service
-# (~/.config/containers/systemd/hermes.container).
+# Runs the hermes CLI inside the container kept up by hermes-gateway.service
+# (~/.config/containers/systemd/hermes-gateway.container).
 #
 # Exec as root on purpose: the image's /opt/hermes/bin/hermes shim drops to the
 # hermes user and sets HOME=/opt/data. `podman exec --user hermes` skips that
@@ -16,4 +16,14 @@ else
     tty_flags=-i
 fi
 
-exec podman exec $tty_flags -e TERM -e COLORTERM hermes hermes "$@"
+# The container sees only these host directories.
+workdir="$(pwd -P)"
+case "$workdir/" in
+"$HOME/Projects/"* | "$HOME/.hermes/workspace/"*) ;;
+*)
+    workdir="$HOME/.hermes/workspace"
+    echo "hermes: $PWD is not under ~/Projects; using $workdir" >&2
+    ;;
+esac
+
+exec podman exec $tty_flags -e TERM -e COLORTERM -w "$workdir" hermes hermes "$@"

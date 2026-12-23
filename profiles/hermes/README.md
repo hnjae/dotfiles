@@ -1,11 +1,21 @@
 ---
 date: 2026-12-14T12:32:05+0900
-lastmod: 2026-12-14T12:34:59+0900
+lastmod: 2026-12-24T01:25:00+0900
 authors:
     - hermes
 models:
     - deepseek-v4.1-flash
 ---
+
+## Sandbox
+
+Hermes runs terminal commands in a separate podman container that sees the current directory as `/workspace`, not in the gateway container.
+
+- The sandbox reaches the host's Nix daemon only through `hermes-nix-daemon.socket`, which strips the trust that the host user has. Do not mount `/nix/var/nix/daemon-socket` instead: a trusted client can turn off the build sandbox and read host files.
+- The gateway holds the podman socket, so code that runs in the gateway process (a plugin, an MCP server) has the full authority of the host user. Only terminal commands are isolated.
+- Hermes can open only directories under `~/Projects`. To add another root, mount it in `hermes-gateway.container` under its host path, and add the same path to `xdg-bin-home/hermes`.
+- A linked git worktree has no usable repository in the sandbox, because its `.git` file points outside the mounted directory.
+- `install.sh` copies `config.yaml` only when `~/.hermes/config.yaml` does not exist. On a host that already has the file, copy the `terminal` section by hand.
 
 ## Bootstrap
 

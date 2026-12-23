@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+[Unit]
+Description=Untrusted Nix daemon socket for Hermes sandboxes
+
+[Socket]
+ListenStream=%t/hermes-nix/socket
+DirectoryMode=0700
+SocketMode=0600
+Accept=yes

@@ -1,0 +1,18 @@
+---
+terminal:
+  backend: docker
+  # Built and loaded by the dotfiles: profiles/hermes/_install/sandbox-image.sh
+  docker_image: localhost/hermes-sandbox:latest
+  docker_mount_cwd_to_workspace: true
+  # Rootless podman already maps the container's root to the host user.
+  docker_run_as_host_user: false
+  # The image's store paths are read from the host store, so a container that
+  # outlives an image update breaks once the old paths are garbage-collected.
+  docker_persist_across_processes: false
+  # A nonzero limit makes Hermes probe the storage driver with docker.io/hello-world.
+  container_disk: 0
+  docker_volumes:
+    - /nix/store:/nix/store:ro
+    # hermes-nix-daemon.socket. Never the host's own daemon socket: the host user
+    # is a trusted Nix user, and trust there amounts to root on the host.
+    - /run/user/1000/hermes-nix:/nix/var/nix/daemon-socket:ro

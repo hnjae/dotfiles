@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+[Unit]
+Description=Untrusted Nix daemon connection for a Hermes sandbox
+CollectMode=inactive-or-failed
+
+[Service]
+# Without --process-ops the connection may be forwarded unprocessed to the host
+# daemon, which trusts this user. The nix-daemon command ignores the option
+# (Nix 2.35.6), so use `nix daemon`.
+ExecStart=/usr/bin/env nix --extra-experimental-features "nix-command daemon-trust-override mounted-ssh-store" daemon --stdio --force-untrusted --process-ops
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
