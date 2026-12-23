@@ -121,6 +121,10 @@ _k_friendly_name=Claude
 7A1AC3087B4AF9D2DD655B8417247861-lock=none,none,Lock the extension
 _k_friendly_name=Google Chrome
 
+[com.nousresearch.hermes-bundled]
+26EF37DD71744E2A6098704826395872-Ctrl+Shift+Space=none,Ctrl+Shift+Space,Hermes shortcut: Ctrl+Shift+Space
+_k_friendly_name=Hermes Agent
+
 [com.onepassword.OnePassword]
 7C53AC513BA3CB8A51FBDBDA55FCDBE3-=none,none,1Password shortcut:\s
 E2C269B33BBDF8D548DB41B8B2B8522D-Ctrl+Shift+Space=none,Ctrl+Shift+Space,1Password shortcut: Ctrl+Shift+Space
@@ -324,33 +328,33 @@ view_zoom_in=Meta++\tMeta+=,Meta++\tMeta+=,Zoom In
 view_zoom_out=Meta+-,Meta+-,Zoom Out
 
 [kwin][$InverseAction]
-Cycle Overview Opposite=Cycle Overview
-Increase Opacity=Decrease Opacity
-MoveZoomDown=MoveZoomUp
-MoveZoomLeft=MoveZoomRight
-Switch One Desktop Up=Switch One Desktop Down
+Cycle Overview=Cycle Overview Opposite
+Decrease Opacity=Increase Opacity
+MoveZoomRight=MoveZoomLeft
+MoveZoomUp=MoveZoomDown
+Switch One Desktop Down=Switch One Desktop Up
 Switch One Desktop to the Left=Switch One Desktop to the Right
-Switch Window Down=Switch Window Up
-Switch Window Right=Switch Window Left
+Switch Window Left=Switch Window Right
+Switch Window Up=Switch Window Down
+Switch to Next Desktop=Switch to Previous Desktop
 Switch to Next Screen=Switch to Previous Screen
-Switch to Previous Desktop=Switch to Next Desktop
 Switch to Screen Above=Switch to Screen Below
 Switch to Screen to the Right=Switch to Screen to the Left
 Walk Through Windows=Walk Through Windows (Reverse)
-Walk Through Windows Alternative=Walk Through Windows Alternative (Reverse)
-Walk Through Windows of Current Application (Reverse)=Walk Through Windows of Current Application
-Walk Through Windows of Current Application Alternative=Walk Through Windows of Current Application Alternative (Reverse)
+Walk Through Windows Alternative (Reverse)=Walk Through Windows Alternative
+Walk Through Windows of Current Application=Walk Through Windows of Current Application (Reverse)
+Walk Through Windows of Current Application Alternative (Reverse)=Walk Through Windows of Current Application Alternative
+Window Grow Horizontal=Window Shrink Horizontal
 Window Lower=Window Raise
-Window One Desktop Down=Window One Desktop Up
-Window One Desktop to the Left=Window One Desktop to the Right
-Window One Screen Down=Window One Screen Up
-Window One Screen to the Left=Window One Screen to the Right
+Window One Desktop Up=Window One Desktop Down
+Window One Desktop to the Right=Window One Desktop to the Left
+Window One Screen Up=Window One Screen Down
+Window One Screen to the Right=Window One Screen to the Left
 Window Pack Right=Window Pack Left
 Window Pack Up=Window Pack Down
-Window Shrink Horizontal=Window Grow Horizontal
 Window Shrink Vertical=Window Grow Vertical
 Window to Next Desktop=Window to Previous Desktop
-Window to Next Screen=Window to Previous Screen
+Window to Previous Screen=Window to Next Screen
 view_zoom_out=view_zoom_in
 
 [mediacontrol]
