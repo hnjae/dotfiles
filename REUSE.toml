@@ -14,6 +14,7 @@ path = [
   "**/*.yml",
   "**/*.lock",
   "**/*.cheat",
+  "**/*.html",
   "**/home+.ssh/**/*",
   "**/cheat/cheatsheets/**/*",
   "**/fcitx5/data/*",
