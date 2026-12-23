@@ -65,6 +65,22 @@ user_gui_packages_flatpak_overrides_dir: "{{ user_env_xdg_data_home }}/flatpak/o
 user_gui_packages_nix_present_default: []
 user_gui_packages_nix_present_extra: []
 user_gui_packages_nix_present: "{{ user_gui_packages_nix_present_default + (user_gui_packages_nix_present_extra | default([], true)) }}"
-user_gui_packages_nix_absent_default: []
+user_gui_packages_nix_absent_default:
+  - attr: brave
+    flake_ref: github:hnjae/nix-packages
+    # # Coding Agents
+    # - attr: claude-code
+    #   flake_ref: github:numtide/llm-agents.nix
+    # - attr: claude-desktop
+    #   flake_ref: github:numtide/llm-agents.nix
+    # - attr: maki
+    #   flake_ref: github:numtide/llm-agents.nix
+    # # Agent utilities
+    # - attr: ccstatusline
+    #   flake_ref: github:numtide/llm-agents.nix
+    # - attr: agent-browser
+    #   flake_ref: github:numtide/llm-agents.nix
+    # - attr: agent-desktop
+    #   flake_ref: github:numtide/llm-agents.nix
 user_gui_packages_nix_absent_extra: []
 user_gui_packages_nix_absent: "{{ user_gui_packages_nix_absent_default + (user_gui_packages_nix_absent_extra | default([], true)) }}"

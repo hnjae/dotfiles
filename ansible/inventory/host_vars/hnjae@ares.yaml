@@ -12,6 +12,4 @@ user_cli_packages_nix_present_extra:
     flake_ref: git+https://github.com/hnjae/utils.git
   - attr: mtime-sync
     flake_ref: git+https://github.com/hnjae/utils.git
-user_gui_packages_nix_present_extra:
-  - attr: brave
-    flake_ref: github:hnjae/nix-packages
+user_gui_packages_nix_present_extra: []
