@@ -16,3 +16,6 @@ terminal:
     # hermes-nix-daemon.socket. Never the host's own daemon socket: the host user
     # is a trusted Nix user, and trust there amounts to root on the host.
     - /run/user/1000/hermes-nix:/nix/var/nix/daemon-socket:ro
+# The desktop app connects here (127.0.0.1:9120).
+webapp:
+  enabled: true
