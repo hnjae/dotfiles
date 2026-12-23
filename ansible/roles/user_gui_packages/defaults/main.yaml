@@ -1,5 +1,5 @@
 ---
-user_flatpak_apps_default:
+user_gui_packages_flatpak_present_default:
   - com.github.tchx84.Flatseal
   - io.github.kolunmi.Bazaar # flatpak gui gui
   - io.github.shonebinu.Brief # command line cheatsheet
@@ -30,9 +30,9 @@ user_flatpak_apps_default:
   # Note
   - com.github.flxzt.rnote
   - org.kde.drawy
-user_flatpak_apps_extra: []
-user_flatpak_apps: "{{ user_flatpak_apps_default + (user_flatpak_apps_extra | default([], true)) }}"
-user_flatpak_apps_absent_default:
+user_gui_packages_flatpak_present_extra: []
+user_gui_packages_flatpak_present: "{{ user_gui_packages_flatpak_present_default + (user_gui_packages_flatpak_present_extra | default([], true)) }}"
+user_gui_packages_flatpak_absent_default:
   - org.libreoffice.LibreOffice # use collabora office
   - com.getpostman.Postman # use hurl or bruno instead
   - dev.pulsar_edit.Pulsar # use nvim or zed instead
@@ -58,6 +58,6 @@ user_flatpak_apps_absent_default:
   - org.kde.kcalc # use qalculate instead
   - org.kde.konsole # Use system package instead
   - org.kde.kontact # Use system package instead (KDE PIM issue) or use thunderbirds instead
-user_flatpak_apps_absent_extra: []
-user_flatpak_apps_absent: "{{ user_flatpak_apps_absent_default + (user_flatpak_apps_absent_extra | default([], true)) }}"
-user_flatpak_overrides_dir: "{{ user_env_xdg_data_home }}/flatpak/overrides"
+user_gui_packages_flatpak_absent_extra: []
+user_gui_packages_flatpak_absent: "{{ user_gui_packages_flatpak_absent_default + (user_gui_packages_flatpak_absent_extra | default([], true)) }}"
+user_gui_packages_flatpak_overrides_dir: "{{ user_env_xdg_data_home }}/flatpak/overrides"

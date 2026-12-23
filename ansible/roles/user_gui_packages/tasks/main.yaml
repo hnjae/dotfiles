@@ -1,0 +1,12 @@
+---
+- name: Reject unsupported system
+  when: ansible_facts.system != "Linux"
+  ansible.builtin.fail:
+    msg: user_gui_packages supports Linux user environments only
+- name: Require user_env variables
+  ansible.builtin.assert:
+    that:
+      - user_env_xdg_data_home is defined
+    fail_msg: user_gui_packages requires user_env to run first
+- name: Manage user Flatpak applications
+  ansible.builtin.include_tasks: packages/flatpak.yaml

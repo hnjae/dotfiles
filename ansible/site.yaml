@@ -6,7 +6,7 @@
     - user_ssh_keys
     - user_podman
     - user_cli_packages
-    - user_flatpak
+    - user_gui_packages
     - user_systemd_units
 - name: "ARES: hnjae user"
   hosts: hnjae@ares
@@ -15,7 +15,7 @@
     - user_ssh_keys
     - user_podman
     - user_cli_packages
-    - user_flatpak
+    - user_gui_packages
     - user_systemd_units
 - name: "ERIS: hnjae user"
   hosts: hnjae@eris
