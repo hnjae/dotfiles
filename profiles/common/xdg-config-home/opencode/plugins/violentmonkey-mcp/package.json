@@ -1,0 +1,17 @@
+{
+  "name": "opencode-violentmonkey-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode V2 plugin that runs the Violentmonkey MCP HTTP bridge with bunx and registers it as a remote server.",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.0.12"
+  }
+}
