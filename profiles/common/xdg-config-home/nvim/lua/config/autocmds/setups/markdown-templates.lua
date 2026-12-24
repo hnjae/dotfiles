@@ -61,8 +61,15 @@ function M.setup()
     group = markdown_auto_id,
     pattern = { "*.md" },
     callback = function(ev)
-      if vim.startswith(ev.match, "/tmp") then
-        return
+      local skip_dirs = {
+        "/tmp",
+        vim.env.CLAUDE_CODE_TMPDIR or nil,
+        vim.env.XDG_CACHE_HOME or (vim.env.HOME and (vim.env.HOME .. "/.cache")) or nil,
+      }
+      for _, dir in ipairs(skip_dirs) do
+        if dir ~= nil and vim.fs.relpath(dir, ev.match) then
+          return
+        end
       end
 
       if string.find(ev.match, "/obsidian/home/dailies") ~= nil then
