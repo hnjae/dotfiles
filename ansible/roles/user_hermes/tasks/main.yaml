@@ -1,0 +1,123 @@
+---
+- name: Reject unsupported system
+  when: ansible_facts.system != "Linux"
+  ansible.builtin.fail:
+    msg: user_hermes supports Linux user environments only
+- name: Ensure Hermes directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    # The gateway can open only directories under ~/Projects.
+    - "{{ ansible_facts.env.HOME }}/Projects"
+    - "{{ user_env_xdg_config_home }}/hermes-managed"
+    - "{{ user_env_xdg_config_home }}/containers/systemd"
+    - "{{ user_hermes_systemd_user_dir }}"
+- name: Deploy Hermes CLI wrapper
+  ansible.builtin.copy:
+    src: hermes
+    dest: "{{ user_env_xdg_bin_home }}/hermes"
+    mode: "0755"
+- name: Deploy Hermes managed settings
+  ansible.builtin.copy:
+    src: hermes-managed-config.yaml
+    dest: "{{ user_env_xdg_config_home }}/hermes-managed/config.yaml"
+    mode: "0644"
+- name: Deploy Hermes gateway quadlet
+  register: user_hermes_gateway_quadlet
+  ansible.builtin.copy:
+    src: hermes-gateway.container
+    dest: "{{ user_env_xdg_config_home }}/containers/systemd/hermes-gateway.container"
+    mode: "0644"
+- name: Deploy Hermes Nix daemon units
+  register: user_hermes_nix_daemon_units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ user_hermes_systemd_user_dir }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - hermes-nix-daemon.socket
+    - hermes-nix-daemon@.service
+- name: Deploy Hermes sandbox image builder
+  register: user_hermes_sandbox_image_builder
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - src: hermes-sandbox-image.sh
+      dest: "{{ user_hermes_sandbox_image_script_path }}"
+      mode: "0755"
+    - src: hermes-sandbox-image.nix
+      dest: "{{ user_hermes_sandbox_image_nix_path }}"
+      mode: "0644"
+  loop_control:
+    label: "{{ item.dest }}"
+- name: Deploy Hermes sandbox image units
+  register: user_hermes_sandbox_image_units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ user_hermes_systemd_user_dir }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - hermes-sandbox-image.service
+    - hermes-sandbox-image.timer
+# The gateway reads the token at start; the value never passes through the
+# control node.
+- name: Create Hermes web app token
+  notify: Report new Hermes web app token
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_facts.python.executable }}"
+      - -c
+      - |
+        import os, secrets, sys
+        path = sys.argv[1]
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        os.write(fd, (secrets.token_urlsafe(32) + "\n").encode())
+        os.close(fd)
+      - "{{ user_hermes_webapp_token_path }}"
+    creates: "{{ user_hermes_webapp_token_path }}"
+- name: Reload user systemd units for Hermes
+  when:
+    - not ansible_check_mode
+    - >-
+      user_hermes_gateway_quadlet.changed
+      or user_hermes_nix_daemon_units.changed
+      or user_hermes_sandbox_image_units.changed
+  ansible.builtin.systemd:
+    daemon_reload: true
+    scope: user
+- name: Enable Hermes sandbox image timer
+  when: >-
+    not (ansible_check_mode and user_hermes_sandbox_image_units.changed)
+  ansible.builtin.systemd:
+    name: hermes-sandbox-image.timer
+    enabled: true
+    state: started
+    scope: user
+- name: Check for Hermes sandbox image
+  ansible.builtin.command:
+    argv:
+      - podman
+      - image
+      - exists
+      - localhost/hermes-sandbox:latest
+  register: user_hermes_sandbox_image_exists
+  failed_when: user_hermes_sandbox_image_exists.rc not in [0, 1]
+  changed_when: false
+  check_mode: false
+# The timer would build it within a day; without the image no sandbox starts.
+- name: Build Hermes sandbox image
+  when:
+    - >-
+      user_hermes_sandbox_image_exists.rc != 0
+      or user_hermes_sandbox_image_builder.changed
+    - >-
+      not (ansible_check_mode and user_hermes_sandbox_image_units.changed)
+  ansible.builtin.systemd:
+    name: hermes-sandbox-image.service
+    state: started
+    scope: user

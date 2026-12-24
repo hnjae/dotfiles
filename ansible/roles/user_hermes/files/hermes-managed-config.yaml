@@ -1,9 +1,10 @@
 ---
+# Managed by Ansible.
 # Hermes managed scope: these keys override ~/.hermes/config.yaml, and Hermes
 # refuses to change them.
 terminal:
   backend: docker
-  # Built and loaded by the dotfiles: profiles/hermes/_install/sandbox-image.sh
+  # Built and loaded by hermes-sandbox-image.service.
   docker_image: localhost/hermes-sandbox:latest
   docker_mount_cwd_to_workspace: true
   # Rootless podman already maps the container's root to the host user.

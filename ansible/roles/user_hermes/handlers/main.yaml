@@ -1,0 +1,4 @@
+---
+- name: Report new Hermes web app token
+  ansible.builtin.debug:
+    msg: Created {{ user_hermes_webapp_token_path }}; restart hermes-gateway.service to use it

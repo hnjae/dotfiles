@@ -1,7 +1,5 @@
 #!/bin/sh
-
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+# Managed by Ansible.
 
 # Runs the hermes CLI inside the container kept up by hermes-gateway.service
 # (~/.config/containers/systemd/hermes-gateway.container).

@@ -15,9 +15,10 @@ Hermes runs terminal commands in a separate podman container that sees the curre
 - Do not set `docker_run_as_host_user: true` to avoid `root`. The container's uid 1000 is the host's subordinate uid 100999, not your user. The Docker CLI that Hermes uses also rejects `--userns=keep-id`.
 - The sandbox reaches the host's Nix daemon only through `hermes-nix-daemon.socket`, which strips the trust that the host user has. Do not mount `/nix/var/nix/daemon-socket` instead: a trusted client can turn off the build sandbox and read host files.
 - The gateway holds the podman socket, so code that runs in the gateway process (a plugin, an MCP server) has the full authority of the host user. Only terminal commands are isolated.
-- Hermes can open only directories under `~/Projects`. To add another root, mount it in `hermes-gateway.container` under its host path, and add the same path to `xdg-bin-home/hermes`.
+- Hermes can open only directories under `~/Projects`. To add another root, mount it in `files/hermes-gateway.container` under its host path, and add the same path to `files/hermes`.
+- `hermes-sandbox-image.timer` rebuilds the sandbox image daily from the latest stable nixpkgs. A sandbox that is already running keeps the old image.
 - A linked git worktree has no usable repository in the sandbox, because its `.git` file points outside the mounted directory.
-- The `terminal` and `webapp` settings come from `xdg-config-home/hermes-managed/config.yaml`, which overrides `~/.hermes/config.yaml`. Change them there, then restart the gateway. A backend that the desktop app starts on the host does not read this file.
+- The `terminal` and `webapp` settings come from `files/hermes-managed-config.yaml`, which overrides `~/.hermes/config.yaml`. Change them there, run the playbook, then restart the gateway. A backend that the desktop app starts on the host does not read this file.
 - Before you restart the gateway, close the desktop app. While the gateway is down, the app may start its own backend, which takes port 9120 and outlives the app.
 
 ## Bootstrap
@@ -32,7 +33,7 @@ loopback 바인드라 sign-in gate는 꺼져 있지만(`auth_required: false`), 
 
 #### 1) 호스트에서 토큰 파일 생성
 
-`install.sh`가 `~/.hermes/.webapp-token`이 없을 때만 생성합니다. 새로 생성했다면 gateway를 재시작해야 적용됩니다.
+playbook이 `~/.hermes/.webapp-token`이 없을 때만 생성합니다. 새로 생성했다면 gateway를 재시작해야 적용됩니다.
 
 ```sh
 systemctl --user restart hermes-gateway.service
@@ -83,5 +84,5 @@ HERMES_DESKTOP_REMOTE_TOKEN="$(cat ~/.hermes/.webapp-token)" \
 
 ## 참고
 
-- `hermes webapp --sign-out`은 브라우저 탭 세션만 끊습니다. 이 토큰은 살아 있으니, 노출됐다고 판단되면 토큰 파일을 지우고 `install.sh`를 실행한 뒤 unit을 재시작해 교체하세요.
+- `hermes webapp --sign-out`은 브라우저 탭 세션만 끊습니다. 이 토큰은 살아 있으니, 노출됐다고 판단되면 토큰 파일을 지우고 playbook을 실행한 뒤 unit을 재시작해 교체하세요.
 - 이 토큰은 사실상 셸 권한입니다(에이전트가 `~/.hermes/.env`를 읽고 쓰고 명령을 실행). 채팅에 붙여넣거나 저장소에 커밋하지 마세요.

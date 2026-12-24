@@ -8,6 +8,7 @@
     - user_cli_packages
     - user_gui_packages
     - user_systemd_units
+    - user_hermes
 - name: "ARES: hnjae user"
   hosts: hnjae@ares
   roles:
@@ -17,6 +18,7 @@
     - user_cli_packages
     - user_gui_packages
     - user_systemd_units
+    - user_hermes
 - name: "ERIS: hnjae user"
   hosts: hnjae@eris
   roles:

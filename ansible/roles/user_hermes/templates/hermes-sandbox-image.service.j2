@@ -1,0 +1,17 @@
+# Managed by Ansible.
+
+[Unit]
+Description=Build and load the Hermes sandbox image
+Wants={{ user_env_systemd_import_service_name }}
+After={{ user_env_systemd_import_service_name }}
+
+[Service]
+Type=oneshot
+CPUSchedulingPolicy=batch
+IOSchedulingClass=idle
+ExecCondition={{ user_systemd_base_check_internet_script_path }} --url=https://cache.nixos.org/nix-cache-info --timeout-seconds=900 --interval-seconds=180
+{% if user_systemd_base_has_networkmanager | bool %}
+ExecCondition={{ user_systemd_base_update_network_check_script_path }}
+{% endif %}
+StateDirectory=hermes
+ExecStart={{ user_hermes_sandbox_image_script_path }} {{ user_hermes_sandbox_image_nix_path }}

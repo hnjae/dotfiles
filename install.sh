@@ -61,7 +61,6 @@ main() {
         # Install others:
         install_profile "desktop-linux"
         install_profile "desktop-kde"
-        install_profile "hermes"
         ;;
     hephaestus)
         install_profile "wsl"
