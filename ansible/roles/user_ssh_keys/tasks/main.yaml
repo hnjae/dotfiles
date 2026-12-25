@@ -9,16 +9,12 @@
   no_log: true
   diff: false
   ansible.builtin.copy:
-    content: >-
-      {{ lookup('community.general.onepassword_ssh_key', user_ssh_keys_op_item,
-      vault=user_ssh_keys_op_vault, ssh_format=true) ~ '\n' }}
+    content: "{{ lookup('community.general.onepassword_ssh_key', user_ssh_keys_op_item, vault=user_ssh_keys_op_vault, ssh_format=true) | trim }}\n"
     dest: "{{ user_ssh_keys_dir }}/github"
     mode: "0600"
 - name: Deploy GitHub SSH public key from 1Password
   ansible.builtin.copy:
-    content: >-
-      {{ lookup('community.general.onepassword', user_ssh_keys_op_item,
-      vault=user_ssh_keys_op_vault, field='public key') ~ '\n' }}
+    content: "{{ lookup('community.general.onepassword', user_ssh_keys_op_item, vault=user_ssh_keys_op_vault, field='public key') | trim }}\n"
     dest: "{{ user_ssh_keys_dir }}/github.pub"
     mode: "0644"
 - name: Deploy agent SSH private key from 1Password
@@ -26,15 +22,11 @@
   no_log: true
   diff: false
   ansible.builtin.copy:
-    content: >-
-      {{ lookup('community.general.onepassword_ssh_key', user_ssh_keys_op_agent_item,
-      vault=user_ssh_keys_op_vault, ssh_format=true) ~ '\n' }}
+    content: "{{ lookup('community.general.onepassword_ssh_key', user_ssh_keys_op_agent_item, vault=user_ssh_keys_op_vault, ssh_format=true) | trim }}\n"
     dest: "{{ user_ssh_keys_dir }}/agent"
     mode: "0600"
 - name: Deploy agent SSH public key from 1Password
   ansible.builtin.copy:
-    content: >-
-      {{ lookup('community.general.onepassword', user_ssh_keys_op_agent_item,
-      vault=user_ssh_keys_op_vault, field='public key') ~ '\n' }}
+    content: "{{ lookup('community.general.onepassword', user_ssh_keys_op_agent_item, vault=user_ssh_keys_op_vault, field='public key') | trim }}\n"
     dest: "{{ user_ssh_keys_dir }}/agent.pub"
     mode: "0644"
