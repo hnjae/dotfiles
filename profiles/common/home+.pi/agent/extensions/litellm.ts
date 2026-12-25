@@ -32,6 +32,19 @@ const MODEL_GROUP_INFO_URL = new URL("/model_group/info", BASE_URL).href;
 // Proxy-side single-shot helpers, not models to pick for a coding session.
 const HIDDEN_PREFIX = "local/oneshot-";
 
+// `auto-review.ts` calls it. Fixed instead of read from the proxy, so that a
+// failed model refresh does not leave the review without its model.
+const DECISION_MODEL: ProviderModelConfig = {
+  type: "classifier",
+  id: "local/decision-cheap",
+  name: "local/decision-cheap",
+  api: "openai-decisions",
+  input: ["text"],
+  // The billed rate; the proxy's metadata overstates it (0.042 on 2026-12-25).
+  cost: { input: 0.02, output: 0, cacheRead: 0.02, cacheWrite: 0.02 },
+  contextWindow: 262_144,
+};
+
 const DEFAULT_CONTEXT_WINDOW = 128_000;
 const DEFAULT_MAX_TOKENS = 16_384;
 const EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
@@ -126,7 +139,9 @@ async function fetchModels(key: string, signal: AbortSignal) {
       return undefined;
     }),
   ]);
-  const visible = listed.filter(({ id }) => !id.startsWith(HIDDEN_PREFIX));
+  const visible = listed.filter(
+    ({ id }) => !id.startsWith(HIDDEN_PREFIX) && id !== DECISION_MODEL.id,
+  );
   if (!groups) return visible.map(({ id }) => toModel(id));
 
   // Ids without a chat group (embeddings, rerank, image, audio) are dropped.
@@ -141,7 +156,9 @@ async function fetchModels(key: string, signal: AbortSignal) {
   });
 }
 
-async function refreshModels(context: RefreshContext) {
+async function refreshChatModels(
+  context: RefreshContext,
+): Promise<ChatModel[]> {
   const { credential } = context;
   const key = credential?.type === "api_key" ? credential.key : undefined;
   if (!context.allowNetwork || !key)
@@ -170,6 +187,11 @@ export default function (pi: ExtensionAPI) {
     baseUrl: BASE_URL,
     apiKey: API_KEY,
     api: API,
-    refreshModels,
+    // A subagent session registers the provider but never refreshes it.
+    models: [DECISION_MODEL],
+    refreshModels: async (context) => [
+      ...(await refreshChatModels(context)),
+      DECISION_MODEL,
+    ],
   });
 }
