@@ -1,4 +1,7 @@
 #!/bin/sh
+
+# Managed by Ansible.
+
 set -eu
 
 usage() {
