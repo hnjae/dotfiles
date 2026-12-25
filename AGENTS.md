@@ -35,6 +35,16 @@ Source `lib/sh/log.sh` for the `log` function, `lib/sh/state.sh` for skip-if-unc
 
 A profile justfile owns the checks the root cannot run: those that need the directory's cwd (a tool that reads its config there), its package, or a binary installed for it. A check the root already runs over the same files stays out of the directory. Tag every such recipe `[group('ci')]`, and only recipes without side effects; `just verify` runs each tagged recipe in its own directory, and `just ci` includes it.
 
+## Coding agents
+
+Every coding agent configured here (Claude Code, Codex, OpenCode, pi, Maki, dsh) must meet these requirements. Use the agent's built-in feature when it meets the requirement; otherwise write a hook or plugin. Confirm each one by observing its effect: a setting that is present can still do nothing.
+
+- **Guard**: cc-safety-net checks every shell command and every file path before the tool runs. If cc-safety-net cannot check an agent's file tools, that agent's own guard must deny the same paths as `deny_paths` in the policy.
+- **Sleep**: the system does not suspend while a request or a background command runs, and the lock ends with the work or the agent. Take logind's `sleep` lock in `block` mode: KDE ignored `idle` and `block-weak` (measured 2026-12-25). Where logind is unavailable, do nothing and do not fail.
+- **Notification**: the user is told when a run ends, fails, or waits for an answer. Use a terminal escape sequence only for an agent whose user looks at that terminal; otherwise use D-Bus.
+- **Model access**: models come from the LiteLLM proxy, with the key read from its file under `secrets/litellm/api-keys/`. Claude Code is exempt.
+- **Runtime files**: a directory where the agent writes credentials or state must not be a link into this repository.
+
 ## Agent instructions
 
 `profiles/common/home+.agents/AGENTS.md` holds the rules every coding agent shares; each agent's global instruction file is a symlink to it. Put a rule that only one agent can use in that agent's own native slot for extra instructions, which it loads alongside the shared file (Claude Code: `home+.claude/rules/`), so other agents never receive it. Where an agent has no such slot, use its in-file import; generate a combined file only for an agent that has neither, and only for that agent.
