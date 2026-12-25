@@ -104,6 +104,7 @@ Invoke the skill before the work it covers. If the harness does not offer it, sa
 | --- | --- |
 | `git-commit` | Making any commit, including one you make on your own initiative. It also covers when a commit is due, what to stage, and when to amend. |
 | `pull-request` | Opening or editing a pull request. |
+| `pr-review` | Posting or editing a review, comment, or reply on a pull request. |
 | `writing-docs` | Writing or editing a README, a guide, or a file under `docs/`. |
 | `intent-driven-development` | Any implementation change in a repository that has `docs/spec/` or `docs/architecture/`. |
 | `nix-best-practices` | Writing, editing, or reviewing Nix code. |
