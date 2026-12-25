@@ -10,6 +10,11 @@ set lazy
 _:
     @just --list
 
+# Rewrite model-catalog.json from the models the LiteLLM proxy serves.
+models-update:
+    "{{ justfile_directory() }}/lib/model-catalog.py"
+    biome format --write "{{ justfile_directory() }}/model-catalog.json"
+
 # Rewrite BASE_INSTRUCTIONS.md from the installed codex prompt.
 instructions-update:
     "{{ justfile_directory() }}/lib/base-instructions.py"

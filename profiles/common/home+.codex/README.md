@@ -12,7 +12,7 @@ codex mcp login context7
 
 ## Maintenance
 
-- `model-catalog.json` is maintained by hand. When the default model changes or the proxy gains a model to use here, add an entry whose `slug` is the proxy's model name. A model without an entry still runs, but Codex warns about missing metadata, and the model gets no `apply_patch` tool. Leave `base_instructions` empty, because `model_instructions_file` supplies the prompt.
+- `model-catalog.json` is generated: change `lib/model-catalog.py`, not the file. When the proxy adds, renames, or removes a chat model, or changes its limits or reasoning efforts, run `just models-update` in this directory. The recipe reads the `coding-agents` key file. A model without an entry still runs, but Codex warns about missing metadata, and the model gets no `apply_patch` tool.
 - `BASE_INSTRUCTIONS.md` is generated: change `rewrite` in `lib/base-instructions.py`, not the file. After a Codex upgrade, run `just instructions-update` in this directory.
 
 `codex doctor` checks the provider, the MCP servers, and the configuration. Its `terminal.env` failure on missing `TERMINFO_DIRS` entries is harmless.
