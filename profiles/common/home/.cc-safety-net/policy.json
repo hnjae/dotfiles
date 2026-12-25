@@ -37,6 +37,7 @@
     "enabled": true,
     "overrides": {},
     "deny_paths": [
+      "/media",
       "~/Documents",
       "~/.config/sops",
       "~/.config/secrets",
