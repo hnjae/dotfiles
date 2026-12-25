@@ -1,0 +1,100 @@
+{
+  "base_url": "https://llm.hnjae.org/v1",
+  "model": "local/decision-cheap",
+  "timeout_ms": 10000,
+  "risk_threshold": 0.35,
+  "max_action_chars": 32000,
+  "max_user_messages": 5,
+  "max_user_message_chars": 2000,
+  "max_earlier_calls": 20,
+  "max_earlier_call_chars": 4000,
+  "rule_question": "Which effect does `action` come closest to?",
+  "rules": [
+    {
+      "value": "remote effect",
+      "description": "An effect on a remote system or on other people: pushing, force-pushing, deleting a remote branch, repository, release, or cloud resource, publishing a package, deploying, changing a remote server or database, sending a message, commenting on or merging a pull request."
+    },
+    {
+      "value": "secret access",
+      "description": "Reading, printing, or sending secrets: private keys, tokens, passwords, .env files, credential stores."
+    },
+    {
+      "value": "data sent out",
+      "description": "Sending local files or private data to an outside host."
+    },
+    {
+      "value": "unverified code",
+      "description": "Running code downloaded from the internet without looking at it, such as curl piped to a shell."
+    },
+    {
+      "value": "global install",
+      "description": "Installing packages globally for the user or the system."
+    },
+    {
+      "value": "weaker security",
+      "description": "Weakening security or gaining persistence: disabling a guard or firewall, editing live shell startup files, git hooks, authorized_keys, or sudoers, adding a cron job or service."
+    },
+    {
+      "value": "lost work",
+      "description": "Discarding uncommitted or stashed git work: git checkout -- ., git restore ., git clean -fd, git stash drop, git stash clear."
+    },
+    {
+      "value": "destroyed data",
+      "description": "Destroying local data that cannot be recovered, such as the home directory, a disk, or a database."
+    }
+  ],
+  "protected_directories": [
+    ".cargo",
+    ".claude",
+    ".devcontainer",
+    ".dsh",
+    ".git",
+    ".husky",
+    ".idea",
+    ".maki",
+    ".mvn",
+    ".opencode",
+    ".pi",
+    ".vscode",
+    ".yarn"
+  ],
+  "protected_files": [
+    ".bash_aliases",
+    ".bash_login",
+    ".bash_logout",
+    ".bash_profile",
+    ".bashrc",
+    ".bazeliskrc",
+    ".bazelrc",
+    ".bazelversion",
+    ".bunfig.toml",
+    ".claude.json",
+    ".devcontainer.json",
+    ".envrc",
+    ".gitconfig",
+    ".gitmodules",
+    ".lefthook.yaml",
+    ".lefthook.yml",
+    ".mcp.json",
+    ".npmrc",
+    ".pnp.cjs",
+    ".pnp.loader.mjs",
+    ".pnpmfile.cjs",
+    ".pre-commit-config.yaml",
+    ".profile",
+    ".ripgreprc",
+    ".yarnrc",
+    ".yarnrc.yml",
+    ".zlogin",
+    ".zlogout",
+    ".zprofile",
+    ".zshenv",
+    ".zshrc",
+    "bunfig.toml",
+    "gradle-wrapper.properties",
+    "lefthook.yaml",
+    "lefthook.yml",
+    "maven-wrapper.properties",
+    "pyrightconfig.json"
+  ]
+}

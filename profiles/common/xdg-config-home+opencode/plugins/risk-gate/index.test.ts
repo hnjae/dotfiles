@@ -8,6 +8,7 @@ import { join } from "node:path";
 
 // The host provides these packages at runtime; the reviewed paths need neither.
 mock.module("./rpc", () => ({ RiskGate: {} }));
+process.env.XDG_CONFIG_HOME = join(import.meta.dir, "../../../xdg-config-home");
 const { needsReview } = await import("./index");
 
 let cwd: string;

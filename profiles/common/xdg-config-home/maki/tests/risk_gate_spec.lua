@@ -11,8 +11,26 @@ local case, eq, match = h.case, h.eq, h.match
 local HOME = "/home/user"
 local CWD = "/work"
 
+local function policy()
+  return {
+    base_url = "https://proxy.test/v1",
+    model = "reviewer",
+    timeout_ms = 10000,
+    risk_threshold = 0.35,
+    max_action_chars = 100,
+    max_user_messages = 5,
+    max_user_message_chars = 100,
+    max_earlier_calls = 5,
+    max_earlier_call_chars = 100,
+    rule_question = "Which?",
+    rules = { { value = "lost work", description = "Discarding work." } },
+    protected_directories = { ".git" },
+    protected_files = { ".envrc" },
+  }
+end
+
 -- JSON passes through as Lua tables, so a request body can be read back.
-local function load(probability)
+local function load(probability, files)
   local state = { slots = {}, keys = {}, requests = {}, ui = true, probability = probability }
   local function identity(value)
     return value
@@ -42,8 +60,12 @@ local function load(probability)
       decode = identity,
     },
     fs = {
-      read = function()
-        return "key\n"
+      read = function(path)
+        local name = path:match("/risk%-gate/(.*)$")
+        if not name then
+          return "key\n"
+        end
+        return (files or { ["policy.json"] = policy(), ["instructions.md"] = "Only:\n{{rules}}\n" })[name]
       end,
     },
     fn = {
@@ -152,6 +174,15 @@ for name, break_it in pairs({
     eq(call(state, "bash", BASH), "asked")
   end)
 end
+
+case("asks about every call, edits included, without a usable policy", function()
+  for _, files in ipairs({ {}, { ["policy.json"] = policy(), ["instructions.md"] = "no rules" } }) do
+    local state = load(0.1, files)
+    eq(call(state, "bash", BASH), "asked")
+    eq(call(state, "write", { path = "a.lua", content = "x" }), "asked")
+    eq(call(state, "read", { path = "a.lua" }), "ran")
+  end
+end)
 
 case("keeps the answer of a guard below", function()
   local state = load(0.1)

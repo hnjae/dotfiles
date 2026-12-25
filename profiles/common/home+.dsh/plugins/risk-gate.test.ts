@@ -5,7 +5,9 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { needsReview } from "./risk-gate";
+
+process.env.XDG_CONFIG_HOME = join(import.meta.dir, "../../xdg-config-home");
+const { needsReview } = await import("./risk-gate");
 
 let cwd: string;
 beforeAll(() => {
