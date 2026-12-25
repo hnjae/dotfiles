@@ -42,6 +42,11 @@ self: (deploy `hostname`)
 deploy target *args:
     exec direnv exec . ansible-playbook site.yaml --limit {{ if target =~ '@' { quote(target) } else { quote('*@' + target) } }} {{ args }}
 
+[doc('Deploy secret files from 1Password; extra arguments go to ansible-playbook')]
+[group('ansible-playbook')]
+secrets *args:
+    direnv exec . ansible-playbook secrets.yaml {{ args }}
+
 [doc('Run a specific role via tags')]
 [group('ansible-playbook')]
 tag name:
@@ -72,7 +77,7 @@ lint:
 [doc('Check playbook syntax')]
 [group('ci')]
 syntax-check:
-    direnv exec . ansible-playbook --syntax-check site.yaml
+    direnv exec . ansible-playbook --syntax-check site.yaml secrets.yaml
 
 alias ci := check
 

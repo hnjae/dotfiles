@@ -1,0 +1,6 @@
+---
+user_litellm_key_op_vault: Automation
+# Override per host to give a host its own key.
+user_litellm_key_op_item: litellm-coding-agents
+user_litellm_key_op_field: credential
+user_litellm_key_secrets_dir: "{{ ansible_facts.env.HOME }}/.config/secrets"

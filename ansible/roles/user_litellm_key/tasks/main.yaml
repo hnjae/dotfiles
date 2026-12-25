@@ -1,0 +1,31 @@
+---
+# The lookup returns an empty string for a missing field, and the deploy task
+# hides its own errors, so check the value here first.
+- name: Require the LiteLLM key in 1Password
+  ansible.builtin.assert:
+    that: >-
+      lookup('community.general.onepassword', user_litellm_key_op_item,
+      vault=user_litellm_key_op_vault, field=user_litellm_key_op_field) | trim | length > 0
+    quiet: true
+    fail_msg: >-
+      1Password item {{ user_litellm_key_op_item }} in vault {{ user_litellm_key_op_vault }}
+      has no value in field {{ user_litellm_key_op_field }}.
+- name: Ensure secret directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - "{{ user_litellm_key_secrets_dir }}"
+    - "{{ user_litellm_key_secrets_dir }}/litellm"
+    - "{{ user_litellm_key_secrets_dir }}/litellm/api-keys"
+- name: Deploy the LiteLLM key of the coding agents
+  # The lookup output is the key: keep it out of logs and --diff output.
+  no_log: true
+  diff: false
+  ansible.builtin.copy:
+    content: >-
+      {{ lookup('community.general.onepassword', user_litellm_key_op_item,
+      vault=user_litellm_key_op_vault, field=user_litellm_key_op_field) | trim ~ '\n' }}
+    dest: "{{ user_litellm_key_secrets_dir }}/litellm/api-keys/coding-agents"
+    mode: "0600"

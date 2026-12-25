@@ -1,25 +1,4 @@
 ---
-- name: Check 1Password CLI access for the key lookups
-  # The lookups run on the controller and need a service account token.
-  delegate_to: localhost
-  run_once: true
-  check_mode: false
-  changed_when: false
-  failed_when: false
-  ansible.builtin.command:
-    argv: [op, whoami]
-  register: user_ssh_keys_op_whoami
-- name: Require a working 1Password service account token
-  run_once: true
-  ansible.builtin.assert:
-    that: user_ssh_keys_op_whoami.rc == 0
-    quiet: true
-    fail_msg: >-
-      {{ 'OP_SERVICE_ACCOUNT_TOKEN is not set: put the token in
-      $XDG_CONFIG_HOME/secrets/1password/service-accounts/dotfiles or export it.'
-      if (lookup('ansible.builtin.env', 'OP_SERVICE_ACCOUNT_TOKEN') | length) == 0 else
-      'op whoami failed with the token set: ' ~ (user_ssh_keys_op_whoami.stderr | trim)
-      ~ ' (on WSL, check that the op wrapper forwards the token through WSLENV).' }}
 - name: Ensure .ssh directory exists
   ansible.builtin.file:
     path: "{{ user_ssh_keys_dir }}"

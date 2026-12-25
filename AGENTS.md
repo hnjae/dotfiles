@@ -23,7 +23,7 @@ A secret that a tool needs as a file lives outside the repository at `$XDG_CONFI
 
 - `<service>` is the provider, `<kind>` the credential type in the plural, and `<name>` the scope the credential grants (its purpose), not a person or host, so several credentials of one kind never collide.
 - Directories are `0700` and files `0600`. A file holds only the value; readers strip trailing whitespace.
-- Nothing under `profiles/` or `ansible/` creates, copies, or links these files.
+- Only the `ansible/secrets.yaml` playbook deploys these files, with values it reads from 1Password at run time. Nothing under `profiles/`, and no role in `ansible/site.yaml`, creates, copies, or links them.
 
 ## Install scripts
 

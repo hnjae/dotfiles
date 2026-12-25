@@ -1,0 +1,3 @@
+---
+dependencies:
+  - role: op_service_account
