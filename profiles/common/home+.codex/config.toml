@@ -81,13 +81,13 @@ approval_mode = "approve"
 [mcp_servers.semble]
 command = "semble-mcp"
 
-[marketplaces.cc-marketplace]
-source_type = "git"
-source = "https://github.com/kenryu42/cc-marketplace.git"
-ref = "6a6b0a9f4b86d2b8230a1d06872fdd61dcace990"
+# Not the cc-safety-net plugin: Codex pins a plugin's file contents, so every
+# plugin update voids the approval, and an unapproved hook lets the command run.
+[[hooks.PreToolUse]]
 
-[plugins."cc-safety-net@cc-marketplace"]
-enabled = true
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "cc-safety-net hook --codex"
 
 #########
 # STATE #
@@ -95,9 +95,8 @@ enabled = true
 
 [hooks.state]
 
-[hooks.state."cc-safety-net@cc-marketplace:hooks/codex.json:pre_tool_use:0:0"]
-trusted_hash = "sha256:5174e0a51d30e5607ceaa390f6be6d5bf3487b570b8d42fbe70b2f8b40f16aa2"
-trusted_content_hash = "sha256:a8216372ac6e68d1cf5bcb5333ce326f863bcaed323663e3843670e3aa63700c"
+[hooks.state."/home/hnjae/.codex/config.toml:pre_tool_use:0:0"]
+trusted_hash = "sha256:1aa303d89c3c337650c6d9617ed461a06476eca0fea2fe51b380aff3b99022d3"
 
 [projects."/home/hnjae/.local/share/dotfiles"]
 trust_level = "trusted"
