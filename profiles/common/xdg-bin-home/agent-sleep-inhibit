@@ -1,0 +1,106 @@
+#!/bin/sh
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+# Keep the system awake while a coding agent works. Claude Code and Codex call
+# it from their hooks, with the hook JSON on stdin.
+# Usage: agent-sleep-inhibit start|stop <agent name>
+#
+# The lock is logind's D-Bus `Inhibit`, taken through systemd-inhibit because it
+# lasts only while its caller keeps a file descriptor open, and a hook exits.
+# Without systemd-inhibit or a reachable logind, this does nothing.
+
+set -eu
+
+action="${1:?start or stop}"
+name="${2:?agent name}"
+
+for tool in jq setsid systemd-inhibit; do
+    command -v "$tool" >/dev/null 2>&1 || exit 0
+done
+
+input="$(cat)"
+session_id="$(printf '%s' "$input" | jq -r '.session_id // empty')"
+[ "$session_id" != "" ] || exit 0
+
+pid_file="${XDG_RUNTIME_DIR:-/tmp}/agent-sleep-inhibit.$session_id"
+
+# Agents run a hook through zero or more shells.
+agent_pid() {
+    pid="$PPID"
+    while :; do
+        case "$(ps -o comm= -p "$pid")" in
+        sh | bash | dash | zsh) pid="$(ps -o ppid= -p "$pid" | tr -d ' ')" ;;
+        *) break ;;
+        esac
+    done
+    printf '%s' "$pid"
+}
+
+release() {
+    [ -f "$pid_file" ] || return 0
+    holder="$(cat "$pid_file")"
+    rm -f "$pid_file"
+    # The file outlives a holder that ended by itself, so its pid can be reused.
+    case "$(ps -o args= -p "$holder" 2>/dev/null)" in
+    *systemd-inhibit*) ;;
+    *) return 0 ;;
+    esac
+    # The holder leads its own process group: systemd-inhibit forks its command
+    # instead of replacing itself, so both must be signalled.
+    kill -- "-$holder" 2>/dev/null || true
+}
+
+# Hold the lock for as long as the given command runs.
+#
+# `sleep`, not `idle`: KDE suspends without asking logind about idle locks, and
+# the screen may still blank. `block`, not `block-weak`: logind ignores a weak
+# lock when the same user asks for the suspend, which is what a desktop does.
+hold() {
+    release
+    # shellcheck disable=SC2016  # $$ and $1 must expand in the inner shell
+    setsid -f sh -c '
+        echo $$ >"$1"
+        name="$2"
+        shift 2
+        exec systemd-inhibit --no-ask-password --what=sleep --mode=block \
+            --who="$name" --why="$name is working" "$@"
+    ' sh "$pid_file" "$name" "$@" >/dev/null 2>&1 </dev/null
+}
+
+case "$action" in
+start)
+    # A Codex subagent submits prompts under its root's session but never fires
+    # Stop, so its lock would outlive the root's turn.
+    if printf '%s' "$input" | jq -e '.agent_id' >/dev/null 2>&1; then
+        exit 0
+    fi
+    # Ends with the agent, so a crash that skips `stop` cannot leak the lock.
+    hold tail --pid="$(agent_pid)" -f /dev/null
+    ;;
+stop)
+    # Claude Code: a turn can end while background tasks still run; their
+    # completion wakes the session later and ends in another `stop`.
+    if printf '%s' "$input" |
+        jq -e '(.background_tasks // []) | length > 0' >/dev/null 2>&1; then
+        exit 0
+    fi
+
+    # Codex: no hook reports background terminals, but every command it starts
+    # carries its thread id.
+    if pgrep --env "CODEX_THREAD_ID=$session_id" >/dev/null 2>&1; then
+        # shellcheck disable=SC2016  # $1 must expand in the inner shell
+        hold env -u CODEX_THREAD_ID sh -c '
+            while pgrep --env "CODEX_THREAD_ID=$1" >/dev/null; do sleep 5; done
+        ' sh "$session_id"
+        exit 0
+    fi
+
+    release
+    ;;
+*)
+    echo "agent-sleep-inhibit: unknown action: $action" >&2
+    exit 1
+    ;;
+esac

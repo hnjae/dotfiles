@@ -26,9 +26,6 @@ screen_reader_detection_done = true
 theme = "base16-256"
 show_tooltips = true
 
-[features]
-prevent_idle_sleep = true
-
 [shell_environment_policy]
 inherit = "core"
 set = { DEVENV_TUI = "false" }
@@ -89,6 +86,35 @@ command = "semble-mcp"
 type = "command"
 command = "cc-safety-net hook --codex"
 
+# Not `prevent_idle_sleep`: it takes an idle lock, which KDE ignores.
+[[hooks.UserPromptSubmit]]
+
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = '"$HOME/.local/bin/agent-sleep-inhibit" start Codex'
+timeout = 10
+
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = '"$HOME/.local/bin/agent-sleep-inhibit" stop Codex'
+timeout = 10
+
+[[hooks.Interrupt]]
+
+[[hooks.Interrupt.hooks]]
+type = "command"
+command = '"$HOME/.local/bin/agent-sleep-inhibit" stop Codex'
+timeout = 10
+
+[[hooks.SessionEnd]]
+
+[[hooks.SessionEnd.hooks]]
+type = "command"
+command = '"$HOME/.local/bin/agent-sleep-inhibit" stop Codex'
+timeout = 10
+
 #########
 # STATE #
 #########
@@ -97,6 +123,18 @@ command = "cc-safety-net hook --codex"
 
 [hooks.state."/home/hnjae/.codex/config.toml:pre_tool_use:0:0"]
 trusted_hash = "sha256:1aa303d89c3c337650c6d9617ed461a06476eca0fea2fe51b380aff3b99022d3"
+
+[hooks.state."/home/hnjae/.codex/config.toml:session_end:0:0"]
+trusted_hash = "sha256:dc098fbad700f55cdac249e075ccf9325d73646bb0db52fa373cdf35583d7023"
+
+[hooks.state."/home/hnjae/.codex/config.toml:user_prompt_submit:0:0"]
+trusted_hash = "sha256:6a11cfbc4681a84ae3e66f539794a7ff82e4148cb7c9eafa3960ed1fcbb0741a"
+
+[hooks.state."/home/hnjae/.codex/config.toml:stop:0:0"]
+trusted_hash = "sha256:23d1f58380283235e0b86d253ce18ee4c601d1dcdf48e0744502e80dbd9d8146"
+
+[hooks.state."/home/hnjae/.codex/config.toml:interrupt:0:0"]
+trusted_hash = "sha256:732f7bd66ac214ca7ecadee7627327e6e63fe58cda703dc6752044ac268ef964"
 
 [projects."/home/hnjae/.local/share/dotfiles"]
 trust_level = "trusted"

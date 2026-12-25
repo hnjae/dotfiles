@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$HOME/.claude/hooks/sleep-inhibit.sh\" start",
+            "command": "\"$HOME/.local/bin/agent-sleep-inhibit\" start \"Claude Code\"",
             "timeout": 10
           }
         ]
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$HOME/.claude/hooks/sleep-inhibit.sh\" stop",
+            "command": "\"$HOME/.local/bin/agent-sleep-inhibit\" stop \"Claude Code\"",
             "timeout": 10
           }
         ]
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$HOME/.claude/hooks/sleep-inhibit.sh\" stop",
+            "command": "\"$HOME/.local/bin/agent-sleep-inhibit\" stop \"Claude Code\"",
             "timeout": 10
           }
         ]
@@ -54,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$HOME/.claude/hooks/sleep-inhibit.sh\" stop",
+            "command": "\"$HOME/.local/bin/agent-sleep-inhibit\" stop \"Claude Code\"",
             "timeout": 10
           }
         ]
