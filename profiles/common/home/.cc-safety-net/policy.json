@@ -31,7 +31,7 @@
       "git.tag-delete": "off",
       "git.worktree-remove-force": "off"
     },
-    "allow_paths": ["~/.cache/claude"]
+    "allow_paths": ["~/.cache"]
   },
   "secret_protection": {
     "enabled": true,
