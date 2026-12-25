@@ -1,0 +1,37 @@
+---
+# The lookup returns an empty string for a missing field, and the deploy task
+# hides its own errors, so check the value here first.
+- name: Require the LiteLLM keys in 1Password
+  ansible.builtin.assert:
+    that: >-
+      lookup('community.general.onepassword', item.value,
+      vault=user_litellm_keys_op_vault, field=user_litellm_keys_op_field) | trim | length > 0
+    quiet: true
+    fail_msg: >-
+      1Password item {{ item.value }} in vault {{ user_litellm_keys_op_vault }}
+      has no value in field {{ user_litellm_keys_op_field }}.
+  loop: "{{ user_litellm_keys_op_items | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+- name: Ensure secret directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - "{{ user_litellm_keys_secrets_dir }}"
+    - "{{ user_litellm_keys_secrets_dir }}/litellm"
+    - "{{ user_litellm_keys_secrets_dir }}/litellm/api-keys"
+- name: Deploy the LiteLLM keys
+  # The lookup output is a key: keep it out of logs and --diff output.
+  no_log: true
+  diff: false
+  ansible.builtin.copy:
+    # Ansible keeps a backslash inside a Jinja string literal, so '\n' there
+    # would end the file with those two characters.
+    content: "{{ lookup('community.general.onepassword', item.value, vault=user_litellm_keys_op_vault, field=user_litellm_keys_op_field) | trim }}\n"
+    dest: "{{ user_litellm_keys_secrets_dir }}/litellm/api-keys/{{ item.key }}"
+    mode: "0600"
+  loop: "{{ user_litellm_keys_op_items | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"

@@ -1,0 +1,8 @@
+---
+user_litellm_keys_op_vault: Automation
+user_litellm_keys_op_field: credential
+# Key file name: 1Password item. Override per host to give a host its own keys.
+user_litellm_keys_op_items:
+  coding-agents: litellm-coding-agents
+  oneshot: litellm-oneshot
+user_litellm_keys_secrets_dir: "{{ ansible_facts.env.HOME }}/.config/secrets"
