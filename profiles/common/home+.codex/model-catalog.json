@@ -2,16 +2,23 @@
   "models": [
     {
       "slug": "deepseek/deepseek-v4.1-flash-1214",
-      "display_name": "DeepSeek V4.1 Flash 1214",
-      "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+      "display_name": "deepseek/deepseek-v4.1-flash-1214",
       "supported_reasoning_levels": [
         {
           "effort": "low",
           "description": "Minimize reasoning compute for simpler tasks"
         },
         {
+          "effort": "medium",
+          "description": "Balance reasoning quality with token usage and latency"
+        },
+        {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
+        },
+        {
+          "effort": "xhigh",
+          "description": "Extra reasoning depth for complex problems"
         },
         {
           "effort": "max",
@@ -21,10 +28,9 @@
       "shell_type": "shell_command",
       "visibility": "list",
       "supported_in_api": true,
-      "priority": 100,
+      "priority": 0,
       "support_verbosity": false,
-      "input_modalities": ["text", "image"],
-      "context_window": 1048576,
+      "input_modalities": ["text"],
       "truncation_policy": {
         "mode": "tokens",
         "limit": 10000
@@ -32,20 +38,69 @@
       "experimental_supported_tools": [],
       "apply_patch_tool_type": "freeform",
       "base_instructions": "",
-      "default_reasoning_level": "high"
+      "default_reasoning_level": "high",
+      "context_window": 1000000
+    },
+    {
+      "slug": "deepseek/deepseek-v4.1-flash-1214-fast",
+      "display_name": "deepseek/deepseek-v4.1-flash-1214-fast",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Minimize reasoning compute for simpler tasks"
+        },
+        {
+          "effort": "medium",
+          "description": "Balance reasoning quality with token usage and latency"
+        },
+        {
+          "effort": "high",
+          "description": "Greater reasoning depth for complex problems"
+        },
+        {
+          "effort": "xhigh",
+          "description": "Extra reasoning depth for complex problems"
+        },
+        {
+          "effort": "max",
+          "description": "Maximum reasoning depth"
+        }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 1,
+      "support_verbosity": false,
+      "input_modalities": ["text"],
+      "truncation_policy": {
+        "mode": "tokens",
+        "limit": 10000
+      },
+      "experimental_supported_tools": [],
+      "apply_patch_tool_type": "freeform",
+      "base_instructions": "",
+      "default_reasoning_level": "high",
+      "context_window": 1048576
     },
     {
       "slug": "z-ai/glm-5.3-flash",
-      "display_name": "GLM 5.3 Flash",
-      "description": "Z.ai's flash model for coding and agent loops",
+      "display_name": "z-ai/glm-5.3-flash",
       "supported_reasoning_levels": [
         {
           "effort": "low",
           "description": "Minimize reasoning compute for simpler tasks"
         },
         {
+          "effort": "medium",
+          "description": "Balance reasoning quality with token usage and latency"
+        },
+        {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
+        },
+        {
+          "effort": "xhigh",
+          "description": "Extra reasoning depth for complex problems"
         },
         {
           "effort": "max",
@@ -55,10 +110,9 @@
       "shell_type": "shell_command",
       "visibility": "list",
       "supported_in_api": true,
-      "priority": 200,
+      "priority": 2,
       "support_verbosity": false,
-      "input_modalities": ["text", "image"],
-      "context_window": 1048576,
+      "input_modalities": ["text"],
       "truncation_policy": {
         "mode": "tokens",
         "limit": 10000
@@ -66,7 +120,8 @@
       "experimental_supported_tools": [],
       "apply_patch_tool_type": "freeform",
       "base_instructions": "",
-      "default_reasoning_level": "high"
+      "default_reasoning_level": "high",
+      "context_window": 1048576
     }
   ]
 }
