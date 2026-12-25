@@ -21,8 +21,11 @@
   },
   "animations": true,
   "keybinds": {
-    "session.first": "",
-    "session.last": "",
+    "session.first": "ctrl+home",
+    "session.last": "ctrl+end",
+    "session.verbosity.cycle": "ctrl+o",
+    "open.menu": "none",
+    "model.list": "<leader>m,alt+p",
     "prompt.editor": "ctrl+g",
     "input.select.up": "none",
     "input.select.down": "none",

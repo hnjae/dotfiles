@@ -26,6 +26,14 @@ screen_reader_detection_done = true
 theme = "base16-256"
 show_tooltips = true
 
+# Claude Code and Antigravity expand details with Ctrl+O.
+[tui.keymap.global]
+open_transcript = "ctrl-o"
+copy = "alt-c"
+
+[tui.keymap.pager]
+close_transcript = "ctrl-o"
+
 [shell_environment_policy]
 inherit = "core"
 set = { DEVENV_TUI = "false" }
