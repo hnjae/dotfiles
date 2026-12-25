@@ -10,12 +10,12 @@
 #
 # The staged patch is truncated at GIT_COMMIT_LLM_DIFF_LIMIT bytes (default
 # 60000, about 15k tokens). GIT_COMMIT_LLM_MODEL selects the model. Setting
-# GIT_COMMIT_LLM_API_KEY skips the `op read` lookup.
+# GIT_COMMIT_LLM_API_KEY overrides the key file.
 
 set -euo pipefail
 
 readonly endpoint='https://llm.hnjae.org/v1/chat/completions'
-readonly key_ref="op://Personal/xajuz6diefonoxh2g5grt6r3yu/credential"
+readonly key_file="${XDG_CONFIG_HOME:-$HOME/.config}/secrets/litellm/api-keys/oneshot"
 readonly default_model='local/oneshot-cheap'
 readonly default_diff_limit=60000
 
@@ -239,7 +239,7 @@ main() {
 
     key=${GIT_COMMIT_LLM_API_KEY-}
     if [[ -z $key ]]; then
-        key=$(op read "$key_ref") || die "cannot read the API key with 'op read'"
+        key=$(<"$key_file") || die "cannot read the API key from $key_file"
     fi
     [[ -n $key ]] || die 'the API key is empty'
 

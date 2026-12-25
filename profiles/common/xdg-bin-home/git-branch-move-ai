@@ -11,7 +11,7 @@
 #
 # The log is truncated at GIT_BRANCH_LLM_LOG_LIMIT bytes (default 30000).
 # GIT_BRANCH_LLM_MODEL selects the model. GIT_BRANCH_LLM_API_KEY, or
-# GIT_COMMIT_LLM_API_KEY, skips the `op read` lookup.
+# GIT_COMMIT_LLM_API_KEY, overrides the key file.
 #
 # A branch that is already pushed is not renamed locally: the script prints the
 # local rename and the remote rename commands instead, because deleting the
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 readonly endpoint='https://llm.hnjae.org/v1/chat/completions'
-readonly key_ref='op://Personal/xajuz6diefonoxh2g5grt6r3yu/credential'
+readonly key_file="${XDG_CONFIG_HOME:-$HOME/.config}/secrets/litellm/api-keys/oneshot"
 readonly default_model='z-ai/glm-5.3-flash'
 readonly default_log_limit=30000
 
@@ -221,7 +221,7 @@ main() {
 
     key=${GIT_BRANCH_LLM_API_KEY:-${GIT_COMMIT_LLM_API_KEY:-}}
     if [[ -z $key ]]; then
-        key=$(op read "$key_ref") || die "cannot read the API key with 'op read'"
+        key=$(<"$key_file") || die "cannot read the API key from $key_file"
     fi
     [[ -n $key ]] || die 'the LiteLLM API key is empty'
 

@@ -11,7 +11,7 @@ return {
     local code_prompt =
       [[You are a code editor AI that modifies, optimizes, or fixes code snippets. When given code, respond with only the edited version without explanations, comments, or additional text.]]
 
-    local function openrouter_adapter(model, extra)
+    local function litellm_adapter(model, extra)
       return function()
         local schema = {
           model = {
@@ -24,10 +24,10 @@ return {
         end
 
         return require("codecompanion.adapters").extend("openai_compatible", {
-          formatted_name = "OpenRouter",
+          formatted_name = "LiteLLM",
           env = {
-            api_key = "cmd:op read op://Personal/h6mnkqwoqnlvd3p5pfzlwdof4a/credential",
-            url = "https://openrouter.ai/api",
+            api_key = 'cmd:cat "${XDG_CONFIG_HOME:-$HOME/.config}/secrets/litellm/api-keys/oneshot"',
+            url = "https://llm.hnjae.org",
             chat_url = "/v1/chat/completions",
             models_endpoint = "/v1/models",
           },
@@ -42,7 +42,7 @@ return {
         description = description,
         opts = {
           alias = alias,
-          adapter = { name = "openrouter_language" },
+          adapter = { name = "litellm_language" },
           auto_submit = true,
           modes = { "v" },
           placement = placement,
@@ -67,7 +67,7 @@ return {
           opts = {
             show_model_choices = false,
           },
-          openrouter_chat = openrouter_adapter("deepseek/deepseek-v4.1-flash", {
+          litellm_chat = litellm_adapter("deepseek/deepseek-v4.1-flash-1214", {
             think = {
               mapping = "parameters",
               type = "boolean",
@@ -75,7 +75,7 @@ return {
             },
           }),
 
-          openrouter_light_think = openrouter_adapter("deepseek/deepseek-v4.1-flash", {
+          litellm_light_think = litellm_adapter("deepseek/deepseek-v4.1-flash-1214", {
             think = {
               mapping = "parameters",
               type = "boolean",
@@ -83,7 +83,7 @@ return {
             },
           }),
 
-          openrouter_light = openrouter_adapter("deepseek/deepseek-v4.1-flash", {
+          litellm_light = litellm_adapter("deepseek/deepseek-v4.1-flash-1214", {
             think = {
               mapping = "parameters",
               type = "boolean",
@@ -91,7 +91,7 @@ return {
             },
           }),
 
-          openrouter_language = openrouter_adapter("deepseek/deepseek-v4.1-flash", {
+          litellm_language = litellm_adapter("deepseek/deepseek-v4.1-flash-1214", {
             think = {
               mapping = "parameters",
               type = "boolean",
@@ -102,13 +102,13 @@ return {
       },
       interactions = {
         chat = {
-          adapter = "openrouter_chat",
+          adapter = "litellm_chat",
         },
         inline = {
-          adapter = "openrouter_light_think",
+          adapter = "litellm_light_think",
         },
         cmd = {
-          adapter = "openrouter_light",
+          adapter = "litellm_light",
         },
       },
       prompt_library = {
@@ -133,7 +133,7 @@ ${context.code}
           description = "Generate a conventional commit message from staged changes",
           opts = {
             alias = "generate_commit",
-            adapter = { name = "openrouter_light" },
+            adapter = { name = "litellm_light" },
             auto_submit = true,
             placement = "add",
             stop_context_insertion = true,
@@ -227,7 +227,7 @@ ${context.code}
           description = "Generate table-driven unit tests for the selected code",
           opts = {
             alias = "unit_tests",
-            adapter = { name = "openrouter_light_think" },
+            adapter = { name = "litellm_light_think" },
             auto_submit = true,
             modes = { "v" },
             placement = "new",
