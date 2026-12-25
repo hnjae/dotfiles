@@ -169,5 +169,5 @@ skills = ["find-skills"]
 repo = "michael-denyer/pstack-claude"
 hash = "e7a33843782be4657b28b1207c24a51cb722d96e"
 path = "plugins/pstack/skills"
-agents = ["maki", "claude", "opencode"]
+agents = "*"
 skills = "*"
