@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
-  "plugins": ["./plugins/cc-style"],
+  "plugins": ["./plugins/cc-style", "./plugins/auto-review"],
   "theme": {
     "name": "kanagawa",
     "mode": "system"
@@ -26,6 +26,7 @@
     "prompt.editor": "ctrl+g",
     "input.select.up": "none",
     "input.select.down": "none",
+    "agent.cycle": "alt+m",
     "variant.cycle": "shift+down",
     "variant.list": "shift+up"
   },
