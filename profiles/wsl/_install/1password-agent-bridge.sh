@@ -10,7 +10,7 @@ dotfiles_root="$(cd -- "$(dirname -- "$0")/../../.." && pwd -P)"
 . "$dotfiles_root/lib/sh/log.sh"
 
 unit=1password-agent.socket
-link="$HOME/.local/libexec/npiperelay.exe"
+link="$HOME/.local/libexec/dotfiles/wsl/npiperelay.exe"
 
 if [ "${WSL_DISTRO_NAME:-}" = "" ]; then
     log INFO "Not running in WSL; skipping"

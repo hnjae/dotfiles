@@ -14,6 +14,7 @@
     - "{{ user_env_xdg_config_home }}/hermes-managed"
     - "{{ user_env_xdg_config_home }}/containers/systemd"
     - "{{ user_hermes_systemd_user_dir }}"
+    - "{{ user_hermes_libexec_dir }}"
 - name: Deploy Hermes CLI wrapper
   ansible.builtin.copy:
     src: hermes

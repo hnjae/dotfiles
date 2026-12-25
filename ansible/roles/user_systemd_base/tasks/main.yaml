@@ -6,7 +6,7 @@
 - name: Require user_env variables
   ansible.builtin.assert:
     that:
-      - user_env_libexec_home is defined
+      - user_env_dotfiles_libexec_home is defined
     fail_msg: user_systemd_base requires user_env to run first
 - name: Gather service facts when unavailable
   when: ansible_facts.services is not defined

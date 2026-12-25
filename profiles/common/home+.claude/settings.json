@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.local/bin/agent-sleep-inhibit\" start \"Claude Code\"",
+            "command": "\"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit\" start \"Claude Code\"",
             "timeout": 10
           }
         ]
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.local/bin/agent-sleep-inhibit\" stop \"Claude Code\"",
+            "command": "\"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit\" stop \"Claude Code\"",
             "timeout": 10
           }
         ]
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.local/bin/agent-sleep-inhibit\" stop \"Claude Code\"",
+            "command": "\"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit\" stop \"Claude Code\"",
             "timeout": 10
           }
         ]
@@ -54,7 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.local/bin/agent-sleep-inhibit\" stop \"Claude Code\"",
+            "command": "\"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit\" stop \"Claude Code\"",
             "timeout": 10
           }
         ]

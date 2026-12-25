@@ -14,4 +14,4 @@ user_dotfiles_update_check_url: https://github.com/hnjae/dotfiles
 user_dotfiles_update_internet_check_timeout_seconds: 900
 user_dotfiles_update_internet_check_interval_seconds: 180
 user_dotfiles_update_script_path: >-
-  {{ user_systemd_base_libexec_dir }}/dotfiles-update.sh
+  {{ user_env_dotfiles_libexec_home }}/user_dotfiles/dotfiles-update.sh

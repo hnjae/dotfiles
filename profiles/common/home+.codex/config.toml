@@ -91,28 +91,28 @@ command = "cc-safety-net hook --codex"
 
 [[hooks.UserPromptSubmit.hooks]]
 type = "command"
-command = '"$HOME/.local/bin/agent-sleep-inhibit" start Codex'
+command = '"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit" start Codex'
 timeout = 10
 
 [[hooks.Stop]]
 
 [[hooks.Stop.hooks]]
 type = "command"
-command = '"$HOME/.local/bin/agent-sleep-inhibit" stop Codex'
+command = '"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit" stop Codex'
 timeout = 10
 
 [[hooks.Interrupt]]
 
 [[hooks.Interrupt.hooks]]
 type = "command"
-command = '"$HOME/.local/bin/agent-sleep-inhibit" stop Codex'
+command = '"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit" stop Codex'
 timeout = 3
 
 [[hooks.SessionEnd]]
 
 [[hooks.SessionEnd.hooks]]
 type = "command"
-command = '"$HOME/.local/bin/agent-sleep-inhibit" stop Codex'
+command = '"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit" stop Codex'
 timeout = 3
 
 #########
@@ -125,16 +125,16 @@ timeout = 3
 trusted_hash = "sha256:1aa303d89c3c337650c6d9617ed461a06476eca0fea2fe51b380aff3b99022d3"
 
 [hooks.state."/home/hnjae/.codex/config.toml:session_end:0:0"]
-trusted_hash = "sha256:dc098fbad700f55cdac249e075ccf9325d73646bb0db52fa373cdf35583d7023"
+trusted_hash = "sha256:cb604f99dc66a159cdec2db6a536c581b0dc515ff23233c63894df54e1738d3e"
 
 [hooks.state."/home/hnjae/.codex/config.toml:user_prompt_submit:0:0"]
-trusted_hash = "sha256:6a11cfbc4681a84ae3e66f539794a7ff82e4148cb7c9eafa3960ed1fcbb0741a"
+trusted_hash = "sha256:bbdb9ecb0712e5568cd0e8b430363613b1cd5face777b7b2c08a363cb91453d1"
 
 [hooks.state."/home/hnjae/.codex/config.toml:stop:0:0"]
-trusted_hash = "sha256:23d1f58380283235e0b86d253ce18ee4c601d1dcdf48e0744502e80dbd9d8146"
+trusted_hash = "sha256:b5904eba50c27a80b2e763e816c71c61f6b5d20706a4b02d8c4eb1208767b8eb"
 
 [hooks.state."/home/hnjae/.codex/config.toml:interrupt:0:0"]
-trusted_hash = "sha256:732f7bd66ac214ca7ecadee7627327e6e63fe58cda703dc6752044ac268ef964"
+trusted_hash = "sha256:b31e089adc58943f78ccba265de9ca7692939639ec7e9c970e7dc3f7155cb079"
 
 [projects."/home/hnjae/.local/share/dotfiles"]
 trust_level = "trusted"

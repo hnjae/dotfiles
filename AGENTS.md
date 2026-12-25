@@ -11,6 +11,13 @@ Under `profiles/<profile>/`, a link source is named `<anchor>[+<subpath>][@<mode
 - `@seed` copies once. `@sync` copies on every install and wins over the target when content or mode differs; it never deletes target-only files. Below the anchor, synced files are `0600` (`0755` for `xdg-bin-home`) and directories are `0700`; use it only when the target must be a real file or directory, such as ai-jail's trusted config. A directory starting with `_` is not a link source (`_install` holds scripts run by `install.conf.yaml`).
 - Give a target its own link source only when the target must stay a real directory because programs write runtime files into it (`xdg-data-home+agent-skills+store/` → `~/.local/share/agent-skills/store/`, where `agent-skills.py restore` installs third-party skills). Otherwise put the directory under its anchor so the whole directory is one symlink (`xdg-config-home/nvim/` → `~/.config/nvim`).
 
+## Helper programs
+
+A program that only hooks, units, or other programs run goes in `~/.local/libexec/dotfiles/<owner>/`, not in `~/.local/bin`, which holds the commands the user types.
+
+- `<owner>` is the name of the Ansible role or the profile that installs the file, spelled as in the repository (`user_hermes`, `common`). Only that owner writes to the directory; any other role or profile may run a program in it.
+- A profile ships its helpers in `profiles/<profile>/home+.local+libexec+dotfiles/<profile>/`, so its directory is one symlink. A role builds its directory path from `user_env_dotfiles_libexec_home` and creates the directory itself.
+
 ## Ansible
 
 `ansible/` manages the hosts in `ansible/inventory/hosts.yaml` from a control node; `install.sh` never runs it. Its own rules are in `ansible/AGENTS.md`.

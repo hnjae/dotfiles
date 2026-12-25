@@ -1,5 +1,6 @@
 ---
 user_systemd_units_systemd_user_dir: "{{ user_env_xdg_config_home }}/systemd/user"
+user_systemd_units_libexec_dir: "{{ user_env_dotfiles_libexec_home }}/user_systemd_units"
 user_systemd_units_flatpak_auto_update_enabled: true
 user_systemd_units_flatpak_auto_update_on_calendar: daily
 user_systemd_units_flatpak_auto_update_randomized_delay_sec: 12m
@@ -55,7 +56,7 @@ user_systemd_units_nix_profile_wide_upgrade_persistent: true
 user_systemd_units_nix_profile_wide_upgrade_check_url: https://cache.nixos.org/nix-cache-info
 user_systemd_units_nix_profile_wide_upgrade_internet_check_timeout_seconds: 900
 user_systemd_units_nix_profile_wide_upgrade_internet_check_interval_seconds: 180
-user_systemd_units_nix_profile_upgrade_script_path: "{{ user_systemd_base_libexec_dir }}/nix-profile-upgrade.nu"
+user_systemd_units_nix_profile_upgrade_script_path: "{{ user_systemd_units_libexec_dir }}/nix-profile-upgrade.nu"
 user_systemd_units_nix_profile_wipe_history_enabled: true
 # user_systemd_units_nix_profile_wipe_history_on_calendar: Tue,Thu,Sat,Sun *-*-* 04:00:00
 user_systemd_units_nix_profile_wipe_history_on_calendar: "*-*-* 04:00:00"
@@ -65,4 +66,4 @@ user_systemd_units_devenv_gc_enabled: true
 user_systemd_units_devenv_gc_on_calendar: daily
 user_systemd_units_devenv_gc_persistent: true
 user_systemd_units_devenv_gc_cache_namespace: dotfiles/devenv-gc
-user_systemd_units_devenv_gc_script_path: "{{ user_systemd_base_libexec_dir }}/devenv-gc.sh"
+user_systemd_units_devenv_gc_script_path: "{{ user_systemd_units_libexec_dir }}/devenv-gc.sh"

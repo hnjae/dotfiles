@@ -29,6 +29,9 @@
     ~/.local/bin:
       glob: true
       path: xdg-bin-home/*
+    ~/.local/libexec/dotfiles:
+      glob: true
+      path: home+.local+libexec+dotfiles/*
     ~/.zshenv:
       path: ~/.config/zsh/.zshenv
     ~/.claude:

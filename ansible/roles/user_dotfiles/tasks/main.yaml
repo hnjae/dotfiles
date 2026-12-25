@@ -10,6 +10,7 @@
       - user_env_xdg_config_home is defined
       - user_env_xdg_data_home is defined
       - user_env_xdg_state_home is defined
+      - user_env_dotfiles_libexec_home is defined
     fail_msg: user_dotfiles requires user_env to run first
 - name: Ensure dotfiles directories exist
   ansible.builtin.file:
