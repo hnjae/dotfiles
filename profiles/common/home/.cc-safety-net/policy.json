@@ -37,6 +37,7 @@
     "enabled": true,
     "overrides": {},
     "deny_paths": [
+      "~/Documents",
       "~/.config/sops",
       "~/.config/secrets",
       "~/.cloudflared/",

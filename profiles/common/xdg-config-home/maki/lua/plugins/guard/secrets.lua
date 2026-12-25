@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 -- SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
--- Block access to secret paths from every tool call.
+-- Block access to secret and personal paths from every tool call.
 --
 -- `read` and friends never declare a permission scope, so permissions.toml
 -- cannot gate them. A `tool.*.input` layer runs before the call, so it
@@ -30,6 +30,8 @@ local PROTECTED_DIRS = {
   home .. "/.gcp",
   home .. "/.cloudflared",
   xdg_state .. "/maki/auth",
+  -- Personal files rather than secrets; cc-safety-net's policy denies them too.
+  home .. "/Documents",
 }
 
 -- Shell and REPL history can hold a password typed by mistake, so the files
@@ -240,7 +242,10 @@ maki.api.set_slot("tool.*.input", function(prev, input, ctx)
   local hit = check_input(input, {})
   if hit then
     return nil,
-      ("%s is off limits: %s holds secrets. Ask the user to handle it."):format(ctx.tool, hit)
+      ("%s is off limits: %s holds secrets or personal files. Ask the user to handle it."):format(
+        ctx.tool,
+        hit
+      )
   end
   return prev(input, ctx)
 end)
