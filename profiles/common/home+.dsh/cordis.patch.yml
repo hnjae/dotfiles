@@ -6,6 +6,8 @@
 - insert:
     - id: litellm
       name: ./plugins/litellm.ts
+    - id: cc-safety-net
+      name: ./plugins/cc-safety-net.ts
 - id: agent-default-model
   config:
     provider: litellm
