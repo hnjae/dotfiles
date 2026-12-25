@@ -6,4 +6,4 @@ require("plugins.guard.cc_safety_net")
 require("plugins.guard.secrets")
 -- Last, so it runs first: it calls `prev` first, and spends a review only on
 -- what the guards above let through.
-require("plugins.guard.auto_review")
+require("plugins.guard.risk_gate")

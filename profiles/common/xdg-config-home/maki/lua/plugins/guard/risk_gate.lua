@@ -6,8 +6,8 @@
 -- session starts with it on.
 --
 -- cc-safety-net blocks known commands by rule; this covers what no rule names.
--- The rules, limits, and threshold match pi's `extensions/auto-review.ts` and
--- OpenCode's `plugins/auto-review`; change them together.
+-- The rules, limits, and threshold match pi's `extensions/risk-gate.ts` and
+-- OpenCode's `plugins/risk-gate`; change them together.
 --
 -- maki lets a call through when a layer throws or outlives its window, so
 -- every failure here has to become a question to the user.
@@ -28,7 +28,7 @@ local MAX_USER_MESSAGES = 5
 local MAX_USER_MESSAGE_BYTES = 2000
 local MAX_EARLIER_CALLS = 20
 local MAX_EARLIER_CALL_BYTES = 4000
-local SEGMENT = "auto-review"
+local SEGMENT = "risk-gate"
 
 local function set(names)
   local out = {}
@@ -402,7 +402,7 @@ maki.api.set_slot("tool.*.input", function(prev, input, ctx)
   end
   if nobody_can_answer() then
     return nil,
-      ("Automatic review stopped this call: %s. Nobody can approve it in this mode. Do not reach the same effect another way; report it instead."):format(
+      ("The risk gate stopped this call: %s. Nobody can approve it in this mode. Do not reach the same effect another way; report it instead."):format(
         concern
       )
   end
@@ -410,7 +410,7 @@ maki.api.set_slot("tool.*.input", function(prev, input, ctx)
   if ran_as then
     flagged[flag_key(session, ctx.tool, final)] = concern
   end
-  return out, { ask = "Auto review: " .. concern }
+  return out, { ask = "Risk gate: " .. concern }
 end)
 
 -- maki's denial names the call but not the reason shown in the prompt.
@@ -421,7 +421,7 @@ maki.api.set_slot("tool.*.output", function(prev, out, ctx)
   if concern then
     flagged[key] = nil
     if out.is_error and out.text:find("^Permission denied") then
-      out.text = ("%s\nThe automatic review flagged this call: %s. Do not reach the same effect another way; ask what to do instead."):format(
+      out.text = ("%s\nThe risk gate flagged this call: %s. Do not reach the same effect another way; ask what to do instead."):format(
         out.text,
         concern
       )
@@ -434,7 +434,7 @@ local function show(session)
   local is_off = session and off[session]
   maki.ui.status_segment({
     id = SEGMENT,
-    text = is_off and "auto review off" or "auto review on",
+    text = is_off and "risk gate off" or "risk gate on",
     style = is_off and "warning" or "status_dim",
     session = session,
   })
@@ -450,7 +450,7 @@ maki.keymap.set({ "n", "i" }, "<S-Tab>", function()
     earlier[session] = nil
     show(session)
   end
-end, { desc = "Toggle the automatic review of tool calls" })
+end, { desc = "Toggle the risk gate, the automatic review of tool calls" })
 
 maki.api.create_autocmd("SessionEnd", {
   callback = function(ev)

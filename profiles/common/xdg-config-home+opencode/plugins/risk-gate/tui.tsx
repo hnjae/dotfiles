@@ -4,13 +4,13 @@
 
 import { Plugin } from "@opencode/plugin/tui";
 import { createEffect, createSignal, onCleanup } from "solid-js";
-import { AutoReview } from "./rpc";
+import { RiskGate } from "./rpc";
 
 type State = "on" | "off" | "unavailable";
 
 function Status(props: { context: Plugin.Context; sessionID?: string }) {
 	const { context } = props;
-	const rpc = context.client.rpc(AutoReview);
+	const rpc = context.client.rpc(RiskGate);
 	const [state, setState] = createSignal<State>("on");
 	const root = () =>
 		props.sessionID && context.data.session.root(props.sessionID);
@@ -46,7 +46,7 @@ function Status(props: { context: Plugin.Context; sessionID?: string }) {
 			wrapMode="none"
 			flexShrink={0}
 		>
-			auto review {state()}
+			risk gate {state()}
 		</text>
 	);
 }
@@ -58,15 +58,15 @@ function locationOf(context: Plugin.Context, sessionID: string) {
 }
 
 export default Plugin.define({
-	id: "auto-review",
+	id: "risk-gate",
 	setup(context) {
 		context.keymap.layer(() => ({
 			commands: [
 				{
-					id: "auto-review.toggle",
-					title: "Toggle auto review",
+					id: "risk-gate.toggle",
+					title: "Toggle risk gate",
 					description:
-						"Turn the automatic review of tool calls on or off for this session",
+						"Turn the risk gate, the automatic review of tool calls, on or off for this session",
 					group: "Permission",
 					palette: true,
 					bind: "shift+tab",
@@ -75,19 +75,19 @@ export default Plugin.define({
 						if (current.type !== "session") {
 							context.ui.toast.show({
 								message:
-									"Auto review can be turned off once the session has started",
+									"The risk gate can be turned off once the session has started",
 							});
 							return;
 						}
 						context.client
-							.rpc(AutoReview)
+							.rpc(RiskGate)
 							.toggle(
 								{ sessionID: current.sessionID },
 								locationOf(context, current.sessionID),
 							)
 							.catch((error: unknown) =>
 								context.ui.toast.show({
-									title: "Auto review did not change",
+									title: "The risk gate did not change",
 									message:
 										error instanceof Error ? error.message : String(error),
 									variant: "error",

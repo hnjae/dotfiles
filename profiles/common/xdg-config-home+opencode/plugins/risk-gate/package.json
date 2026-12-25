@@ -1,5 +1,5 @@
 {
-  "name": "opencode-auto-review",
+  "name": "opencode-risk-gate",
   "version": "0.1.0",
   "private": true,
   "type": "module",

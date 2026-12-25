@@ -7,12 +7,12 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 // The host provides these packages at runtime; the reviewed paths need neither.
-mock.module("./rpc", () => ({ AutoReview: {} }));
+mock.module("./rpc", () => ({ RiskGate: {} }));
 const { needsReview } = await import("./index");
 
 let cwd: string;
 beforeAll(() => {
-  cwd = mkdtempSync(join(tmpdir(), "auto-review-"));
+  cwd = mkdtempSync(join(tmpdir(), "risk-gate-"));
   symlinkSync("/etc", join(cwd, "outside"));
 });
 afterAll(() => rmSync(cwd, { recursive: true }));

@@ -32,7 +32,7 @@ const MODEL_GROUP_INFO_URL = new URL("/model_group/info", BASE_URL).href;
 // Proxy-side single-shot helpers, not models to pick for a coding session.
 const HIDDEN_PREFIX = "local/oneshot-";
 
-// `auto-review.ts` calls it. Fixed instead of read from the proxy, so that a
+// `risk-gate.ts` calls it. Fixed instead of read from the proxy, so that a
 // failed model refresh does not leave the review without its model.
 const DECISION_MODEL: ProviderModelConfig = {
   type: "classifier",

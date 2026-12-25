@@ -6,8 +6,8 @@
  * about the risky ones. `tui.tsx` binds Shift+Tab to turn it on and off.
  *
  * cc-safety-net blocks known commands by rule; this covers what no rule names.
- * The rules, limits, and threshold match pi's `extensions/auto-review.ts` and
- * maki's `plugins/guard/auto_review.lua`; change them together.
+ * The rules, limits, and threshold match pi's `extensions/risk-gate.ts` and
+ * maki's `plugins/guard/risk_gate.lua`; change them together.
  *
  * An error thrown from the hook rejects the call, so nothing here fails open.
  */
@@ -16,7 +16,7 @@ import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import type { Plugin } from "@opencode/plugin";
-import { AutoReview } from "./rpc";
+import { RiskGate } from "./rpc";
 
 const KEY_FILE = join(
   process.env.XDG_CONFIG_HOME || join(homedir(), ".config"),
@@ -146,7 +146,7 @@ type Call = { id: string; tool: string; input: unknown };
  * Root sessions with the review off. The server can load this plugin more than
  * once, and every copy has to see the same state.
  */
-const OFF_KEY = Symbol.for("dotfiles.auto-review.off");
+const OFF_KEY = Symbol.for("dotfiles.risk-gate.off");
 const globals = globalThis as { [OFF_KEY]?: Set<string> };
 globals[OFF_KEY] ??= new Set();
 const off: Set<string> = globals[OFF_KEY];
@@ -301,9 +301,9 @@ async function review(
 }
 
 export default {
-  id: "auto-review",
+  id: "risk-gate",
   async setup(ctx) {
-    const rpc = await ctx.rpc.register(AutoReview, {
+    const rpc = await ctx.rpc.register(RiskGate, {
       get: async ({ sessionID }) => ({
         enabled: !off.has(await rootSession(ctx, sessionID)),
       }),
@@ -318,7 +318,7 @@ export default {
 
     // An allow rule must not answer for the user.
     await ctx.permission.hook("evaluate", (event) => {
-      if (event.metadata?.autoReview === true && event.effect === "allow")
+      if (event.metadata?.riskGate === true && event.effect === "allow")
         event.effect = "ask";
     });
 
@@ -346,11 +346,11 @@ export default {
           // source call, and only the action's name for one it does not know.
           action: "shell",
           resources: [
-            `Auto review: ${concern}`,
+            `Risk gate: ${concern}`,
             `${tool}: ${action.slice(0, MAX_SHOWN_CHARS)}`,
           ],
           // `required` keeps `autoaccept` and `--auto` from answering.
-          metadata: { autoReview: true, required: true },
+          metadata: { riskGate: true, required: true },
         });
       } catch (error) {
         const { _tag, message } = error as { _tag?: string; message?: string };
@@ -359,7 +359,7 @@ export default {
         const reply =
           _tag === "Permission.DeclinedError" || !message ? "" : ` ${message}`;
         throw new Error(
-          `This call was not approved after the automatic review flagged it: ${concern}.${reply} Do not reach the same effect another way; ask what to do instead.`,
+          `This call was not approved after the risk gate flagged it: ${concern}.${reply} Do not reach the same effect another way; ask what to do instead.`,
         );
       }
     });

@@ -75,8 +75,8 @@ plugins-status:
         exit 1
     fi
 
-[doc('Run the cc-style and auto-review plugin tests.')]
+[doc('Run the cc-style and risk-gate plugin tests.')]
 [group('ci')]
 verify:
     cd "{{ justfile_directory() }}/plugins/cc-style" && bun test
-    cd "{{ justfile_directory() }}/plugins/auto-review" && bun test
+    cd "{{ justfile_directory() }}/plugins/risk-gate" && bun test

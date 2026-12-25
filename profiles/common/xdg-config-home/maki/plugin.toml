@@ -9,7 +9,7 @@
 # commands.
 # The grants exist only to let the layers fire.
 #
-# plugins/guard/auto_review.lua wraps it too. It reads the session's transcript
+# plugins/guard/risk_gate.lua wraps it too. It reads the session's transcript
 # and sends the user's messages and the tool calls to the LiteLLM proxy.
 #
 # plugins/litellm/ registers a provider, which needs `net_hosts` to name the

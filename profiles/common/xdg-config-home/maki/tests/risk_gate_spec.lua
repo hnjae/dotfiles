@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 -- SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
--- The automatic review runs without maki and without the review model:
---   luajit tests/auto_review_spec.lua
+-- The risk gate runs without maki and without the review model:
+--   luajit tests/risk_gate_spec.lua
 
 local here = (arg[0]:match("^(.*)/[^/]*$") or ".")
 local h = dofile(here .. "/harness.lua")
@@ -91,7 +91,7 @@ local function load(probability)
     },
     ui = { status_segment = function() end },
   }
-  dofile(here .. "/../lua/plugins/guard/auto_review.lua")
+  dofile(here .. "/../lua/plugins/guard/risk_gate.lua")
   return state
 end
 

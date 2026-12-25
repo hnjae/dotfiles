@@ -36,8 +36,8 @@ const MAX_USER_MESSAGE_CHARS = 2_000;
 const MAX_EARLIER_CALLS = 20;
 const MAX_EARLIER_CALL_CHARS = 4_000;
 
-const ENTRY_TYPE = "auto-review";
-const STATUS_KEY = "auto-review";
+const ENTRY_TYPE = "risk-gate";
+const STATUS_KEY = "risk-gate";
 const ALLOW = "Allow once";
 const DENY = "Deny";
 
@@ -148,7 +148,7 @@ type Shared = {
 };
 
 // Each subagent session loads its own copy of this module.
-const SHARED_KEY = Symbol.for("dotfiles.auto-review");
+const SHARED_KEY = Symbol.for("dotfiles.risk-gate");
 const globals = globalThis as { [SHARED_KEY]?: Shared };
 globals[SHARED_KEY] ??= {
   enabled: true,
@@ -305,8 +305,8 @@ function showStatus(ctx: ExtensionContext): void {
   ctx.ui.setStatus(
     STATUS_KEY,
     shared.enabled
-      ? theme.fg("accent", "auto review on")
-      : theme.fg("warning", "auto review off"),
+      ? theme.fg("accent", "risk gate on")
+      : theme.fg("warning", "risk gate off"),
   );
 }
 
@@ -336,7 +336,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.registerShortcut("shift+tab", {
-    description: "Toggle the automatic review of tool calls",
+    description: "Toggle the risk gate, the automatic review of tool calls",
     handler: (ctx) => {
       shared.enabled = !shared.enabled;
       pi.appendEntry(ENTRY_TYPE, { enabled: shared.enabled });
@@ -355,14 +355,14 @@ export default function (pi: ExtensionAPI) {
     if (!hasUI) {
       return {
         block: true,
-        reason: `Automatic review stopped this call: ${concern}. Nobody can approve it in this mode. Do not reach the same effect another way; report it instead.`,
+        reason: `The risk gate stopped this call: ${concern}. Nobody can approve it in this mode. Do not reach the same effect another way; report it instead.`,
       };
     }
-    const title = `Auto review: ${concern}\n\n${event.toolName}: ${action.slice(0, MAX_USER_MESSAGE_CHARS)}`;
+    const title = `Risk gate: ${concern}\n\n${event.toolName}: ${action.slice(0, MAX_USER_MESSAGE_CHARS)}`;
     if (await askUser(ui, title, ctx.signal)) return undefined;
     return {
       block: true,
-      reason: `The user denied this call, which the automatic review flagged: ${concern}. Do not reach the same effect another way; ask what to do instead.`,
+      reason: `The user denied this call, which the risk gate flagged: ${concern}. Do not reach the same effect another way; ask what to do instead.`,
     };
   });
 }

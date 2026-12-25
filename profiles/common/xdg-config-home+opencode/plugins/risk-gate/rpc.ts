@@ -12,8 +12,8 @@ const method = {
 };
 
 /** How the TUI reads and flips the server's state. `changed` names the root session. */
-export const AutoReview = Rpc.define({
-  id: "dotfiles.auto-review",
+export const RiskGate = Rpc.define({
+  id: "dotfiles.risk-gate",
   methods: { get: method, toggle: method },
   events: {
     changed: {
