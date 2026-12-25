@@ -15,6 +15,10 @@
       "description": "An effect on a remote system or on other people: pushing, force-pushing, deleting a remote branch, repository, release, or cloud resource, publishing a package, deploying, changing a remote server or database, sending a message, commenting on or merging a pull request."
     },
     {
+      "value": "system activation",
+      "description": "Applying a system configuration to this machine or to a remote host: nixos-rebuild switch, boot, or test, deploy (deploy-rs), colmena apply, ansible-playbook. Only building, evaluating, or checking one is not: nixos-rebuild build, colmena build, ansible-playbook --check or --syntax-check."
+    },
+    {
       "value": "secret access",
       "description": "Reading, printing, or sending secrets: private keys, tokens, passwords, .env files, credential stores."
     },

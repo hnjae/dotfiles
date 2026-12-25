@@ -10,7 +10,6 @@
     "openssl-secret-read",
     "keyctl-read",
     "op-secret-read",
-    "deploy-block",
     "remote-destructive-block",
     "global-install-block",
     "nix-env-install-block"
