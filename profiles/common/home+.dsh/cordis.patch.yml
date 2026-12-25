@@ -8,6 +8,8 @@
       name: ./plugins/litellm.ts
     - id: cc-safety-net
       name: ./plugins/cc-safety-net.ts
+    - id: risk-gate
+      name: ./plugins/risk-gate.ts
     - id: wakelock
       name: ./plugins/wakelock.ts
     - id: notify

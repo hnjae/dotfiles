@@ -1,0 +1,16 @@
+#!/usr/bin/env -S just --justfile
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+set unstable
+set fallback := false
+set lazy
+
+_:
+    @just --list
+
+[doc('Run the plugin tests.')]
+[group('ci')]
+verify:
+    cd "{{ justfile_directory() }}/plugins" && bun test
