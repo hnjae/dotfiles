@@ -60,9 +60,9 @@ main() {
     set_browser "$BROWSER"
 
     # Miscellaneous
-    set_mime "application/vnd.oasis.opendocument.text" "org.libreoffice.LibreOffice.writer.desktop"
-    set_mime "application/vnd.oasis.opendocument.spreadsheet" "org.libreoffice.LibreOffice.calc.desktop"
-    set_mime "application/vnd.oasis.opendocument.presentation" "org.libreoffice.LibreOffice.impress.desktop"
+    set_mime "application/vnd.oasis.opendocument.text" "com.collaboraoffice.Office.desktop"
+    set_mime "application/vnd.oasis.opendocument.spreadsheet" "com.collaboraoffice.Office.desktop"
+    set_mime "application/vnd.oasis.opendocument.presentation" "com.collaboraoffice.Office.desktop"
     set_mime "application/pdf" "org.kde.okular.desktop"
 }
 
