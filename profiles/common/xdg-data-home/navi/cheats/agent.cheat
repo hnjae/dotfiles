@@ -59,6 +59,3 @@ pi install billion-context
 
 # remove pi plugins
 pi remove billion-context
-
-# login to mistral vibe
-vibe setup

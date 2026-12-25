@@ -31,9 +31,6 @@
     ~/.codex:
       glob: true
       path: home+.codex/*
-    ~/.vibe:
-      glob: true
-      path: home+.vibe/*
     ~/.pi:
       glob: true
       path: home+.pi/*
@@ -43,9 +40,6 @@
     ~/.acpx:
       glob: true
       path: home+.acpx/*
-    ~/.commandcode:
-      glob: true
-      path: home+.commandcode/*
     ~/.local/share/agent-skills/store:
       glob: true
       path: xdg-data-home+agent-skills+store/*

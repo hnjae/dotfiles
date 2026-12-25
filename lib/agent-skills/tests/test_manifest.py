@@ -361,13 +361,13 @@ def test_duplicate_names_need_disjoint_visibility(paths: Paths) -> None:
 [[source]]
 repo = "example/standard"
 hash = "{commit}"
-agents = {{ exclude = ["claude", "vibe"] }}
+agents = {{ exclude = ["claude", "pi"] }}
 skills = ["tdd"]
 
 [[source]]
-repo = "example/vibe"
+repo = "example/pi"
 hash = "{commit}"
-agents = ["vibe"]
+agents = ["pi"]
 skills = ["tdd"]
 """,
         encoding="utf-8",
@@ -375,7 +375,7 @@ skills = ["tdd"]
     first, second = read_manifest(paths).sources
     assert first.skills[0].name == second.skills[0].name == "tdd"
     assert first.skills[0].store_path == "sources/example/standard/tdd"
-    assert second.skills[0].store_path == "sources/example/vibe/tdd"
+    assert second.skills[0].store_path == "sources/example/pi/tdd"
 
 
 def test_duplicate_store_paths_are_rejected(paths: Paths) -> None:
@@ -386,7 +386,7 @@ def test_duplicate_store_paths_are_rejected(paths: Paths) -> None:
 repo = "example/skills"
 hash = "{commit}"
 skills = [
-  {{ name = "a", agents = ["vibe"] }},
+  {{ name = "a", agents = ["pi"] }},
   {{ name = "a", agents = ["maki"] }},
 ]
 """,

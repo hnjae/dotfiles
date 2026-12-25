@@ -220,14 +220,14 @@ def test_same_name_from_two_sources_with_disjoint_agents(
 [[source]]
 repo = "mattpocock/skills"
 hash = "{commit}"
-agents = {{ exclude = ["claude", "vibe"] }}
+agents = {{ exclude = ["claude", "pi"] }}
 skills = ["tdd"]
 
 [[source]]
 repo = "cursor/plugins"
 hash = "{commit}"
 path = "harness/pstack/claude-code/skills"
-agents = ["vibe"]
+agents = ["pi"]
 skills = ["tdd"]
 """,
         encoding="utf-8",
@@ -236,11 +236,11 @@ skills = ["tdd"]
     sync_exposure(paths)
 
     standard = paths.home / ".config/opencode/skills/tdd"
-    vibe = paths.home / ".vibe/skills/tdd"
+    pi = paths.home / ".pi/agent/skills/tdd"
     assert standard.readlink() == (
         paths.store / "sources/mattpocock/skills/tdd"
     )
-    assert vibe.readlink() == (
+    assert pi.readlink() == (
         paths.store
         / "sources/cursor/plugins/harness/pstack/claude-code/skills/tdd"
     )

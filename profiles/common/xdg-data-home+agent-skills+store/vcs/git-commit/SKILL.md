@@ -153,7 +153,6 @@ Format: `Assisted-by: <harness>:<model> [<tool> ...]`, e.g. `Assisted-by: claude
 | Maki | `maki` |
 | OpenCode | `opencode` |
 | Pi | `pi` |
-| Vibe | `vibe` |
 
 - `<harness>` identifies the tooling, not the model's vendor; never change it per model. For any other harness, use the name its own instructions specify; if none, ask the user instead of inventing one.
 - `<model>` is the model's upstream ID with its version written in dots, made portable across providers: not a display name, and not a verbatim copy of whatever the serving provider reports. Normalize in three steps.

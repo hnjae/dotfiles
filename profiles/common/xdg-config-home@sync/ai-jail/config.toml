@@ -125,9 +125,3 @@ rw_maps = [
   "~/.pi",
   "~/.local/share/dotfiles/profiles/common/home+.pi",
 ]
-
-[commands.vibe]
-rw_maps = [
-  "~/.vibe",
-  "~/.local/share/dotfiles/profiles/common/home+.vibe",
-]

@@ -57,7 +57,7 @@ def test_effective_names_accounts_for_compatibility() -> None:
         AGENT_BY_NAME["maki"], global_skills, claude_skills, per_agent
     ) == {"all", "standard", "maki"}
     assert effective_names(
-        AGENT_BY_NAME["vibe"], global_skills, claude_skills, per_agent
+        AGENT_BY_NAME["pi"], global_skills, claude_skills, per_agent
     ) == {"all", "standard"}
 
 
@@ -73,7 +73,7 @@ def test_visible_agents_follow_directory_scanning() -> None:
         {"claude", "opencode"}
     )
     assert visible_agents(frozenset({"opencode"})) == frozenset({"opencode"})
-    assert visible_agents(frozenset({"vibe"})) == frozenset({"vibe"})
+    assert visible_agents(frozenset({"pi"})) == frozenset({"pi"})
     assert visible_agents(frozenset()) == frozenset()
 
 
