@@ -20,6 +20,7 @@ local xdg_cache = maki.uv.os_getenv("XDG_CACHE_HOME") or (home .. "/.cache")
 local PROTECTED_DIRS = {
   home .. "/.ssh",
   xdg_config .. "/sops",
+  xdg_config .. "/secrets",
   -- Credential stores cc-safety-net blocks as well.
   home .. "/.aws",
   home .. "/.kube",

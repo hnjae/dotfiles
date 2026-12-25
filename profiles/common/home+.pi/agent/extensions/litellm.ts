@@ -6,7 +6,8 @@
  * `plugins/litellm`.
  *
  * An extension rather than `models.json` because the model list and limits come
- * from the proxy. Store the key with `/login litellm`, or set LITELLM_API_KEY.
+ * from the proxy. The key is the file maki and OpenCode read too; a key stored
+ * with `/login litellm` would take precedence over it.
  */
 import type {
   ExtensionAPI,
@@ -21,6 +22,9 @@ type RefreshContext = Parameters<
 type StoredModels = NonNullable<RefreshContext["stored"]>["models"];
 
 const PROVIDER_ID = "litellm";
+// A `!` value is a shell command whose output is the key.
+const API_KEY =
+  '!cat "${XDG_CONFIG_HOME:-$HOME/.config}/secrets/litellm/api-keys/coding-agents"';
 const API = "openai-completions";
 const BASE_URL = "https://llm.hnjae.org/v1";
 // Lives at the origin root, outside the versioned API.
@@ -164,7 +168,7 @@ export default function (pi: ExtensionAPI) {
   pi.registerProvider(PROVIDER_ID, {
     name: "LiteLLM",
     baseUrl: BASE_URL,
-    apiKey: "$LITELLM_API_KEY",
+    apiKey: API_KEY,
     api: API,
     refreshModels,
   });

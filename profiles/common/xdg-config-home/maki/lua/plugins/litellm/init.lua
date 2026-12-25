@@ -11,6 +11,9 @@
 
 local parse = require("maki.provider_parse")
 
+local XDG_CONFIG = maki.uv.os_getenv("XDG_CONFIG_HOME") or (maki.uv.os_homedir() .. "/.config")
+-- The key file pi and OpenCode read too.
+local KEY_FILE = XDG_CONFIG .. "/secrets/litellm/api-keys/coding-agents"
 local BASE_URL = "https://llm.hnjae.org/v1"
 local MODELS_PATH = "/models"
 -- Lives at the origin root, outside the versioned API.
@@ -113,7 +116,6 @@ maki.provider.register({
   display_name = "LiteLLM",
   codec = "openai",
   base_url = BASE_URL,
-  api_key_env = "LITELLM_API_KEY",
   family = "generic",
   accepts_arbitrary_models = true,
   session_id = { headers = { "x-session-id" } },
@@ -121,6 +123,15 @@ maki.provider.register({
     max_tokens_field = "max_completion_tokens",
     thinking = { dialect = "standard" },
   },
+
+  auth = function()
+    local text, err = maki.fs.read(KEY_FILE)
+    local key = text and string.match(text, "%S+")
+    if not key then
+      error("no LiteLLM key in " .. KEY_FILE .. (err and (": " .. err) or ""))
+    end
+    return { headers = { Authorization = "Bearer " .. key } }
+  end,
 
   -- The group metadata is optional: without it the bare `/models` ids stay
   -- usable, with maki's default limits.

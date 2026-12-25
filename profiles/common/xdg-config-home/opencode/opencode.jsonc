@@ -14,7 +14,9 @@
   "providers": {
     "litellm": {
       "settings": {
-        "baseURL": "https://llm.hnjae.org/v1"
+        "baseURL": "https://llm.hnjae.org/v1",
+        // A key stored with `opencode auth login` takes precedence over this one.
+        "apiKey": "{file:~/.config/secrets/litellm/api-keys/coding-agents}"
       }
     }
   },
@@ -56,10 +58,7 @@
       }
     }
   },
-  "plugins": [
-    "cc-safety-net@latest",
-    "opencode-wakelock"
-  ],
+  "plugins": ["cc-safety-net@latest", "opencode-wakelock"],
   "agents": {
     "title": {
       "model": "litellm/z-ai/glm-5.3-flash#low"
