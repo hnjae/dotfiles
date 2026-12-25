@@ -92,9 +92,10 @@ AGENTS = (
     ),
     Agent("pi", Path(".pi/agent/skills"), scans_global=True),
     Agent("codex", Path(".codex/skills/managed"), scans_global=True),
+    Agent("dsh", Path(".dsh/skills"), scans_global=True),
 )
 AGENT_BY_NAME = {agent.name: agent for agent in AGENTS}
-STANDARD_AGENTS = ("opencode", "maki", "pi", "codex")
+STANDARD_AGENTS = ("opencode", "maki", "pi", "codex", "dsh")
 STANDARD_SET = frozenset(STANDARD_AGENTS)
 ALL_AGENTS = frozenset(agent.name for agent in AGENTS)
 SOURCES = "sources"

@@ -74,6 +74,7 @@ def test_visible_agents_follow_directory_scanning() -> None:
     )
     assert visible_agents(frozenset({"opencode"})) == frozenset({"opencode"})
     assert visible_agents(frozenset({"pi"})) == frozenset({"pi"})
+    assert visible_agents(frozenset({"dsh"})) == frozenset({"dsh"})
     assert visible_agents(frozenset()) == frozenset()
 
 
