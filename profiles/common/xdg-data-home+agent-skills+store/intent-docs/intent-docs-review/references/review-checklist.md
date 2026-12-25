@@ -26,7 +26,7 @@ Look for:
 - Repeated examples or notes that obscure the canonical source.
 - Long restatements that can become a link or a short contextual reference.
 
-Keep one canonical statement in the correct document. Merge unique useful details, remove stale restatements, and normalize terminology. When both sets need related content, separate the external guarantee from the structural enforcement contract.
+Keep one canonical statement in the correct document. Merge unique useful details, remove stale restatements, and normalize terminology. Before removing a paragraph, name the paragraph that will still state each of its constraints after all planned edits, and move any constraint that has none. Repeat this check over the complete removal list: in a 2026-12-25 cleanup, several paragraphs were each listed as a duplicate of another paragraph that was also listed for removal. When both sets need related content, separate the external guarantee from the structural enforcement contract.
 
 ## 3. Check the spec–architecture boundary
 
@@ -77,6 +77,13 @@ Look for:
 - Unjustified framework, vendor, caching, indexing, batching, polling, retry-timing, or worker choices.
 - Repeated low-level instructions and code walkthroughs.
 - Descriptions of current call paths instead of durable responsibilities and invariants.
+- General language or framework advice that states no project-specific constraint.
+- Sentences that only permit a choice, such as "the internal representation is an implementation detail".
+
+Remove the last two kinds. Two other kinds do not belong in architecture either, but their destination is outside the allowed roots, so keep the text and report it under `Candidates Outside the Trees`:
+
+- A rule that a compiler, type, or lint could decide from the source alone, such as a forbidden import between directories. The allowed roots cannot show whether such a check exists.
+- The reason for an accepted risk or a rejected alternative, which belongs in an ADR while architecture keeps the resulting rule.
 
 Prefer contract-oriented statements. For example:
 

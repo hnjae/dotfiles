@@ -67,7 +67,7 @@ Complete a read-only first pass of every supported entry and a primary-agent syn
 
 Classify each proposed correction before applying it:
 
-- A semantics-preserving correction does not choose or alter product behavior or durable architecture intent. Apply it directly when it preserves every established guarantee. Examples include consolidating equivalent duplication, adopting an already dominant unambiguous term, moving unchanged contract content to the correct document set, repairing internal links, and clarifying wording without selecting among materially different interpretations.
+- A semantics-preserving correction does not choose or alter product behavior or durable architecture intent. Apply it directly when it preserves every established guarantee. Examples include consolidating equivalent duplication after the removal check in checklist category 2, adopting an already dominant unambiguous term, moving unchanged contract content to the correct document set, repairing internal links, and clarifying wording without selecting among materially different interpretations.
 - A contract-selecting correction chooses or changes external behavior, states, permissions, limits, validation, errors, ownership, dependency direction, persistence, consistency, security, recovery, or another durable guarantee. Apply it only when one outcome is uniquely supported by or logically entailed by the allowed documents.
 - When a contract-selecting decision is not adequately supported, report one concise open question naming the exact decision and affected documents. Continue applying independent semantics-preserving and otherwise supported corrections.
 - A product guarantee can establish the need for durable enforcement without establishing which component, owner, boundary, persistence model, or mechanism must provide it. Report the uncovered design decision unless the allowed documents uniquely establish it.
@@ -101,11 +101,12 @@ For a repair request with authorized edit scope, respond concisely with the appl
 1. `Fixes Applied`
 2. `Spec–Architecture Boundary and Traceability`
 3. `Unresolved Findings`
-4. `Assumptions`
-5. `Open Questions`
-6. `Verification`
+4. `Candidates Outside the Trees`
+5. `Assumptions`
+6. `Open Questions`
+7. `Verification`
 
-For every material item, identify the file and heading. Put unsupported contract decisions in `Open Questions`; put verified defects blocked by scope, authorization, safety, or coverage in `Unresolved Findings` with the precise blocker.
+For every material item, identify the file and heading. Put unsupported contract decisions in `Open Questions`; put verified defects blocked by scope, authorization, safety, or coverage in `Unresolved Findings` with the precise blocker. Under `Candidates Outside the Trees`, list each rule to move into a check and each rationale to move into an ADR, as defined in checklist category 6.
 
 Under `Verification`, state:
 
@@ -115,4 +116,4 @@ Under `Verification`, state:
 - Authorized deletes, moves, or renames whose inbound references were not checked, if any.
 - Private-state cleanup failure, if any.
 
-For a review-only request, do not claim fixes were applied. Report `Findings`, `Open Questions`, and `Verification`, omitting an empty `Open Questions` section. Group findings by severity only when that distinction materially helps the user. Identify affected files and headings, keep evidence bounded to the allowed roots, and include the same coverage disclosures.
+For a review-only request, do not claim fixes were applied. Report `Findings`, `Candidates Outside the Trees`, `Open Questions`, and `Verification`, omitting an empty section other than `Findings` and `Verification`. Group findings by severity only when that distinction materially helps the user. Identify affected files and headings, keep evidence bounded to the allowed roots, and include the same coverage disclosures.
