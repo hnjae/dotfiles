@@ -1,11 +1,11 @@
 # Notice
 
-[BASE_INSTRUCTIONS.openrouter.md](BASE_INSTRUCTIONS.openrouter.md) and [BASE_INSTRUCTIONS.mistral.md](BASE_INSTRUCTIONS.mistral.md) are generated from the Codex CLI system prompt (`codex-rs/models-manager/prompt.md` at the `rust-v<version>` tag matching the installed `codex` binary, see `PROMPT_URL` in [lib/base-instructions.py](lib/base-instructions.py)).
+[BASE_INSTRUCTIONS.md](BASE_INSTRUCTIONS.md) is generated from the Codex CLI system prompt (`codex-rs/models-manager/prompt.md` at the `rust-v<version>` tag matching the installed `codex` binary, see `PROMPT_URL` in [lib/base-instructions.py](lib/base-instructions.py)).
 
 - Upstream: [OpenAI Codex](https://github.com/openai/codex).
 - License: Apache License 2.0 (full text below). Copyright 2025 OpenAI. Upstream NOTICE: "OpenAI Codex / Copyright 2025 OpenAI"; its Ratatui credit does not apply to this file.
 - Modifications: yes
-- Distribution: this repository distributes the files under AGPL-3.0-or-later, which the Apache License 2.0 permits. The upstream text remains available under Apache-2.0 from the upstream project.
+- Distribution: this repository distributes the file under AGPL-3.0-or-later, which the Apache License 2.0 permits. The upstream text remains available under Apache-2.0 from the upstream project.
 
 ## Apache License 2.0
 
