@@ -6,10 +6,11 @@
 """Regenerate BASE_INSTRUCTIONS.md from the installed codex release.
 
 The upstream system prompt comes from openai/codex at the tag matching the
-installed binary. `rewrite` adds the `git-commit` skill instruction, and
-`rumdl fmt` makes the result match the repository's Markdown rules. Edit
-`rewrite`, not the output. A codex upgrade can leave the prompt unchanged, so
-`--check` compares content instead of a version string.
+installed binary. `rewrite` replaces upstream's ban on unrequested commits with
+the `git-commit` skill instruction, and `rumdl fmt` makes the result match the
+repository's Markdown rules. Edit `rewrite`, not the output. A codex upgrade
+can leave the prompt unchanged, so `--check` compares content instead of a
+version string.
 """
 
 from __future__ import annotations
@@ -79,15 +80,12 @@ GIT_COMMIT_BULLET_RE = re.compile(
     r"unless explicitly requested\.$",
     re.MULTILINE,
 )
-GIT_COMMIT_BULLET = (
-    "- Do not `git commit` your changes or create new git branches "
-    "unless explicitly requested.\n"
-    "- When you commit, use the `git-commit` skill."
-)
+# AGENTS.md decides when to commit, and upstream's ban would contradict it.
+GIT_COMMIT_BULLET = "- When you commit, use the `git-commit` skill."
 
 
 def rewrite(prompt: str) -> str:
-    """Add the repository's commit guidance to the upstream prompt.
+    """Replace the upstream commit ban with the repository's commit guidance.
 
     Returns:
         The rewritten prompt.
