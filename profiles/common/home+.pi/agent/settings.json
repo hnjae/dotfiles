@@ -1,6 +1,6 @@
 {
   "lastChangelogVersion": "1.11.0",
-  "defaultProvider": "mistral",
+  "defaultProvider": "litellm",
   "defaultModel": "deepseek-v4-1-flash-1017",
   "packages": [
     "npm:cc-safety-net",
@@ -8,12 +8,9 @@
     "npm:@tintinweb/pi-subagents",
     "npm:@tintinweb/pi-tasks",
     "npm:pi-schedule-prompt",
-    "npm:pi-advisor-flow",
     "npm:pi-away"
   ],
-  "extensions": [
-    "-extensions/translate/index.ts"
-  ],
+  "extensions": ["-extensions/translate/index.ts"],
   "enableSkillCommands": true,
   "terminal": {
     "showTerminalProgress": false
@@ -27,12 +24,10 @@
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.27.0",
     "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.60.1",
     "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.65.0",
-    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.115",
     "{\"source\":\"npm:@narumitw/pi-subagents\",\"scope\":\"user\"}": "3.4.5",
     "{\"source\":\"npm:@narumitw/pi-progress\",\"scope\":\"user\"}": "0.8.0",
     "{\"source\":\"npm:@tintinweb/pi-tasks\",\"scope\":\"user\"}": "0.9.1",
-    "{\"source\":\"npm:pi-schedule-prompt\",\"scope\":\"user\"}": "0.5.1",
-    "{\"source\":\"npm:pi-advisor-flow\",\"scope\":\"user\"}": "0.19.0"
+    "{\"source\":\"npm:pi-schedule-prompt\",\"scope\":\"user\"}": "0.5.1"
   },
   "terminalTheme": true,
   "groupToolCalls": true,
