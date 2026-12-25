@@ -32,6 +32,7 @@
     "overrides": {},
     "deny_paths": [
       "~/.config/sops",
+      "~/.config/secrets",
       "~/.cloudflared/",
       "~/.config/ticktick-cli/config.json",
       "~/.local/share/kwalletd/",
