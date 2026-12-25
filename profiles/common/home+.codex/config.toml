@@ -106,14 +106,14 @@ timeout = 10
 [[hooks.Interrupt.hooks]]
 type = "command"
 command = '"$HOME/.local/bin/agent-sleep-inhibit" stop Codex'
-timeout = 10
+timeout = 3
 
 [[hooks.SessionEnd]]
 
 [[hooks.SessionEnd.hooks]]
 type = "command"
 command = '"$HOME/.local/bin/agent-sleep-inhibit" stop Codex'
-timeout = 10
+timeout = 3
 
 #########
 # STATE #
