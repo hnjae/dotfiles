@@ -8,6 +8,10 @@
       name: ./plugins/litellm.ts
     - id: cc-safety-net
       name: ./plugins/cc-safety-net.ts
+    - id: wakelock
+      name: ./plugins/wakelock.ts
+    - id: notify
+      name: ./plugins/notify.ts
 - id: agent-default-model
   config:
     provider: litellm
