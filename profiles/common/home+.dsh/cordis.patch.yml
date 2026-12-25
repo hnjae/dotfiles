@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+---
+# Applied over every profile. dsh writes here too: a default model saved in the
+# web UI replaces the `agent-default-model` config below.
+- insert:
+    - id: litellm
+      name: ./plugins/litellm.ts
+- id: agent-default-model
+  config:
+    provider: litellm
+    model: deepseek/deepseek-v4.1-flash-1214
+    reasoningEffort: high

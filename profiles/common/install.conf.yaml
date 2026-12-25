@@ -34,6 +34,9 @@
     ~/.pi:
       glob: true
       path: home+.pi/*
+    ~/.dsh:
+      glob: true
+      path: home+.dsh/*
     ~/.agents:
       glob: true
       path: home+.agents/*
