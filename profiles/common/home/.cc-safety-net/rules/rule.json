@@ -10,7 +10,10 @@
     "openssl-secret-read",
     "keyctl-read",
     "op-secret-read",
-    "deploy-block"
+    "deploy-block",
+    "remote-destructive-block",
+    "global-install-block",
+    "nix-env-install-block"
   ],
   "overrides": {},
   "transparent_wrappers": []

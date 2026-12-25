@@ -1,0 +1,366 @@
+{
+  "rulebook_version": 2,
+  "name": "global-install-block",
+  "version": "1.0.0",
+  "description": "Block package installs into the user account.",
+  "author": "user",
+  "allowed_commands": [
+    "bun",
+    "cargo",
+    "deno",
+    "go",
+    "nix",
+    "npm",
+    "pip",
+    "pip3",
+    "pipx",
+    "pnpm",
+    "uv",
+    "yarn"
+  ],
+  "options_with_values": {
+    "nix": ["--extra-experimental-features", "--experimental-features"]
+  },
+  "rules": [
+    {
+      "name": "block-nix-profile-install",
+      "command": "nix",
+      "match": {
+        "command_path": ["profile", "install"]
+      },
+      "reason": "This installs a package for the whole user account. Use the project dev shell or a one-off run (nix run, nix shell).",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-nix-profile-add",
+      "command": "nix",
+      "match": {
+        "command_path": ["profile", "add"]
+      },
+      "reason": "This installs a package for the whole user account. Use the project dev shell or a one-off run (nix run, nix shell).",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-bun-install-global",
+      "command": "bun",
+      "match": {
+        "command_path": ["install"],
+        "any_args": ["-g", "--global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-bun-add-global",
+      "command": "bun",
+      "match": {
+        "command_path": ["add"],
+        "any_args": ["-g", "--global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-bun-i-global",
+      "command": "bun",
+      "match": {
+        "command_path": ["i"],
+        "any_args": ["-g", "--global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-bun-a-global",
+      "command": "bun",
+      "match": {
+        "command_path": ["a"],
+        "any_args": ["-g", "--global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-npm-install-global",
+      "command": "npm",
+      "match": {
+        "command_path": ["install"],
+        "any_args": ["-g", "--global", "--location=global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-npm-i-global",
+      "command": "npm",
+      "match": {
+        "command_path": ["i"],
+        "any_args": ["-g", "--global", "--location=global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-npm-add-global",
+      "command": "npm",
+      "match": {
+        "command_path": ["add"],
+        "any_args": ["-g", "--global", "--location=global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-pnpm-add-global",
+      "command": "pnpm",
+      "match": {
+        "command_path": ["add"],
+        "any_args": ["-g", "--global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-pnpm-install-global",
+      "command": "pnpm",
+      "match": {
+        "command_path": ["install"],
+        "any_args": ["-g", "--global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-pnpm-i-global",
+      "command": "pnpm",
+      "match": {
+        "command_path": ["i"],
+        "any_args": ["-g", "--global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-yarn-global-add",
+      "command": "yarn",
+      "match": {
+        "command_path": ["global", "add"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-deno-install-global",
+      "command": "deno",
+      "match": {
+        "command_path": ["install"],
+        "any_args": ["-g", "--global"]
+      },
+      "reason": "This installs a package for the whole user account. Add it to the project, or run it once with bunx or npx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-pipx-install",
+      "command": "pipx",
+      "match": {
+        "command_path": ["install"]
+      },
+      "reason": "This installs a package for the whole user account. Run it once with uvx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-uv-tool-install",
+      "command": "uv",
+      "match": {
+        "command_path": ["tool", "install"]
+      },
+      "reason": "This installs a package for the whole user account. Run it once with uvx.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-cargo-install",
+      "command": "cargo",
+      "match": {
+        "command_path": ["install"],
+        "exclude_args": ["--root"]
+      },
+      "reason": "This installs a package for the whole user account. Use the project dev shell or a one-off run (nix run, nix shell).",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-go-install",
+      "command": "go",
+      "match": {
+        "command_path": ["install"]
+      },
+      "reason": "This installs a package for the whole user account. Use go run or go build.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-pip-install-user",
+      "command": "pip",
+      "match": {
+        "command_path": ["install"],
+        "any_args": ["--user"]
+      },
+      "reason": "This installs a package for the whole user account. Use a virtual environment.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-pip3-install-user",
+      "command": "pip3",
+      "match": {
+        "command_path": ["install"],
+        "any_args": ["--user"]
+      },
+      "reason": "This installs a package for the whole user account. Use a virtual environment.",
+      "intent": "use_alternative"
+    }
+  ],
+  "tests": [
+    {
+      "command": "nix profile install nixpkgs#x",
+      "expect": "blocked",
+      "rule": "block-nix-profile-install"
+    },
+    {
+      "command": "nix profile add nixpkgs#x",
+      "expect": "blocked",
+      "rule": "block-nix-profile-add"
+    },
+    {
+      "command": "bun install -g x",
+      "expect": "blocked",
+      "rule": "block-bun-install-global"
+    },
+    {
+      "command": "bun add -g x",
+      "expect": "blocked",
+      "rule": "block-bun-add-global"
+    },
+    {
+      "command": "bun i -g x",
+      "expect": "blocked",
+      "rule": "block-bun-i-global"
+    },
+    {
+      "command": "bun a -g x",
+      "expect": "blocked",
+      "rule": "block-bun-a-global"
+    },
+    {
+      "command": "bun install x",
+      "expect": "allowed"
+    },
+    {
+      "command": "npm install -g x",
+      "expect": "blocked",
+      "rule": "block-npm-install-global"
+    },
+    {
+      "command": "npm i -g x",
+      "expect": "blocked",
+      "rule": "block-npm-i-global"
+    },
+    {
+      "command": "npm add -g x",
+      "expect": "blocked",
+      "rule": "block-npm-add-global"
+    },
+    {
+      "command": "npm install x",
+      "expect": "allowed"
+    },
+    {
+      "command": "pnpm add -g x",
+      "expect": "blocked",
+      "rule": "block-pnpm-add-global"
+    },
+    {
+      "command": "pnpm install -g x",
+      "expect": "blocked",
+      "rule": "block-pnpm-install-global"
+    },
+    {
+      "command": "pnpm i -g x",
+      "expect": "blocked",
+      "rule": "block-pnpm-i-global"
+    },
+    {
+      "command": "pnpm add x",
+      "expect": "allowed"
+    },
+    {
+      "command": "yarn global add x",
+      "expect": "blocked",
+      "rule": "block-yarn-global-add"
+    },
+    {
+      "command": "deno install -g x",
+      "expect": "blocked",
+      "rule": "block-deno-install-global"
+    },
+    {
+      "command": "pipx install x",
+      "expect": "blocked",
+      "rule": "block-pipx-install"
+    },
+    {
+      "command": "uv tool install x",
+      "expect": "blocked",
+      "rule": "block-uv-tool-install"
+    },
+    {
+      "command": "cargo install x",
+      "expect": "blocked",
+      "rule": "block-cargo-install"
+    },
+    {
+      "command": "go install x@latest",
+      "expect": "blocked",
+      "rule": "block-go-install"
+    },
+    {
+      "command": "pip install --user x",
+      "expect": "blocked",
+      "rule": "block-pip-install-user"
+    },
+    {
+      "command": "pip3 install --user x",
+      "expect": "blocked",
+      "rule": "block-pip3-install-user"
+    },
+    {
+      "command": "nix profile list",
+      "expect": "allowed"
+    },
+    {
+      "command": "nix run nixpkgs#x",
+      "expect": "allowed"
+    },
+    {
+      "command": "uv tool run x",
+      "expect": "allowed"
+    },
+    {
+      "command": "uvx x",
+      "expect": "allowed"
+    },
+    {
+      "command": "cargo install --root ./out x",
+      "expect": "allowed"
+    },
+    {
+      "command": "cargo build",
+      "expect": "allowed"
+    },
+    {
+      "command": "pip install x",
+      "expect": "allowed"
+    },
+    {
+      "command": "go build ./...",
+      "expect": "allowed"
+    }
+  ]
+}

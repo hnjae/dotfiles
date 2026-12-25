@@ -1,0 +1,28 @@
+{
+  "rulebook_version": 1,
+  "name": "nix-env-install-block",
+  "version": "1.0.0",
+  "description": "Block package installs through nix-env flags.",
+  "author": "user",
+  "allowed_commands": ["nix-env"],
+  "rules": [
+    {
+      "name": "block-nix-env-install",
+      "command": "nix-env",
+      "block_args": ["-i", "--install"],
+      "reason": "This installs a package for the whole user account. Use the project dev shell or a one-off run (nix run, nix shell).",
+      "intent": "use_alternative"
+    }
+  ],
+  "tests": [
+    {
+      "command": "nix-env -iA nixpkgs.x",
+      "expect": "blocked",
+      "rule": "block-nix-env-install"
+    },
+    {
+      "command": "nix-env -q",
+      "expect": "allowed"
+    }
+  ]
+}

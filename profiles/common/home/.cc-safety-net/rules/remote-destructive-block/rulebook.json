@@ -1,0 +1,415 @@
+{
+  "rulebook_version": 2,
+  "name": "remote-destructive-block",
+  "version": "1.0.0",
+  "description": "Block hard-to-undo changes outside this machine.",
+  "author": "user",
+  "allowed_commands": [
+    "bun",
+    "cargo",
+    "gh",
+    "git",
+    "kubectl",
+    "npm",
+    "pnpm",
+    "terraform",
+    "tofu",
+    "uv"
+  ],
+  "options_with_values": {
+    "kubectl": [
+      "-n",
+      "--namespace",
+      "--context",
+      "--kubeconfig",
+      "--cluster",
+      "--user"
+    ],
+    "gh": ["-R", "--repo"],
+    "git": ["-o", "--push-option"]
+  },
+  "rules": [
+    {
+      "name": "block-git-force-push-main",
+      "command": "git",
+      "match": {
+        "command_path": ["push", "origin", "main"],
+        "any_args": ["--force-with-lease"]
+      },
+      "reason": "This rewrites main on the remote; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-git-force-push-head-to-main",
+      "command": "git",
+      "match": {
+        "command_path": ["push", "origin", "HEAD:main"],
+        "any_args": ["--force-with-lease"]
+      },
+      "reason": "This rewrites main on the remote; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-git-force-push-master",
+      "command": "git",
+      "match": {
+        "command_path": ["push", "origin", "master"],
+        "any_args": ["--force-with-lease"]
+      },
+      "reason": "This rewrites master on the remote; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-git-force-push-head-to-master",
+      "command": "git",
+      "match": {
+        "command_path": ["push", "origin", "HEAD:master"],
+        "any_args": ["--force-with-lease"]
+      },
+      "reason": "This rewrites master on the remote; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-git-force-push-head",
+      "command": "git",
+      "match": {
+        "command_path": ["push", "origin", "HEAD"],
+        "any_args": ["--force-with-lease"]
+      },
+      "reason": "HEAD may be main. Name the branch: git push --force-with-lease origin <branch>.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-git-force-push-implicit",
+      "command": "git",
+      "match": {
+        "command_path": ["push"],
+        "any_args": ["--force-with-lease"],
+        "exclude_args": ["origin"]
+      },
+      "reason": "The target branch may be main. Name it: git push --force-with-lease origin <branch>.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-git-push-prune",
+      "command": "git",
+      "match": {
+        "command_path": ["push"],
+        "any_args": ["--prune"]
+      },
+      "reason": "push --prune deletes every remote branch that has no local counterpart; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-gh-repo-delete",
+      "command": "gh",
+      "match": {
+        "command_path": ["repo", "delete"]
+      },
+      "reason": "gh repo delete deletes the repository on GitHub; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-gh-release-delete",
+      "command": "gh",
+      "match": {
+        "command_path": ["release", "delete"]
+      },
+      "reason": "gh release delete deletes a published release; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-gh-api-delete",
+      "command": "gh",
+      "match": {
+        "command_path": ["api"],
+        "any_args": ["DELETE", "delete", "-XDELETE", "--method=DELETE"]
+      },
+      "reason": "This sends a DELETE request to GitHub; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-npm-publish",
+      "command": "npm",
+      "match": {
+        "command_path": ["publish"],
+        "exclude_args": ["--dry-run"]
+      },
+      "reason": "npm publish releases a version that cannot be reused; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-pnpm-publish",
+      "command": "pnpm",
+      "match": {
+        "command_path": ["publish"],
+        "exclude_args": ["--dry-run"]
+      },
+      "reason": "pnpm publish releases a version that cannot be reused; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-bun-publish",
+      "command": "bun",
+      "match": {
+        "command_path": ["publish"],
+        "exclude_args": ["--dry-run"]
+      },
+      "reason": "bun publish releases a version that cannot be reused; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-cargo-publish",
+      "command": "cargo",
+      "match": {
+        "command_path": ["publish"],
+        "exclude_args": ["--dry-run"]
+      },
+      "reason": "cargo publish releases a version that cannot be reused; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-uv-publish",
+      "command": "uv",
+      "match": {
+        "command_path": ["publish"],
+        "exclude_args": ["--dry-run"]
+      },
+      "reason": "uv publish releases a version that cannot be reused; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-npm-unpublish",
+      "command": "npm",
+      "match": {
+        "command_path": ["unpublish"]
+      },
+      "reason": "npm unpublish removes a published package; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-terraform-destroy",
+      "command": "terraform",
+      "match": {
+        "command_path": ["destroy"]
+      },
+      "reason": "terraform destroy deletes real infrastructure; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-terraform-apply-destroy",
+      "command": "terraform",
+      "match": {
+        "command_path": ["apply"],
+        "any_args": ["-destroy", "--destroy"]
+      },
+      "reason": "terraform apply -destroy deletes real infrastructure; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-tofu-destroy",
+      "command": "tofu",
+      "match": {
+        "command_path": ["destroy"]
+      },
+      "reason": "tofu destroy deletes real infrastructure; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-tofu-apply-destroy",
+      "command": "tofu",
+      "match": {
+        "command_path": ["apply"],
+        "any_args": ["-destroy", "--destroy"]
+      },
+      "reason": "tofu apply -destroy deletes real infrastructure; run it yourself.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-kubectl-delete",
+      "command": "kubectl",
+      "match": {
+        "command_path": ["delete"],
+        "exclude_args": ["--dry-run=client", "--dry-run=server"]
+      },
+      "reason": "kubectl delete removes cluster resources; run it yourself.",
+      "intent": "manual_only"
+    }
+  ],
+  "tests": [
+    {
+      "command": "git push --force-with-lease origin main",
+      "expect": "blocked",
+      "rule": "block-git-force-push-main"
+    },
+    {
+      "command": "git push --force-with-lease origin HEAD:main",
+      "expect": "blocked",
+      "rule": "block-git-force-push-head-to-main"
+    },
+    {
+      "command": "git push --force-with-lease origin master",
+      "expect": "blocked",
+      "rule": "block-git-force-push-master"
+    },
+    {
+      "command": "git push --force-with-lease origin HEAD:master",
+      "expect": "blocked",
+      "rule": "block-git-force-push-head-to-master"
+    },
+    {
+      "command": "git push --force-with-lease origin HEAD",
+      "expect": "blocked",
+      "rule": "block-git-force-push-head"
+    },
+    {
+      "command": "git push --force-with-lease",
+      "expect": "blocked",
+      "rule": "block-git-force-push-implicit"
+    },
+    {
+      "command": "git push --prune origin",
+      "expect": "blocked",
+      "rule": "block-git-push-prune"
+    },
+    {
+      "command": "git push origin main --force-with-lease",
+      "expect": "blocked",
+      "rule": "block-git-force-push-main"
+    },
+    {
+      "command": "git push --force-with-lease origin feature",
+      "expect": "allowed"
+    },
+    {
+      "command": "git push -u --force-with-lease origin fix/main-menu",
+      "expect": "allowed"
+    },
+    {
+      "command": "git push origin main",
+      "expect": "allowed"
+    },
+    {
+      "command": "git push",
+      "expect": "allowed"
+    },
+    {
+      "command": "gh repo delete x",
+      "expect": "blocked",
+      "rule": "block-gh-repo-delete"
+    },
+    {
+      "command": "gh release delete x",
+      "expect": "blocked",
+      "rule": "block-gh-release-delete"
+    },
+    {
+      "command": "gh api -X DELETE repos/a/b",
+      "expect": "blocked",
+      "rule": "block-gh-api-delete"
+    },
+    {
+      "command": "gh api repos/a/b",
+      "expect": "allowed"
+    },
+    {
+      "command": "gh release view v1",
+      "expect": "allowed"
+    },
+    {
+      "command": "gh pr create",
+      "expect": "allowed"
+    },
+    {
+      "command": "npm publish",
+      "expect": "blocked",
+      "rule": "block-npm-publish"
+    },
+    {
+      "command": "npm publish --dry-run",
+      "expect": "allowed"
+    },
+    {
+      "command": "pnpm publish",
+      "expect": "blocked",
+      "rule": "block-pnpm-publish"
+    },
+    {
+      "command": "pnpm publish --dry-run",
+      "expect": "allowed"
+    },
+    {
+      "command": "bun publish",
+      "expect": "blocked",
+      "rule": "block-bun-publish"
+    },
+    {
+      "command": "bun publish --dry-run",
+      "expect": "allowed"
+    },
+    {
+      "command": "cargo publish",
+      "expect": "blocked",
+      "rule": "block-cargo-publish"
+    },
+    {
+      "command": "cargo publish --dry-run",
+      "expect": "allowed"
+    },
+    {
+      "command": "uv publish",
+      "expect": "blocked",
+      "rule": "block-uv-publish"
+    },
+    {
+      "command": "uv publish --dry-run",
+      "expect": "allowed"
+    },
+    {
+      "command": "npm unpublish x",
+      "expect": "blocked",
+      "rule": "block-npm-unpublish"
+    },
+    {
+      "command": "terraform destroy",
+      "expect": "blocked",
+      "rule": "block-terraform-destroy"
+    },
+    {
+      "command": "terraform apply -destroy",
+      "expect": "blocked",
+      "rule": "block-terraform-apply-destroy"
+    },
+    {
+      "command": "terraform plan -destroy",
+      "expect": "allowed"
+    },
+    {
+      "command": "tofu destroy",
+      "expect": "blocked",
+      "rule": "block-tofu-destroy"
+    },
+    {
+      "command": "tofu apply -destroy",
+      "expect": "blocked",
+      "rule": "block-tofu-apply-destroy"
+    },
+    {
+      "command": "tofu plan -destroy",
+      "expect": "allowed"
+    },
+    {
+      "command": "kubectl -n x delete pod y",
+      "expect": "blocked",
+      "rule": "block-kubectl-delete"
+    },
+    {
+      "command": "kubectl delete pod y --dry-run=client",
+      "expect": "allowed"
+    },
+    {
+      "command": "kubectl get pods",
+      "expect": "allowed"
+    }
+  ]
+}
