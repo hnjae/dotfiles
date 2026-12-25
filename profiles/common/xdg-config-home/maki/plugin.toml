@@ -1,25 +1,32 @@
 # Grants for the plugins in ~/.config/maki/lua.
-#
-# plugins/guard/secrets.lua wraps `tool.*.input`, which maki prices at every
-# permission because tools like `read` declare no capability of their own.
-# plugins/guard/cc_safety_net/ wraps the same slot and runs node to check
-# commands.
-# The grants exist only to let the layers fire.
-#
-# plugins/guard/risk_gate.lua wraps it too. It reads the session's transcript
-# and sends the user's messages and the tool calls to the LiteLLM proxy.
-#
-# plugins/litellm/ registers a provider, which needs `net_hosts` to name the
-# only host it may reach.
 [permissions]
+# Starting processes: e.g. cc_safety_net runs node, direnv runs direnv and bash
 run = true
+
+# Reading the environment: e.g. direnv reads DIRENV_DIR, wakelock and config/options read XDG_SESSION_TYPE and DBUS_SESSION_BUS_ADDRESS
 env = true
+
+# Reading files: e.g. litellm and risk_gate read their LiteLLM key, risk_gate reads its policy, skill
 fs_read = true
+
+# Writing files: e.g. direnv writes its per-call scripts, skill and goal write state under the state dir.
 fs_write = true
+
+# Outbound network requests: the litellm provider and risk_gate call the LiteLLM proxy.
 net = true
 net_hosts = ["llm.hnjae.org"]
+
+# Starting model turns: e.g. /prompt and /skills edit the chat input that Enter sends.
 agent = true
+
+# Reading conversation content: e.g. risk_gate reads the transcript, cc_safety_net and direnv read the cwd.
 session_read = true
+
+# Writing conversation content: e.g. /prompt and /skills change the chat input.
 session_write = true
+
+# Session settings: e.g. mode_thinking changes the mode with maki.session.set_mode.
 session_settings = true
+
+# Changing the chat input: /prompt and /skills insert text with maki.ui.input_edit.
 input = true
