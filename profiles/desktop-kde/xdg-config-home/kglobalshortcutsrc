@@ -125,6 +125,10 @@ _k_friendly_name=Google Chrome
 26EF37DD71744E2A6098704826395872-Ctrl+Shift+Space=none,Ctrl+Shift+Space,Hermes shortcut: Ctrl+Shift+Space
 _k_friendly_name=Hermes Agent
 
+[com.nousresearch.hermes-light]
+26EF37DD71744E2A6098704826395872-Ctrl+Shift+Space=none,Ctrl+Shift+Space,Hermes shortcut: Ctrl+Shift+Space
+_k_friendly_name=Hermes Light
+
 [com.onepassword.OnePassword]
 7C53AC513BA3CB8A51FBDBDA55FCDBE3-=none,none,1Password shortcut:\s
 E2C269B33BBDF8D548DB41B8B2B8522D-Ctrl+Shift+Space=none,Ctrl+Shift+Space,1Password shortcut: Ctrl+Shift+Space
