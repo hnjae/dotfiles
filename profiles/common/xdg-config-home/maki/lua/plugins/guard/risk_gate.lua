@@ -66,8 +66,8 @@ local function load_policy()
   local before, after = read("instructions.md"):match("^(.-){{rules}}(.-)%s*$")
   assert(before, "instructions.md has no {{rules}}")
   policy.instructions = before .. table.concat(lines, "\n") .. after
-  policy.protected_directories = set(policy.protected_directories)
-  policy.protected_files = set(policy.protected_files)
+  policy.always_review_directories = set(policy.always_review_directories)
+  policy.always_review_files = set(policy.always_review_files)
   return policy
 end
 
@@ -179,12 +179,12 @@ local function is_ordinary_project_file(path, cwd)
   end
   local name
   for part in target:sub(#root + 2):gmatch("[^/]+") do
-    if POLICY.protected_directories[part] then
+    if POLICY.always_review_directories[part] then
       return false
     end
     name = part
   end
-  return not POLICY.protected_files[name]
+  return not POLICY.always_review_files[name]
 end
 
 local function ask_model(state, timeout)

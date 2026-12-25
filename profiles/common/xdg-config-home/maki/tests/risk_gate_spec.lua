@@ -24,8 +24,8 @@ local function policy()
     max_earlier_call_chars = 100,
     rule_question = "Which?",
     rules = { { value = "lost work", description = "Discarding work." } },
-    protected_directories = { ".git" },
-    protected_files = { ".envrc" },
+    always_review_directories = { ".git" },
+    always_review_files = { ".envrc" },
   }
 end
 

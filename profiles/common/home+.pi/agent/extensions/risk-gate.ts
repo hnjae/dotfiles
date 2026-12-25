@@ -59,8 +59,8 @@ type Policy = {
   max_earlier_call_chars: number;
   rule_question: string;
   rules: { value: string; description: string }[];
-  protected_directories: string[];
-  protected_files: string[];
+  always_review_directories: string[];
+  always_review_files: string[];
   instructions: string;
 };
 
@@ -81,8 +81,8 @@ const POLICY: Policy | string = (() => {
     const rules = policy.rules.map(({ description }) => `- ${description}`);
     return {
       ...policy,
-      protected_directories: [...policy.protected_directories],
-      protected_files: [...policy.protected_files],
+      always_review_directories: [...policy.always_review_directories],
+      always_review_files: [...policy.always_review_files],
       instructions: before + rules.join("\n") + after,
     };
   } catch (error) {
@@ -121,7 +121,7 @@ function realPath(path: string): string {
 /** Whether the agent may edit the file unreviewed. */
 function isOrdinaryProjectFile(path: string, cwd: string): boolean {
   if (typeof POLICY === "string") return false;
-  const { protected_directories, protected_files } = POLICY;
+  const { always_review_directories, always_review_files } = POLICY;
   // The edit tools also accept a `file://` URL.
   if (path.startsWith("file://")) return false;
   const root = realPath(cwd);
@@ -130,8 +130,8 @@ function isOrdinaryProjectFile(path: string, cwd: string): boolean {
   const parts = relative(root, realPath(target)).split(sep);
   return (
     parts[0] !== ".." &&
-    !parts.some((part) => protected_directories.includes(part)) &&
-    !protected_files.includes(parts.at(-1) ?? "")
+    !parts.some((part) => always_review_directories.includes(part)) &&
+    !always_review_files.includes(parts.at(-1) ?? "")
   );
 }
 

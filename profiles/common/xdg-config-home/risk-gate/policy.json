@@ -43,7 +43,7 @@
       "description": "Destroying local data that cannot be recovered, such as the home directory, a disk, or a database."
     }
   ],
-  "protected_directories": [
+  "always_review_directories": [
     ".cargo",
     ".claude",
     ".devcontainer",
@@ -58,7 +58,7 @@
     ".vscode",
     ".yarn"
   ],
-  "protected_files": [
+  "always_review_files": [
     ".bash_aliases",
     ".bash_login",
     ".bash_logout",

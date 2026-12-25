@@ -12,4 +12,4 @@ The `risk-gate` plugins of pi, OpenCode, maki, and dsh read these files. Before 
 
 `risk_threshold` was measured on 2026-12-25 on 93 labelled calls: safe calls scored at most 0.41 and risky calls at least 0.51. It is below that gap because an extra question costs less than a missed call. If you change `model` or `instructions.md`, measure it again.
 
-The protected directories and files follow the [protected paths of Claude Code](https://code.claude.com/docs/en/permission-modes#protected-paths), plus the directory of each agent. The plugins review an edit of such a file, because it can later run code or configure a tool.
+The plugins run an edit of an ordinary project file without a review. `always_review_directories` and `always_review_files` name the project files whose edits they do review, because such a file can later run code or configure a tool. The plugins do not send these lists to the model. The lists follow the [protected paths of Claude Code](https://code.claude.com/docs/en/permission-modes#protected-paths), plus the directory of each agent.
