@@ -3,7 +3,7 @@
 
 // Call cc-safety-net's command API for maki.
 //
-// Usage: node check.mjs <cc-safety-net executable> <json>
+// Usage: node check.mjs <json>
 // json: { "commands": [{ "command": "...", "cwd": "/abs/path" }] }
 //
 // Prints one JSON decision and exits 0: the first deny, or {kind:"allow"}.
@@ -13,9 +13,17 @@
 // install method that puts the cc-safety-net bin on PATH works (nix, bun).
 // Only package.json's declared "./api" export is relied on, not dist layout.
 
-import { readFileSync, realpathSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+
+function findExecutable() {
+	for (const dir of (process.env.PATH ?? "").split(delimiter)) {
+		const path = join(dir, "cc-safety-net");
+		if (existsSync(path)) return path;
+	}
+	throw new Error("cc-safety-net is not on PATH");
+}
 
 function findApi(executable) {
 	let dir = dirname(realpathSync(executable));
@@ -40,9 +48,9 @@ function findApi(executable) {
 }
 
 try {
-	const payload = JSON.parse(process.argv[3]);
+	const payload = JSON.parse(process.argv[2]);
 	const { checkCommand } = await import(
-		pathToFileURL(findApi(process.argv[2])).href
+		pathToFileURL(findApi(findExecutable())).href
 	);
 	let decision = { kind: "allow" };
 	for (const item of payload.commands) {

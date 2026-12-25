@@ -23,9 +23,11 @@ local TIMEOUT_MS = 3000
 -- stop every command. Set this to true to block instead.
 local FAIL_CLOSED = false
 
-local cli = maki.fn.executable("cc-safety-net")
-local node = maki.fn.executable("node")
-if not cli or not node or not maki.fs.metadata(WRAPPER) then
+if
+  maki.fn.executable("cc-safety-net") ~= 1
+  or maki.fn.executable("node") ~= 1
+  or not maki.fs.metadata(WRAPPER)
+then
   maki.log.warn(
     "cc_safety_net: node, cc-safety-net, or check.mjs is missing; command guard disabled"
   )
@@ -55,16 +57,7 @@ local function collect(input, seen, out)
 end
 
 local function current_cwd(ctx)
-  local session_id = nil
-  if ctx and ctx.session_id then
-    local ok, id = pcall(ctx.session_id, ctx)
-    if ok then
-      session_id = id
-    end
-  end
-  if not session_id then
-    session_id = maki.session.current()
-  end
+  local session_id = ctx.session_id or maki.session.current()
   if session_id then
     local info = maki.session.read({ session = session_id })
     if info and type(info.cwd) == "string" and info.cwd:sub(1, 1) == "/" then
@@ -118,7 +111,7 @@ maki.api.set_slot("tool.*.input", function(prev, input, ctx)
     return fail("input exceeds " .. MAX_PAYLOAD .. " bytes; skipping command check")
   end
 
-  local id, err = maki.fn.jobstart({ node, WRAPPER, cli, payload }, {
+  local id, err = maki.fn.jobstart({ "node", WRAPPER, payload }, {
     stderr = false,
   })
   if not id then
