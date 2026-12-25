@@ -10,7 +10,7 @@ set fallback
 # ansible-playbook aborts when LANG names a locale the host lacks.
 export LC_ALL := 'C.UTF-8'
 
-op_token_file := env('XDG_CONFIG_HOME', env('HOME') + '/.config') / 'secrets/1password/service-account/dotfiles'
+op_token_file := env('XDG_CONFIG_HOME', env('HOME') + '/.config') / 'secrets/1password/service-accounts/dotfiles'
 
 # The 1Password lookups run on this machine; the desktop-app integration rejects processes Ansible starts, so they need a service account token.
 export OP_SERVICE_ACCOUNT_TOKEN := if path_exists(op_token_file) == 'true' { trim(read(op_token_file)) } else { env('OP_SERVICE_ACCOUNT_TOKEN', '') }

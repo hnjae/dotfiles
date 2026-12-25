@@ -36,7 +36,6 @@ plugin 으로 받은 skill 은 `hnjae:git-commit` 처럼 plugin 이름이 앞에
 
 ## Bootstrap of New Machine
 
-
 1. 1Password 로그인 및 설정
    - `Unlock using system authentication service` 키기
    - `Integrate with 1Password CLI` 키기
@@ -47,7 +46,7 @@ plugin 으로 받은 skill 은 `hnjae:git-commit` 처럼 plugin 이름이 앞에
 1. Ansible 용 1Password service account 토큰 저장 ([Secret files](./AGENTS.md) 규칙 참고)
 
     ```sh
-    dash -c 'umask 077; mkdir -p ~/.config/secrets/1password/service-account && op read "op://Critical/akoyn5dys7guq34cii2ywwqfpm/credential" >~/.config/secrets/1password/service-account/dotfiles'
+    dash -c 'umask 077; mkdir -p ~/.config/secrets/1password/service-accounts && op read "op://Critical/akoyn5dys7guq34cii2ywwqfpm/credential" >~/.config/secrets/1password/service-accounts/dotfiles'
     ```
 
 1. sops age 키 배포 (`Critical` 볼트는 service account 가 읽지 못하므로 Ansible 이 배포하지 않도록 한다.)
@@ -76,4 +75,4 @@ plugin 으로 받은 skill 은 `hnjae:git-commit` 처럼 plugin 이름이 앞에
     just self
     ```
 
-    `just self` 는 `hostname` 이 이름인 머신의 모든 인벤토리 계정(`*@<hostname>`)에 적용한다. 새 머신이면 먼저 `ansible/inventory/hosts.yaml` 에 `<user>@<hostname>` 을 추가하고, `ansible/site.yaml` 에 play 를, 필요하면 `ansible/inventory/host_vars/` 에 변수를 추가한다.
+   `just self` 는 `hostname` 이 이름인 머신의 모든 인벤토리 계정(`*@<hostname>`)에 적용한다. 새 머신이면 먼저 `ansible/inventory/hosts.yaml` 에 `<user>@<hostname>` 을 추가하고, `ansible/site.yaml` 에 play 를, 필요하면 `ansible/inventory/host_vars/` 에 변수를 추가한다.

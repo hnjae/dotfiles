@@ -32,7 +32,7 @@ There is no unit-test suite; verification is lint- and dry-run-based.
 
 ## Security & Configuration Tips
 
-This directory is part of the public dotfiles repository. Never commit a secret, even encrypted (no ansible-vault or sops files): an encrypted file in public history stays open to offline attacks. Read secrets at run time with 1Password lookups (`community.general.onepassword*`). The lookups run on the control node and authenticate with a service account token: the `justfile` exports `OP_SERVICE_ACCOUNT_TOKEN` from `$XDG_CONFIG_HOME/secrets/1password/service-account/dotfiles` when that file exists, else keeps the variable from the environment. The 1Password desktop-app integration cannot serve processes that Ansible starts. Review host-specific values carefully before changing `inventory/host_vars/`.
+This directory is part of the public dotfiles repository. Never commit a secret, even encrypted (no ansible-vault or sops files): an encrypted file in public history stays open to offline attacks. Read secrets at run time with 1Password lookups (`community.general.onepassword*`). The lookups run on the control node and authenticate with a service account token: the `justfile` exports `OP_SERVICE_ACCOUNT_TOKEN` from `$XDG_CONFIG_HOME/secrets/1password/service-accounts/dotfiles` when that file exists, else keeps the variable from the environment. The 1Password desktop-app integration cannot serve processes that Ansible starts. Review host-specific values carefully before changing `inventory/host_vars/`.
 
 ## Role Design Guidelines
 

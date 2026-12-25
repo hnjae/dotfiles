@@ -19,9 +19,9 @@ Under `profiles/<profile>/`, a link source is named `<anchor>[+<subpath>][@<mode
 
 ## Secret files
 
-A secret that a tool needs as a file lives outside the repository at `$XDG_CONFIG_HOME/secrets/<service>/<kind>/<name>`, for example `secrets/1password/service-account/dotfiles`.
+A secret that a tool needs as a file lives outside the repository at `$XDG_CONFIG_HOME/secrets/<service>/<kind>/<name>`, for example `secrets/1password/service-accounts/dotfiles`.
 
-- `<service>` is the provider, `<kind>` the credential type, and `<name>` the scope the credential grants (its purpose), not a person or host, so several credentials of one kind never collide.
+- `<service>` is the provider, `<kind>` the credential type in the plural, and `<name>` the scope the credential grants (its purpose), not a person or host, so several credentials of one kind never collide.
 - Directories are `0700` and files `0600`. A file holds only the value; readers strip trailing whitespace.
 - Nothing under `profiles/` or `ansible/` creates, copies, or links these files.
 

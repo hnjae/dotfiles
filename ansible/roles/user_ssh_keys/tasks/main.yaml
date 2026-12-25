@@ -16,7 +16,7 @@
     quiet: true
     fail_msg: >-
       {{ 'OP_SERVICE_ACCOUNT_TOKEN is not set: put the token in
-      $XDG_CONFIG_HOME/secrets/1password/service-account/dotfiles or export it.'
+      $XDG_CONFIG_HOME/secrets/1password/service-accounts/dotfiles or export it.'
       if (lookup('ansible.builtin.env', 'OP_SERVICE_ACCOUNT_TOKEN') | length) == 0 else
       'op whoami failed with the token set: ' ~ (user_ssh_keys_op_whoami.stderr | trim)
       ~ ' (on WSL, check that the op wrapper forwards the token through WSLENV).' }}
