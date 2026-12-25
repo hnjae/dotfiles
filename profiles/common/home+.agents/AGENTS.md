@@ -99,6 +99,10 @@ Tests constrain only what callers or other components durably depend on; everyth
 
 Before writing, editing, or reviewing Nix code, invoke the `nix-best-practices` skill.
 
+## Personal files
+
+`~/Documents` holds the user's personal files. Do not read or change anything in it unless the user names the file; if a guard blocks access, report it instead of finding another way.
+
 ## Secrets
 
 - Never read, print, or copy secret material: `~/.ssh`, `~/.config/sops`, `.env`, `.env.*`, `auth.json`, keyrings, password stores, shell or REPL history, and any credential in the process environment (`env`, `printenv`, `export -p`, `set`). A password typed by mistake ends up in history. Templates such as `.env.example` and `.env.sample` are not secret material.
