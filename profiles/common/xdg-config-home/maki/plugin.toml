@@ -1,8 +1,5 @@
 # Grants for the plugins in ~/.config/maki/lua.
 #
-# plugins/program_status.lua writes OSC 7501 to /dev/tty and reads
-# HC_TERMINAL_ID from the environment. It never reads session transcripts.
-#
 # plugins/guard/secrets.lua wraps `tool.*.input`, which maki prices at every
 # permission because tools like `read` declare no capability of their own.
 # plugins/guard/cc_safety_net/ wraps the same slot and runs node to check

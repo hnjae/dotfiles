@@ -8,7 +8,6 @@ require("plugins.skill")
 -- the model's own command before it prefixes a `source` line.
 require("plugins.direnv")
 require("plugins.guard")
-require("plugins.program_status")
 require("plugins.semble")
 require("plugins.ast_grep_outline")
 require("plugins.wakelock")
