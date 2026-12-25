@@ -17,6 +17,12 @@
     ~/.config:
       glob: true
       path: xdg-config-home/*
+    # OpenCode saves a setting by replacing the link with a new file; forcing the
+    # link back would discard that setting.
+    ~/.config/opencode:
+      force: false
+      glob: true
+      path: xdg-config-home+opencode/*
     ~/.local/share:
       glob: true
       path: xdg-data-home/*

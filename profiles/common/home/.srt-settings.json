@@ -98,7 +98,7 @@
       "~/.config/maki",
       "~/.local/share/dotfiles/profiles/common/xdg-config-home/maki",
       "~/.config/opencode",
-      "~/.local/share/dotfiles/profiles/common/xdg-config-home/opencode",
+      "~/.local/share/dotfiles/profiles/common/xdg-config-home+opencode",
       "~/.1password",
       "~/.config/op",
       "~/.claude"

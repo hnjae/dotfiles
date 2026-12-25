@@ -54,8 +54,8 @@ SPDX-License-Identifier = "AGPL-3.0-or-later"
 # Vendored from madsoftwaredev/opencode-plugins packages/direnv; NOTICE.md carries the upstream MIT text.
 [[annotations]]
 path = [
-  "profiles/common/xdg-config-home/opencode/plugins/direnv/README.md",
-  "profiles/common/xdg-config-home/opencode/plugins/direnv/package.json",
+  "profiles/common/xdg-config-home+opencode/plugins/direnv/README.md",
+  "profiles/common/xdg-config-home+opencode/plugins/direnv/package.json",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 MadSoftwareDev", "2022-2026 KIM Hyunjae"]

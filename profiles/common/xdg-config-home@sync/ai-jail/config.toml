@@ -117,7 +117,7 @@ rw_maps = [
 rw_maps = [
   "~/.config/opencode",
   "~/.local/state/opencode",
-  "~/.local/share/dotfiles/profiles/common/xdg-config-home/opencode",
+  "~/.local/share/dotfiles/profiles/common/xdg-config-home+opencode",
 ]
 
 [commands.pi]

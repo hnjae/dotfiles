@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
-/node_modules
-/package.json
-/package-lock.json
-/bun.lock
-/service.json
-
 # Created by plugins:
-/opencode-notifier-state.json
-/.sisyphus
 /plugins/paseo-managed-bridge
-/skills/
