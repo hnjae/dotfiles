@@ -57,7 +57,7 @@
   "plugins": ["cc-safety-net@latest", "opencode-wakelock"],
   "agents": {
     "title": {
-      "model": "litellm/z-ai/glm-5.3-flash#low"
+      "model": "litellm/local/oneshot-cheap#low"
     }
   }
 }
