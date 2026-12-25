@@ -435,7 +435,7 @@ local function show(session)
   maki.ui.status_segment({
     id = SEGMENT,
     text = is_off and "risk gate off" or "risk gate on",
-    style = is_off and "warning" or "status_dim",
+    style = is_off and "warning" or "tool_success",
     session = session,
   })
 end

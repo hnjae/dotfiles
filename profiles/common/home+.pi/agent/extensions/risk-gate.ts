@@ -305,7 +305,7 @@ function showStatus(ctx: ExtensionContext): void {
   ctx.ui.setStatus(
     STATUS_KEY,
     shared.enabled
-      ? theme.fg("accent", "risk gate on")
+      ? theme.fg("success", "risk gate on")
       : theme.fg("warning", "risk gate off"),
   );
 }

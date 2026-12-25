@@ -40,7 +40,7 @@ function Status(props: { context: Plugin.Context; sessionID?: string }) {
 		<text
 			fg={
 				state() === "on"
-					? context.theme.text.muted
+					? context.theme.text.feedback.success.base
 					: context.theme.text.feedback.warning.base
 			}
 			wrapMode="none"
