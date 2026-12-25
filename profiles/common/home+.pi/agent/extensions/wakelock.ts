@@ -25,7 +25,9 @@
  *
  * The lock follows `agent_start` … `agent_settled`, not one turn: retries, queued
  * follow-ups and in-process subagents keep pi busy across a settle, and
- * `ctx.isIdle()` is what tells those cases apart.
+ * `ctx.isIdle()` is what tells those cases apart. Background agents of
+ * `pi-subagents` run in sessions of their own and outlive the settle, so their
+ * events on the shared bus count too.
  */
 import { closeSync } from "node:fs";
 import { spawn } from "node:child_process";
@@ -165,12 +167,15 @@ async function acquireThrough(binding: DbusBinding): Promise<Inhibitor | null> {
  * `systemd-inhibit` and the `cat` it runs in one signal. The open stdin is the
  * guard for a pi that dies without releasing: EOF ends `cat`, and the lock drops.
  */
-function acquireThroughChild(): Inhibitor | null {
+function acquireThroughChild(onUnavailable: () => void): Inhibitor {
   const child = spawn(
     "systemd-inhibit",
     [`--what=${WHAT}`, `--who=${WHO}`, `--why=${WHY}`, `--mode=${MODE}`, "cat"],
     { detached: true, stdio: ["pipe", "ignore", "ignore"] },
   );
+
+  // A missing executable arrives as an event, and unhandled it would end pi.
+  child.on("error", onUnavailable);
 
   let released = false;
   return {
@@ -194,19 +199,26 @@ export default function (pi: ExtensionAPI) {
   let held: Inhibitor | null = null;
   let binding: DbusBinding | null | undefined;
   let unavailable = false;
+  let running = false;
+  const background = new Set<string>();
+
+  function markUnavailable(): void {
+    // One report per session, not per run.
+    if (!unavailable) console.warn(`wakelock: no usable sleep inhibitor`);
+    unavailable = true;
+    held = null;
+  }
 
   async function acquire(): Promise<void> {
     if (held || unavailable) return;
 
     if (binding === undefined) binding = await openDbusBinding();
-    held =
-      (binding && (await acquireThrough(binding))) ?? acquireThroughChild();
-
-    if (!held) {
-      // No path works on this machine; one report per session, not per run.
-      unavailable = true;
-      console.warn(`wakelock: no usable sleep inhibitor (${WHY})`);
-    }
+    const lock =
+      (binding && (await acquireThrough(binding))) ??
+      acquireThroughChild(markUnavailable);
+    // The work can end, or another call can take the lock, during the awaits.
+    if (held || !(running || background.size > 0)) lock.release();
+    else held = lock;
   }
 
   function release(): void {
@@ -214,15 +226,35 @@ export default function (pi: ExtensionAPI) {
     held = null;
   }
 
+  function releaseWhenDone(): void {
+    if (!running && background.size === 0) release();
+  }
+
   pi.on("agent_start", async () => {
+    running = true;
     await acquire();
   });
 
   pi.on("agent_settled", async (_event, ctx) => {
-    if (ctx.isIdle()) release();
+    if (!ctx.isIdle()) return;
+    running = false;
+    releaseWhenDone();
   });
 
+  pi.events.on("subagents:started", (data) => {
+    background.add((data as { id: string }).id);
+    void acquire();
+  });
+  for (const event of ["subagents:completed", "subagents:failed"]) {
+    pi.events.on(event, (data) => {
+      background.delete((data as { id: string }).id);
+      releaseWhenDone();
+    });
+  }
+
   pi.on("session_shutdown", async () => {
+    running = false;
+    background.clear();
     release();
     binding?.bus.disconnect();
     binding = undefined;
