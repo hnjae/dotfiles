@@ -69,6 +69,8 @@ user_gui_packages_nix_present_default:
     flake_ref: github:hnjae/nix-packages
   - attr: obsidian
     flake_ref: github:hnjae/nix-packages
+  - attr: zed-editor
+    flake_ref: https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1
 user_gui_packages_nix_present_extra: []
 user_gui_packages_nix_present: "{{ user_gui_packages_nix_present_default + (user_gui_packages_nix_present_extra | default([], true)) }}"
 user_gui_packages_nix_absent_default: []
