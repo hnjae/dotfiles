@@ -40,6 +40,10 @@ path = "vcs"
 agents = "*"
 skills = "*"
 
+[[authored]]
+agents = ["opencode"]
+skills = ["violentmonkey-mcp"]
+
 # [[source]]
 # repo = "Burntgogi/kar-plain"
 # hash = "a83ad26e8fc72ca1aeed0fe87eb62f1d9c352ca2"
