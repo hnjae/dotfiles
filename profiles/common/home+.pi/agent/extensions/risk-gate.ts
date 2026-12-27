@@ -244,8 +244,8 @@ async function review(
   if (answer?.type !== "bool") return "review failed: no answer";
   if (answer.probability < policy.risk_threshold) return undefined;
   const { rule } = result.answers;
-  const name = rule?.type === "choice" ? rule.choice : "risky";
-  return `${name} (${Math.round(answer.probability * 100)}%)`;
+  const risk = `${Math.round(answer.probability * 100)}% risky`;
+  return rule?.type === "choice" ? `${risk} (${rule.choice})` : risk;
 }
 
 function askUser(

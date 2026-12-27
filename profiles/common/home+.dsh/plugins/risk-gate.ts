@@ -248,8 +248,9 @@ async function decide(
   const probability = answers.find(({ name }) => name === "risky")?.probability;
   if (typeof probability !== "number") throw new Error("no answer");
   if (probability < policy.risk_threshold) return undefined;
-  const rule = answers.find(({ name }) => name === "rule")?.choice ?? "risky";
-  return `${rule} (${Math.round(probability * 100)}%)`;
+  const rule = answers.find(({ name }) => name === "rule")?.choice;
+  const risk = `${Math.round(probability * 100)}% risky`;
+  return rule ? `${risk} (${rule})` : risk;
 }
 
 /** The session the user talks to; a subagent cannot ask, and its prompt gives no permission. */

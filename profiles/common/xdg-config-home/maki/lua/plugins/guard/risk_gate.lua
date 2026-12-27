@@ -229,8 +229,9 @@ local function ask_model(state, timeout)
   if probability < POLICY.risk_threshold then
     return nil
   end
-  local rule = answers.rule and answers.rule.choice or "risky"
-  return ("%s (%.0f%%)"):format(rule, probability * 100)
+  local risk = ("%.0f%% risky"):format(probability * 100)
+  local rule = answers.rule and answers.rule.choice
+  return rule and ("%s (%s)"):format(risk, rule) or risk
 end
 
 -- Why the call needs the user, or nil when it may run.
