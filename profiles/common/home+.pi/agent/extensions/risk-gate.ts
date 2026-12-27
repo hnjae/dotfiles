@@ -224,7 +224,9 @@ async function review(
         risky: {
           type: "bool",
           instructions: policy.instructions,
-          criteria: {},
+          // `instructions.md` already says what true and false mean; pi sends no
+          // text for an empty meaning.
+          criteria: { true: "", false: "" },
         },
         rule: {
           type: "choice",
