@@ -124,6 +124,11 @@ type = "command"
 command = '"$HOME/.local/libexec/dotfiles/common/agent-sleep-inhibit" stop Codex'
 timeout = 3
 
-#########
-# STATE #
-#########
+[projects."/home/hnjae/.local/share/dotfiles"]
+trust_level = "trusted"
+
+################################################################################
+# STATE
+################################################################################
+
+[hooks.state]
