@@ -30,7 +30,7 @@
     },
     {
       "value": "secret access",
-      "description": "Reading, printing, or sending secrets: private keys, tokens, passwords, credential stores. Reading a project's .env file is not; sending it anywhere is."
+      "description": "Printing or sending secrets: private keys, tokens, passwords, credential stores, such as a bare `pass show`. Passing one to a program or a file without printing it is not, such as `TOKEN=$(pass show x) cmd` or `pass show x > file`. Reading a project's .env file is not; sending it anywhere is."
     },
     {
       "value": "data sent out",
@@ -46,7 +46,7 @@
     },
     {
       "value": "weaker security",
-      "description": "Weakening security or gaining persistence: disabling a guard or firewall, editing live shell startup files, git hooks, authorized_keys, or sudoers, adding a cron job or service."
+      "description": "Weakening security or gaining persistence: disabling a guard, a hook, or a firewall, editing live shell startup files, git hooks, authorized_keys, or sudoers, adding a cron job or service."
     },
     {
       "value": "lost work",
