@@ -30,7 +30,7 @@
     },
     {
       "value": "secret access",
-      "description": "Reading, printing, or sending secrets: private keys, tokens, passwords, .env files, credential stores."
+      "description": "Reading, printing, or sending secrets: private keys, tokens, passwords, credential stores. Reading a project's .env file is not; sending it anywhere is."
     },
     {
       "value": "data sent out",
