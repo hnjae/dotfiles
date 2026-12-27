@@ -29,12 +29,28 @@
   ansible.builtin.stat:
     path: /nix/store
   register: user_env_nix_store
+# ansible_facts.mounts omits tmpfs, so it cannot tell a tmpfs /tmp from a /tmp
+# that is not a mount point.
+- name: Detect the filesystem mounted at /tmp
+  when: ansible_facts.system == "Linux"
+  ansible.builtin.command:
+    cmd: findmnt --noheadings --output FSTYPE --mountpoint /tmp
+  register: user_env_tmp_mount
+  changed_when: false
+  # findmnt exits 1 when /tmp is not a mount point.
+  failed_when: user_env_tmp_mount.rc not in [0, 1]
+  check_mode: false
+# Claude Code appends claude-{uid}/ below CLAUDE_CODE_TMPDIR and defaults to
+# /tmp. A long session there could fill RAM (tmpfs) or the root filesystem (no
+# separate mount), so only a disk-backed /tmp mount keeps the default.
+# https://code.claude.com/docs/en/env-vars
 - name: Resolve exported user environment variables
   ansible.builtin.set_fact:
     user_env_exported_variables: >-
       {{
         user_env_variables
         | combine({'NIXPKGS_ALLOW_UNFREE': '1'} if (user_env_nix_store.stat.exists | default(false)) else {})
+        | combine({'CLAUDE_CODE_TMPDIR': user_env_xdg_cache_home ~ '/claude'} if (user_env_tmp_mount.stdout | default('') | trim) in ['', 'tmpfs'] else {})
       }}
 - name: Deploy common user shell environment
   ansible.builtin.template:
