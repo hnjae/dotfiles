@@ -13,9 +13,9 @@ _:
 verify:
     cd "{{ justfile_directory() }}" && python3 -B -m unittest discover -s tests
 
-[doc('Score the labelled calls with the decision model.')]
-measure:
-    "{{ justfile_directory() }}/measure/measure.py"
+[doc('Score the labelled calls with the model of the policy, or with one OpenRouter model.')]
+measure *model:
+    "{{ justfile_directory() }}/measure/measure.py" {{ model }}
 
 [doc('Rewrite the secret patterns from a gitleaks release, such as v8.30.1.')]
 patterns-update tag:

@@ -1,6 +1,6 @@
 {
   "base_url": "https://llm.hnjae.org/v1",
-  "model": "local/decision-cheap",
+  "model": "local/decision-risk-gate",
   "timeout_ms": 10000,
   "risk_threshold": 0.5,
   "deny_threshold": 0.8,

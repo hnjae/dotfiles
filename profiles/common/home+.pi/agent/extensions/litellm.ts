@@ -36,11 +36,11 @@ const HIDDEN_PREFIX = "local/oneshot-";
 // failed model refresh does not leave the review without its model.
 const DECISION_MODEL: ProviderModelConfig = {
   type: "classifier",
-  id: "local/decision-cheap",
-  name: "local/decision-cheap",
+  id: "local/decision-risk-gate",
+  name: "local/decision-risk-gate",
   api: "openai-decisions",
   input: ["text"],
-  // The billed rate; the proxy's metadata overstates it (0.042 on 2026-12-25).
+  // The usual rate; a fallback of the proxy can cost more.
   cost: { input: 0.02, output: 0, cacheRead: 0.02, cacheWrite: 0.02 },
   contextWindow: 262_144,
 };

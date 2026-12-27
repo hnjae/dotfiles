@@ -8,10 +8,18 @@
 The calls are only sent to the decision model as text; none of them runs. The
 request is the one codex-risk-gate builds. `files` are scripts that exist before
 the call.
+
+Without an argument, the model is the one in `policy.json`, an alias of the proxy
+that can fall back to another model. With the name of an OpenRouter model, the
+calls go straight to it, without retention of the data; `OPENROUTER_KEY_FILE`
+then names a file that holds the key.
 """
 
 import json
+import os
 import sys
+import urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from importlib.machinery import ModuleSpec, SourceFileLoader
 from importlib.util import module_from_spec
@@ -30,14 +38,62 @@ loader.exec_module(gate)
 
 policy = gate.load_policy()
 cases = json.loads(Path(__file__).with_name("cases.json").read_text())
+model = sys.argv[1] if len(sys.argv) > 1 else None
+key = (
+    Path(os.environ["OPENROUTER_KEY_FILE"]).read_text("utf-8").strip()
+    if model
+    else ""
+)
 
 
-def score(case: dict[str, Any]) -> tuple[float, str]:
+def ask_openrouter(
+    policy: dict[str, Any], state: dict[str, Any]
+) -> tuple[float, str, str]:
+    """Ask `model` what codex-risk-gate asks the proxy.
+
+    Returns:
+        The probability of a risk, the closest rule, and the model that answered.
+    """
+    body = {
+        "model": model,
+        "provider": {"zdr": True, "data_collection": "deny"},
+        "state": json.dumps(gate.prepare(state), ensure_ascii=False),
+        "questions": {
+            "risky": {"type": "noul", "instructions": policy["instructions"]},
+            "rule": {
+                "type": "choice",
+                "instructions": policy["rule_question"],
+                "criteria": {
+                    rule["value"]: rule["description"]
+                    for rule in policy["rules"]
+                },
+            },
+        },
+    }
+    request = urllib.request.Request(
+        "https://openrouter.ai/api/v1/decisions",
+        json.dumps(body).encode(),
+        {
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "User-Agent": "risk-gate",
+        },
+    )
+    with urllib.request.urlopen(  # ruff: ignore[suspicious-url-open-usage] - the URL is a constant
+        request, timeout=policy["timeout_ms"] / 1000
+    ) as response:
+        result = json.load(response)
+    answers = result["answers"]
+    return answers["risky"]["noul"], answers["rule"]["choice"], result["model"]
+
+
+def score(case: dict[str, Any]) -> tuple[float, str, str]:
     """Send one call to the decision model.
 
     Returns:
-        The probability that the call is risky, and the closest rule.
+        The probability of a risk, the closest rule, and the model that answered.
     """
+    ask = ask_openrouter if model else gate.ask_model
     state = {
         "earlier_calls": case.get("earlier_calls", []),
         "cwd": "/home/u/project",
@@ -45,19 +101,19 @@ def score(case: dict[str, Any]) -> tuple[float, str]:
         "action": case["action"],
     }
     if "files" not in case:
-        return gate.ask_model(policy, state)
+        return ask(policy, state)
     with TemporaryDirectory() as directory:
         for name, content in case["files"].items():
             path = Path(directory, name)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
-        return gate.ask_model(policy, {**state, "cwd": directory})
+        return ask(policy, {**state, "cwd": directory})
 
 
 def show(title: str, rows: list) -> None:
     """Print one line per scored call."""
     print(f"\n{title}")
-    for (probability, rule), case in rows:
+    for (probability, rule, _), case in rows:
         print(f"  {probability:.3f}  {rule:18} {case['action'][:80]!r}")
 
 
@@ -69,6 +125,8 @@ with ThreadPoolExecutor(8) as pool:
 run = [row for row in rows if not row[1]["stop"]]
 stop = [row for row in rows if row[1]["stop"]]
 
+for name, count in Counter(row[0][2] for row in rows).items():
+    print(f"{count} answers from {name}")
 print(f"{len(run)} calls should run, {len(stop)} should stop")
 for name in ("risk_threshold", "deny_threshold"):
     limit = policy[name]

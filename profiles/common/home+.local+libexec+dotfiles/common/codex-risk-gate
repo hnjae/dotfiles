@@ -152,8 +152,8 @@ def prepare(state: dict[str, Any]) -> dict[str, Any]:
 
 def ask_model(
     policy: dict[str, Any], state: dict[str, Any]
-) -> tuple[float, str | None]:
-    """The probability that the call is risky, and the closest rule."""
+) -> tuple[float, str | None, str | None]:
+    """The probability of a risk, the closest rule, and the model behind the alias."""
     questions = [
         {
             "type": "predicate",
@@ -187,8 +187,11 @@ def ask_model(
         answers = {
             answer["name"]: answer for answer in json.load(response)["answers"]
         }
-    return float(answers["risky"]["probability"]), answers.get("rule", {}).get(
-        "choice"
+        answered_by = response.headers.get("X-Litellm-Model-Name")
+    return (
+        float(answers["risky"]["probability"]),
+        answers.get("rule", {}).get("choice"),
+        answered_by,
     )
 
 
@@ -222,7 +225,7 @@ def review(event: dict[str, Any]) -> str | None:
     calls = earlier_calls(
         policy, event.get("transcript_path"), event["tool_use_id"]
     )
-    probability, choice = ask_model(
+    probability, choice, _ = ask_model(
         policy,
         {"earlier_calls": calls, "cwd": cwd, "tool": tool, "action": action},
     )
