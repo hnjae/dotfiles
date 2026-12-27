@@ -2,7 +2,7 @@
 -- SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 require("prompts.conventions")
--- require("prompts.i_have_adhd")
+require("prompts.i_have_adhd")
 require("prompts.shell_visibility")
 require("prompts.paseo")
 require("prompts.herdr")
