@@ -77,9 +77,8 @@ local PATH_FIELDS = { "path", "file_path", "file", "directory", "dir", "cwd", "t
 -- Fields that hold a shell command line.
 local COMMAND_FIELDS = { "command", "cmd", "script" }
 
--- `.env` and every `.env.<suffix>` holds secrets wherever it sits. Templates
--- are refused too: one rule, no exceptions. The basenames and extensions
--- mirror the cc-safety-net rules maki would otherwise miss.
+-- The basenames and extensions mirror the cc-safety-net rules maki would
+-- otherwise miss. `.env` files are left out on purpose: agents may read them.
 local SECRET_BASENAMES = {
   "id_rsa",
   "id_ed25519",
@@ -97,9 +96,6 @@ local SECRET_EXTENSIONS = {
 
 local function is_secret_file(path)
   local name = path:match("([^/]+)$") or path
-  if name == ".env" or name:sub(1, 5) == ".env." then
-    return path
-  end
   for _, basename in ipairs(SECRET_BASENAMES) do
     if name == basename then
       return path
@@ -158,7 +154,7 @@ local function expand(text)
 end
 
 -- A command line is checked token by token, because the path can be an
--- argument to any binary: `cat ~/.ssh/id_rsa`, `git add .env`, and so on.
+-- argument to any binary: `cat ~/.ssh/id_rsa`, `git add server.pem`, and so on.
 local function check_command(text)
   for _, variant in ipairs(expand(text)) do
     for token in variant:gmatch("%S+") do
