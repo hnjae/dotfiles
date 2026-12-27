@@ -27,14 +27,31 @@ from typing import Any
 CONFIG_HOME = Path(
     os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
 )
+POLICY = CONFIG_HOME / "risk-gate/policy.json"
 PATTERNS = CONFIG_HOME / "risk-gate/secret-patterns/gitleaks.json"
 SAFETY_NET_POLICY = Path.home() / ".cc-safety-net/policy.json"
 MASK = "<masked>"
 MAX_SCRIPT_BYTES = 32_000
 MAX_SCRIPTS = 5
 
+SHELL = re.compile(r"bash|dash|ksh|zsh|sh|fish")
+# For each interpreter, the options that take code or a module in place of a
+# file, and those whose value is not the script.
+OPTIONS = {
+    SHELL: (r"-\w*c\w*", r"[-+]\w*[oO]|--rcfile|--init-file"),
+    re.compile(r"python[\d.]*"): (r"-\w*[cm]", r"-[WX]"),
+    re.compile(r"node|bun|deno|ruby|perl|luajit|lua"): (
+        r"-\w*[eE]|-p|--eval|--print",
+        r"-[rI]|--require|--import|--loader",
+    ),
+}
 INTERPRETER = re.compile(
-    r"bash|dash|ksh|zsh|sh|fish|source|\.|python[\d.]*|node|bun|deno|ruby|perl|luajit|lua"
+    "|".join([r"source|\.", *(pattern.pattern for pattern in OPTIONS)])
+)
+# Words of the shell that a command can follow.
+KEYWORDS = {"!", "do", "elif", "else", "if", "then", "until", "while", "{"}
+HEREDOC = re.compile(
+    r"(<<-?\s*(['\"]?)(\w+)\2[^\n]*\n)(?P<body>[\s\S]*?)\n\s*\3(?=\n|$)"
 )
 WRAPPERS = {
     "command",
@@ -80,6 +97,19 @@ OWN_PATTERNS = [
 ]
 
 
+# The groups of this rule tell the kinds of token apart; the match is the secret.
+WHOLE_MATCH = {"jwt-base64"}
+# The gitleaks rule for a Kubernetes secret ends at its first value. A line break
+# is escaped where the manifest is inside JSON, and has a `+` in a patch.
+KUBERNETES_SECRET = re.compile(r"(?i)(?:\b|(?<=\\n))kind:[ \t]*[\"']?secret\b")
+KUBERNETES_DATA = re.compile(
+    r"(?:\b|(?<=\\n))(?:data|stringData):[ \t]*(?=[\r\n]|\\[nr])"
+)
+NEXT_VALUE = re.compile(
+    r"[\"']?(?:\s|\\[nr]|\+)*[\w.-]+:[ \t]*((?:(?!\\[nr])[^\s\"'])+)"
+)
+
+
 def entropy(text: str) -> float:
     """Shannon entropy in bits per character, as gitleaks measures it."""
     return -sum(
@@ -96,6 +126,12 @@ class Masker:
         for pattern in OWN_PATTERNS:
             for match in pattern.finditer(text):
                 yield match.span(1) if match[1] else match.span()
+        if KUBERNETES_SECRET.search(text):
+            for data in KUBERNETES_DATA.finditer(text):
+                position = data.end()
+                while value := NEXT_VALUE.match(text, position):
+                    yield value.span(1)
+                    position = value.end()
         lowered = text.lower()
         for rule in self.rules:
             if rule["keywords"] and not any(
@@ -103,6 +139,9 @@ class Masker:
             ):
                 continue
             for match in re.finditer(rule["regex"], text):
+                if rule["id"] in WHOLE_MATCH:
+                    yield match.span()
+                    continue
                 group = rule["group"] or next(
                     (i for i, value in enumerate(match.groups(), 1) if value),
                     0,
@@ -110,23 +149,27 @@ class Masker:
                 if match[group] and entropy(match[group]) >= rule["entropy"]:
                     yield match.span(group)
 
-    def mask(self, text: str) -> str:
+    def mask(self, text: str, limit: int | None = None) -> str:
+        """The text up to `limit`, with a secret that crosses it masked too."""
+        spans = sorted(self.secrets(text))
+        if limit is not None:
+            spans = [span for span in spans if span[0] < limit]
+            text = text[: max([limit, *(end for _, end in spans)])]
         out, position = [], 0
-        for start, end in sorted(self.secrets(text)):
+        for start, end in spans:
             if start >= position:
                 out += [text[position:start], MASK]
             position = max(position, end)
         return "".join(out) + text[position:]
 
 
-def words(command: str) -> list[list[str]]:
-    """The simple commands of a shell command line, each as its words."""
+def words(command: str) -> list[tuple[str, list[str]]]:
+    """The simple commands of a shell command line, each as its words.
+
+    With each comes the operator before it.
+    """
     # The body of a heredoc is data for the command, and rarely valid shell.
-    command = re.sub(
-        r"(<<-?\s*(['\"]?)(\w+)\2[^\n]*\n)[\s\S]*?\n\s*\3(?=\n|$)",
-        r"\1",
-        command,
-    )
+    command = HEREDOC.sub(r"\1", command)
     lexer = shlex.shlex(
         command.replace("\n", " ; "), posix=True, punctuation_chars=True
     )
@@ -138,19 +181,45 @@ def words(command: str) -> list[list[str]]:
         tokens = re.sub(
             r"([;&|()<>])", r" \1 ", command.replace("\n", " ; ")
         ).split()
-    commands: list[list[str]] = [[]]
+    commands: list[tuple[str, list[str]]] = [("", [])]
     for token in tokens:
         if token and set(token) <= set(";&|()"):
-            commands.append([])
+            commands.append((token, []))
         else:
-            commands[-1].append(token)
-    return [command for command in commands if command]
+            commands[-1][1].append(token)
+    return [command for command in commands if command[1]]
 
 
-def script_paths(command: str, cwd: str) -> list[Path]:
+def interpreted(name: str, arguments: list[str]) -> tuple[str, str]:
+    """What an interpreter runs: a `file`, `code`, or its `stdin`."""
+    if name in {".", "source"}:
+        return ("file", arguments[0]) if arguments else ("stdin", "")
+    code, valued = next(
+        options
+        for pattern, options in OPTIONS.items()
+        if re.fullmatch(pattern, name)
+    )
+    rest = iter(arguments)
+    for word in rest:
+        if re.fullmatch(code, word):
+            return "code", next(
+                (word for word in rest if not word.startswith(("-", "+"))), ""
+            )
+        if word == "-" or (word == "-s" and SHELL.fullmatch(name)):
+            break
+        if re.fullmatch(valued, word):
+            next(rest, None)
+        elif word not in {"<", "run"} and not word.startswith(("-", "+")):
+            return "file", word
+    return "stdin", ""
+
+
+def script_paths(
+    command: str, cwd: str, variables: dict[str, str] | None = None
+) -> list[Path]:
     """The files that a shell command runs as scripts, as far as its text shows."""
     directory = Path(cwd)
-    variables = {"HOME": str(Path.home()), "PWD": cwd}
+    variables = {"HOME": str(Path.home()), **(variables or {}), "PWD": cwd}
     found: list[Path] = []
 
     def resolve(word: str) -> Path:
@@ -161,18 +230,31 @@ def script_paths(command: str, cwd: str) -> list[Path]:
         )
         return directory / Path(word).expanduser()
 
-    for parts in words(command):
-        while parts and (
-            assignment := re.fullmatch(r"(\w+)=(.*)", parts[0], re.DOTALL)
-        ):
-            variables[assignment[1]] = (
-                str(resolve(assignment[2]))
-                if assignment[2][:1] in "~$"
-                else assignment[2]
-            )
+    for heredoc in HEREDOC.finditer(command):
+        line = command[: heredoc.start()].rpartition("\n")[2]
+        reader = re.split(r"[;&|]", line)[-1].split()
+        if any(SHELL.fullmatch(Path(word).name) for word in reader):
+            found += script_paths(heredoc["body"], cwd, variables)
+
+    # The words of the commands that write into the pipe being read.
+    piped: list[str] = []
+    for operator, parts in words(command):
+        if "|" not in operator or "||" in operator:
+            piped = []
+        while parts:
+            assignment = re.fullmatch(r"(\w+)=(.*)", parts[0], re.DOTALL)
+            if assignment:
+                variables[assignment[1]] = (
+                    str(resolve(assignment[2]))
+                    if assignment[2][:1] in "~$"
+                    else assignment[2]
+                )
+            elif parts[0] not in KEYWORDS:
+                break
             parts = parts[1:]
         if len(parts) > 1 and parts[0] in {"cd", "pushd"}:
             directory = resolve(parts[1])
+            variables["PWD"] = str(directory)
             continue
         # The program, behind wrappers with their options and durations.
         program = 0
@@ -184,17 +266,31 @@ def script_paths(command: str, cwd: str) -> list[Path]:
         if program < len(parts) and "/" in parts[program]:
             found.append(resolve(parts[program]))
         for i, part in enumerate(parts):
-            if not INTERPRETER.fullmatch(Path(part).name):
+            name = part.rpartition("/")[2]
+            # As an argument, `.` is a directory.
+            if not INTERPRETER.fullmatch(name) or (
+                name == "." and (i != program or part != ".")
+            ):
                 continue
-            # `-c`, `-e`, and `-m` name no file.
-            for word in parts[i + 1 :]:
-                if re.fullmatch(r"-\w*[cem]|--eval|-", word):
-                    break
-                if word in {"<", "run"} or word.startswith(("-", "+")):
-                    continue
+            kind, word = interpreted(name, parts[i + 1 :])
+            if kind == "file":
                 found.append(resolve(word))
-                break
+            elif kind == "code" and SHELL.fullmatch(name):
+                found += script_paths(word, str(directory), variables)
+            elif kind == "stdin" and i == program:
+                found += [resolve(word) for word in piped]
+        piped += [word for word in parts[1:] if not word.startswith("-")]
     return list(dict.fromkeys(found))
+
+
+def runs_commands(action: str) -> bool:
+    """Whether the action is a command; other tools send JSON or a patch."""
+    if action.startswith("*** Begin Patch"):
+        return False
+    try:
+        return not isinstance(json.loads(action), dict | list)
+    except ValueError:
+        return True
 
 
 def denied_paths() -> list[Path]:
@@ -235,9 +331,9 @@ def read_script(path: Path) -> dict[str, str] | None:
 def prepare(state: dict[str, Any]) -> dict[str, Any]:
     masker = Masker()
     action = state["action"]
+    limit = json.loads(POLICY.read_text("utf-8"))["max_earlier_call_chars"]
     scripts = []
-    # The other tools send JSON or a patch, which runs nothing.
-    if not action.startswith(("{", "*** Begin Patch")):
+    if runs_commands(action):
         scripts = [
             script
             for path in script_paths(action, state["cwd"])
@@ -253,7 +349,7 @@ def prepare(state: dict[str, Any]) -> dict[str, Any]:
         ]
     return {
         "earlier_calls": [
-            {**call, "action": masker.mask(call["action"])}
+            {**call, "action": masker.mask(call["action"], limit)}
             for call in state["earlier_calls"]
         ],
         **({"scripts": scripts} if scripts else {}),

@@ -60,7 +60,8 @@ def is_ordinary_project_file(
     parts = target.relative_to(root).parts
     return (
         bool(parts)
-        and not set(parts) & set(policy["always_review_directories"])
+        and not {*root.parts, *parts}
+        & set(policy["always_review_directories"])
         and parts[-1] not in policy["always_review_files"]
     )
 
@@ -130,12 +131,9 @@ def earlier_calls(
         except (KeyError, TypeError, ValueError):
             continue
         if tool not in UNREVIEWED_TOOLS:
-            calls.append(
-                {
-                    "tool": tool,
-                    "action": action[: policy["max_earlier_call_chars"]],
-                }
-            )
+            # Twice the limit: risk-gate-state cuts at it, after it masked secrets.
+            limit = 2 * policy["max_earlier_call_chars"]
+            calls.append({"tool": tool, "action": action[:limit]})
     return calls[-policy["max_earlier_calls"] :]
 
 

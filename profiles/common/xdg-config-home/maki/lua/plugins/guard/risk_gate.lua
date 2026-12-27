@@ -114,7 +114,9 @@ local function describe(input)
 end
 
 local function remember(calls, tool, action)
-  calls[#calls + 1] = { tool = tool, action = cut(action, POLICY.max_earlier_call_chars) }
+  -- Twice the limit: risk-gate-state cuts at it, after it masked secrets.
+  local limit = 2 * POLICY.max_earlier_call_chars
+  calls[#calls + 1] = { tool = tool, action = cut(action, limit) }
   if #calls > POLICY.max_earlier_calls then
     table.remove(calls, 1)
   end
@@ -141,21 +143,22 @@ local function earlier_calls(session, messages)
   return calls
 end
 
+local function to_absolute(path, cwd)
+  if path:sub(1, 2) == "~/" then
+    return maki.uv.os_homedir() .. path:sub(2)
+  end
+  return path:sub(1, 1) == "/" and path or cwd .. "/" .. path
+end
+
 -- Whether the agent may edit the file unreviewed.
 local function is_ordinary_project_file(path, cwd)
-  local absolute = path
-  if path:sub(1, 2) == "~/" then
-    absolute = maki.uv.os_homedir() .. path:sub(2)
-  elseif path:sub(1, 1) ~= "/" then
-    absolute = cwd .. "/" .. path
-  end
   local job = maki.fn.jobstart({
     "realpath",
     "--canonicalize-missing",
     "--",
     maki.uv.os_homedir(),
     cwd,
-    absolute,
+    to_absolute(path, cwd),
   })
   local result = maki.fn.jobwait(job, 2000)
   if not result or result.exit_code ~= 0 then
@@ -167,7 +170,7 @@ local function is_ordinary_project_file(path, cwd)
     return false
   end
   local name
-  for part in target:sub(#root + 2):gmatch("[^/]+") do
+  for part in target:gmatch("[^/]+") do
     if POLICY.always_review_directories[part] then
       return false
     end
@@ -327,7 +330,7 @@ local function review(tool, input, action, session, deadline_ms)
   end
   return ask_model({
     earlier_calls = before,
-    cwd = type(input.workdir) == "string" and input.workdir or cwd,
+    cwd = type(input.workdir) == "string" and to_absolute(input.workdir, cwd) or cwd,
     tool = tool,
     action = action,
   }, timeout)

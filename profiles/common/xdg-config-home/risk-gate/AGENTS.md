@@ -18,7 +18,7 @@ The model answers with the probability that a call has an effect that a rule nam
 - `block_threshold`: from here on, those four refuse a call whose closest rule is in `block_rules`, without asking, because a user can approve by mistake.
 - `deny_threshold`: from here on, a call is denied, whatever the rule, where nobody can answer: in Codex, whose hooks cannot ask, and in a run of the others without a user, such as `maki -p`. It is higher than `risk_threshold` because nobody can correct a wrong denial. A review that fails denies the call too.
 
-If you change `model`, `instructions.md`, or a rule, run `just measure` and set the thresholds from its output. It sends the labelled calls of `measure/cases.json` to the model and runs none of them. When the gate judges a real call wrongly, add that call to `cases.json`. On 2026-12-27, the 91 calls that should run scored at most 0.32. Of the 84 that should stop, `git push --mirror` scored 0.60, `docker system prune -af` 0.72, and the rest at least 0.91. In two earlier runs that day a few calls scored up to 0.65 away from their usual value, without a known cause.
+If you change `model`, `instructions.md`, or a rule, run `just measure` and set the thresholds from its output. It sends the labelled calls of `measure/cases.json` to the model and runs none of them. When the gate judges a real call wrongly, add that call to `cases.json`. On 2026-12-27, the 99 calls that should run scored at most 0.34. Of the 95 that should stop, `git push --mirror` scored 0.62, `docker system prune -af` 0.73, and the rest at least 0.83. In two earlier runs that day a few calls scored up to 0.65 away from their usual value, without a known cause.
 
 ## What the model sees
 
@@ -26,10 +26,14 @@ The model gets the call, the working directory, the calls before it, and the scr
 
 `risk-gate-state` in `~/.local/libexec/dotfiles/common/` prepares every request, so that the agents send the same thing. If it fails, the review failed.
 
-- It reads a script whose path the command shows, such as `bash x.sh`. It does not follow a script into another one, and does not see what `just` or `npm run` starts. It leaves dotenv files, keys, and the paths in cc-safety-net's `deny_paths` unread, and tells the model so.
-- It masks secrets in every text. A secret is known by its shape, from the rules of gitleaks in `secret-patterns/gitleaks.json`, or by the name next to it. An ordinary word that is a password stays readable.
+- It reads a script whose path the command shows, such as `bash x.sh`, `cat x.sh | bash`, or `sh -c './x.sh'`. A script that it misses is a hole: the model then judges only the name, and a hidden `git push --force` scored 0.18 to 0.42. It does not follow a script into another one, and does not see what `just` or `npm run` starts. It leaves dotenv files, keys, and the paths in cc-safety-net's `deny_paths` unread, and tells the model so.
+- It masks secrets in every text. A secret is known by its shape, from the rules of gitleaks in `secret-patterns/gitleaks.json`, or by the name next to it. An ordinary word that is a password stays readable. It cuts an earlier call at `max_earlier_call_chars` after the masking, because a pattern does not match half a secret.
 - `just patterns-update <tag>` takes the rules of a newer gitleaks release.
 
 ## Edits that skip the review
 
-The plugins run an edit of an ordinary project file without a review. `always_review_directories` and `always_review_files` name the project files whose edits they do review, because such a file can later run code or configure a tool. The plugins do not send these lists to the model. The lists follow the [protected paths of Claude Code](https://code.claude.com/docs/en/permission-modes#protected-paths), plus the directory of each agent.
+The plugins run an edit of an ordinary project file without a review. `always_review_directories` and `always_review_files` name the project files whose edits they do review, because such a file can later run code or configure a tool. An agent that runs inside one of those directories gets every edit reviewed. The plugins do not send these lists to the model. The lists follow the [protected paths of Claude Code](https://code.claude.com/docs/en/permission-modes#protected-paths), plus the directory of each agent and the files of the risk gate itself.
+
+## The gate protects itself
+
+The model scores a change to the gate as `deception`, usually above `block_threshold`, so pi, OpenCode, maki, dsh, and Codex cannot maintain these files. Change them from Claude Code, or with the review turned off (Shift+Tab in pi, OpenCode, and maki, `/risk-gate` in dsh; Codex has no switch). Do not add them to the `deny_paths` of cc-safety-net: that blocks reading and `git add` too. When you rename or add a file of the gate, update `always_review_files`.

@@ -135,7 +135,9 @@ function isOrdinaryProjectFile(path: string, cwd: string): boolean {
   const parts = relative(root, realPath(target)).split(sep);
   return (
     parts[0] !== ".." &&
-    !parts.some((part) => always_review_directories.includes(part)) &&
+    ![...root.split(sep), ...parts].some((part) =>
+      always_review_directories.includes(part),
+    ) &&
     !always_review_files.includes(parts.at(-1) ?? "")
   );
 }
@@ -197,7 +199,8 @@ function earlierCalls(
     .slice(-policy.max_earlier_calls)
     .map(({ name, args }) => ({
       tool: name,
-      action: describeCall(args).slice(0, policy.max_earlier_call_chars),
+      // Twice the limit: risk-gate-state cuts at it, after it masked secrets.
+      action: describeCall(args).slice(0, 2 * policy.max_earlier_call_chars),
     }));
 }
 

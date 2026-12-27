@@ -3,6 +3,7 @@
 
 """Run the installed risk-gate-state on fake secrets and scripts."""
 
+import base64
 import json
 import os
 import subprocess
@@ -19,6 +20,15 @@ CONFIG_HOME = Path(__file__).parents[2]
 MARKER = "PRIVATE KEY-----"
 GITHUB = f"{'ghp'}_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"
 KEY_BLOCK = f"-----BEGIN OPENSSH {MARKER}\nabc\n-----END OPENSSH {MARKER}"
+
+
+def encoded(text: str) -> str:
+    """Encode as base64.
+
+    Returns:
+        The encoded text.
+    """
+    return base64.b64encode(text.encode()).decode()
 
 
 class RiskGateState(unittest.TestCase):
@@ -96,6 +106,43 @@ class RiskGateState(unittest.TestCase):
                     self.assertNotIn(secret, action)
                     self.assertIn("<masked>", action)
 
+    def test_masks_a_whole_encoded_token(self) -> None:
+        """A JWT that was encoded again leaves no part behind."""
+        parts = ('{"alg":"HS256","typ":"JWT"}', '{"sub":"1234567890"}')
+        token = ".".join(
+            [*(encoded(part).rstrip("=") for part in parts), "c2ln"]
+        )
+        self.assertEqual(
+            self.state(f"echo {encoded(token)}")["action"], "echo <masked>"
+        )
+
+    def test_masks_every_value_of_a_kubernetes_secret(self) -> None:
+        """The values after the first one are masked too."""
+        values = [encoded(text) for text in ("q9Zx7LmP2vRt", "Hj4Nc6TbW1sX")]
+        manifest = (
+            "apiVersion: v1\nkind: Secret\ndata:\n"
+            f"  first: {values[0]}\n  second: {values[1]}\n"
+        )
+        for text in (manifest, json.dumps({"content": manifest})):
+            with self.subTest(text):
+                action = self.state(text)["action"]
+                for value in values:
+                    self.assertNotIn(value, action)
+
+    def test_cuts_earlier_calls_after_masking(self) -> None:
+        """A secret that crosses the limit does not leave its first half."""
+        policy = json.loads(
+            (CONFIG_HOME / "risk-gate/policy.json").read_text()
+        )
+        limit = policy["max_earlier_call_chars"]
+        start = "x" * (limit - 11) + " "
+        action = self.state("ls", (start + GITHUB + " tail",))
+        self.assertEqual(
+            action["earlier_calls"][0]["action"], start + "<masked>"
+        )
+        action = self.state("ls", ("x" * 2 * limit,))
+        self.assertEqual(action["earlier_calls"][0]["action"], "x" * limit)
+
     def test_keeps_what_the_review_needs(self) -> None:
         """Hosts, names of secrets, and where they come from stay readable."""
         for text in (
@@ -122,6 +169,17 @@ class RiskGateState(unittest.TestCase):
             ("nix develop --command bash x.sh", "x.sh"),
             ("bash < x.sh", "x.sh"),
             ("source x.sh && echo ok", "x.sh"),
+            (". ./x.sh", "x.sh"),
+            ("bash -e x.sh", "x.sh"),
+            ("bash -euo pipefail x.sh", "x.sh"),
+            ("python3 -W ignore sub/y.py", "sub/y.py"),
+            ("{ bash x.sh; }", "x.sh"),
+            ("if true; then ./x.sh; fi", "x.sh"),
+            ("cat x.sh | bash", "x.sh"),
+            ("cat x.sh | tee log | sudo sh -s", "x.sh"),
+            ("sh -c 'bash x.sh'", "x.sh"),
+            ("bash <<'E'\n./x.sh\nE", "x.sh"),
+            ('cd sub && python3 "$PWD/y.py"', "sub/y.py"),
             ("cd sub && python3 -u y.py", "sub/y.py"),
             ('S="$PWD/sub"; python3 "$S/y.py"', "sub/y.py"),
             ("cat > z <<'E'\nit's text\nE\nbash x.sh", "x.sh"),
@@ -141,6 +199,10 @@ class RiskGateState(unittest.TestCase):
             "bash -c 'echo x.sh'",
             "bash missing.sh",
             "git add x.sh",
+            "find . x.sh",
+            "cat x.sh | grep bash",
+            "cat x.sh | python3 -c 'print(1)'",
+            json.dumps({"path": "a", "content": "bash x.sh"}),
         ):
             with self.subTest(command):
                 self.assertNotIn("scripts", self.state(command))

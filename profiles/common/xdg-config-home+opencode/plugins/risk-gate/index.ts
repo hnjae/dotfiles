@@ -122,7 +122,9 @@ function isOrdinaryProjectFile(path: string, cwd: string): boolean {
   const parts = relative(root, realPath(target)).split(sep);
   return (
     parts[0] !== ".." &&
-    !parts.some((part) => always_review_directories.includes(part)) &&
+    ![...root.split(sep), ...parts].some((part) =>
+      always_review_directories.includes(part),
+    ) &&
     !always_review_files.includes(parts.at(-1) ?? "")
   );
 }
@@ -167,9 +169,10 @@ function earlierCalls(policy: Policy, messages: Messages, callID: string) {
     .slice(-policy.max_earlier_calls)
     .map((part) => ({
       tool: part.name,
+      // Twice the limit: risk-gate-state cuts at it, after it masked secrets.
       action: describeCall(part.state.input).slice(
         0,
-        policy.max_earlier_call_chars,
+        2 * policy.max_earlier_call_chars,
       ),
     }));
 }
@@ -314,7 +317,10 @@ async function review(
     const { workdir } = (call.input ?? {}) as { workdir?: unknown };
     return await decide(policy, {
       earlier_calls: earlierCalls(policy, messages, call.id),
-      cwd: typeof workdir === "string" ? workdir : session.cwd,
+      cwd:
+        typeof workdir === "string"
+          ? resolve(session.cwd, workdir)
+          : session.cwd,
       tool: call.tool,
       action,
     });

@@ -54,6 +54,22 @@ test("a patch that names no file is reviewed", () => {
   expect(needsReview("patch", patch(), cwd)).toBe(true);
 });
 
+test("the risk gate's own files are reviewed", () => {
+  for (const name of [
+    "codex-risk-gate",
+    "risk-gate-state",
+    "risk-gate.ts",
+    "risk_gate.lua",
+  ])
+    expect(needsReview("write", { path: `src/${name}` }, cwd)).toBe(true);
+});
+
+test("every edit is reviewed when the agent runs in a protected directory", () => {
+  expect(needsReview("write", { path: "a.ts" }, join(cwd, "risk-gate"))).toBe(
+    true,
+  );
+});
+
 test("edits in the home directory and any other tool are reviewed", () => {
   expect(needsReview("write", { path: "a.ts" }, homedir())).toBe(true);
   expect(needsReview("shell", { command: "ls" }, cwd)).toBe(true);

@@ -137,7 +137,9 @@ function isOrdinaryProjectFile(path: string, cwd: string): boolean {
   const parts = relative(root, realPath(target)).split(sep);
   return (
     parts[0] !== ".." &&
-    !parts.some((part) => always_review_directories.includes(part)) &&
+    ![...root.split(sep), ...parts].some((part) =>
+      always_review_directories.includes(part),
+    ) &&
     !always_review_files.includes(parts.at(-1) ?? "")
   );
 }
@@ -172,9 +174,10 @@ function earlierCalls(
         return calls.slice(-policy.max_earlier_calls);
       calls.push({
         tool: block.name,
+        // Twice the limit: risk-gate-state cuts at it, after it masked secrets.
         action: describeCall(block.arguments).slice(
           0,
-          policy.max_earlier_call_chars,
+          2 * policy.max_earlier_call_chars,
         ),
       });
     }

@@ -64,6 +64,7 @@
   "always_review_directories": [
     ".cargo",
     ".claude",
+    ".codex",
     ".devcontainer",
     ".dsh",
     ".git",
@@ -76,6 +77,7 @@
     ".pi",
     ".vscode",
     ".yarn",
+    "home+.codex",
     "risk-gate"
   ],
   "always_review_files": [
@@ -115,6 +117,7 @@
     ".zshenv",
     ".zshrc",
     "bunfig.toml",
+    "codex-risk-gate",
     "devenv.nix",
     "flake.nix",
     "gradle-wrapper.properties",
@@ -123,6 +126,9 @@
     "maven-wrapper.properties",
     "prek.toml",
     "pyrightconfig.json",
+    "risk-gate-state",
+    "risk-gate.ts",
+    "risk_gate.lua",
     "shell.nix",
     "treefmt.toml"
   ]

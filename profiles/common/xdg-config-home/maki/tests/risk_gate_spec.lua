@@ -241,6 +241,8 @@ case("reviews an edit only outside the project's ordinary files", function()
   end
   state.cwd = HOME
   eq(call(state, "write", { path = "a.lua", content = "x" }), "asked", "in the home directory")
+  state.cwd = CWD .. "/.git"
+  eq(call(state, "write", { path = "a.lua", content = "x" }), "asked", "in a protected directory")
 end)
 
 case("does not review a tool that only reads", function()
@@ -257,6 +259,14 @@ case("sends the calls before this one and nothing the user wrote", function()
   eq(input.user_messages, nil)
   eq(input.earlier_calls[1].action, "make")
   eq(input.action, BASH.command)
+end)
+
+case("resolves a relative workdir against the session's directory", function()
+  local state = load(0.1)
+  for workdir, cwd in pairs({ sub = CWD .. "/sub", ["/tmp"] = "/tmp" }) do
+    call(state, "bash", { command = "bash x.sh", workdir = workdir })
+    eq(state.requests[#state.requests].cwd, cwd)
+  end
 end)
 
 case("Shift+Tab turns the review off and on again", function()
