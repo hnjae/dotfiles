@@ -89,6 +89,12 @@ command = "semble-mcp"
 type = "command"
 command = "cc-safety-net hook --codex"
 
+# Codex lets a call run when its hook fails; exit code 2 denies it instead.
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = '"$HOME/.local/libexec/dotfiles/common/codex-risk-gate" || { echo "BLOCKED by Risk Gate, an external guard that reviews tool calls: it failed to start. Report this to the user." >&2; exit 2; }'
+timeout = 30
+
 # Not `prevent_idle_sleep`: it takes an idle lock, which KDE ignores.
 [[hooks.UserPromptSubmit]]
 

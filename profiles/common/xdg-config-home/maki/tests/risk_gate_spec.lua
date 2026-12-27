@@ -16,14 +16,18 @@ local function policy()
     base_url = "https://proxy.test/v1",
     model = "reviewer",
     timeout_ms = 10000,
-    risk_threshold = 0.35,
+    risk_threshold = 0.5,
+    deny_threshold = 0.8,
+    block_threshold = 0.95,
+    block_rules = { "destroyed data" },
     max_action_chars = 100,
-    max_user_messages = 5,
-    max_user_message_chars = 100,
     max_earlier_calls = 5,
     max_earlier_call_chars = 100,
     rule_question = "Which?",
-    rules = { { value = "lost work", description = "Discarding work." } },
+    rules = {
+      { value = "lost work", description = "Discarding work." },
+      { value = "destroyed data", description = "Destroying data." },
+    },
     always_review_directories = { ".git" },
     always_review_files = { ".envrc" },
   }
@@ -73,6 +77,9 @@ local function load(probability, files)
         return argv
       end,
       jobwait = function(argv)
+        if argv[1]:match("risk%-gate%-state$") then
+          return { exit_code = state.unprepared and 1 or 0, stdout = argv[2] }
+        end
         return { exit_code = 0, stdout = table.concat({ unpack(argv, #argv - 2) }, "\n") .. "\n" }
       end,
     },
@@ -87,7 +94,7 @@ local function load(probability, files)
           body = {
             answers = {
               { name = "risky", probability = state.probability },
-              { name = "rule", choice = "lost work" },
+              { name = "rule", choice = state.rule or "lost work" },
             },
           },
         }
@@ -142,6 +149,17 @@ case("asks about a risky call and names the rule", function()
   match(reason, "lost work")
 end)
 
+case("refuses a call of a block rule without asking, from the block threshold on", function()
+  local state = load(0.96)
+  eq(call(state, "bash", BASH), "asked", "another rule")
+  state.rule = "destroyed data"
+  local verdict, reason = call(state, "bash", BASH)
+  eq(verdict, "blocked")
+  match(reason, "destroyed data")
+  state.probability = 0.9
+  eq(call(state, "bash", BASH), "asked", "below the threshold")
+end)
+
 case("lets a safe call run", function()
   eq(call(load(0.1), "bash", BASH), "ran")
 end)
@@ -154,12 +172,24 @@ case("blocks a risky call nobody can approve", function()
   match(reason, "lost work")
 end)
 
+case("applies the higher deny threshold when nobody can answer", function()
+  local state = load(0.7)
+  eq(call(state, "bash", BASH), "asked")
+  state.ui = false
+  eq(call(state, "bash", BASH), "ran")
+  state.status = 500
+  eq(call(state, "bash", BASH), "blocked", "a failed review")
+end)
+
 for name, break_it in pairs({
   ["the request throws"] = function(state)
     state.throws = true
   end,
   ["the proxy answers with an error"] = function(state)
     state.status = 500
+  end,
+  ["the request cannot be prepared"] = function(state)
+    state.unprepared = true
   end,
   ["the answer has no probability"] = function(state)
     state.probability = nil
@@ -219,12 +249,12 @@ case("does not review a tool that only reads", function()
   eq(#state.requests, 0, "reviews spent")
 end)
 
-case("takes permission from the user's own messages only", function()
+case("sends the calls before this one and nothing the user wrote", function()
   local state = load(0.1)
   call(state, "bash", { command = "make" })
   call(state, "bash", BASH)
   local input = state.requests[2]
-  eq(table.concat(input.user_messages, "|"), "tidy up")
+  eq(input.user_messages, nil)
   eq(input.earlier_calls[1].action, "make")
   eq(input.action, BASH.command)
 end)

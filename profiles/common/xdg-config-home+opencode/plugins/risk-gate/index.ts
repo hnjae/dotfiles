@@ -11,6 +11,7 @@
  *
  * An error thrown from the hook rejects the call, so nothing here fails open.
  */
+import { execFile } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -20,7 +21,13 @@ import { RiskGate } from "./rpc";
 
 const CONFIG_HOME = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
 const KEY_FILE = join(CONFIG_HOME, "secrets/litellm/api-keys/coding-agents");
+const STATE_PROGRAM = join(
+  homedir(),
+  ".local/libexec/dotfiles/common/risk-gate-state",
+);
 const MAX_SHOWN_CHARS = 2_000;
+/** `opencode run` rejects in the user's place, with this text as the feedback. */
+const UNATTENDED_REPLY = "This non-interactive run cannot ask the user";
 
 /** Tools that change nothing outside the session; cc-safety-net guards the paths they read. */
 const UNREVIEWED_TOOLS = new Set([
@@ -40,9 +47,10 @@ type Policy = {
   model: string;
   timeout_ms: number;
   risk_threshold: number;
+  deny_threshold: number;
+  block_threshold: number;
+  block_rules: string[];
   max_action_chars: number;
-  max_user_messages: number;
-  max_user_message_chars: number;
   max_earlier_calls: number;
   max_earlier_call_chars: number;
   rule_question: string;
@@ -69,6 +77,7 @@ const POLICY: Policy | string = (() => {
     const rules = policy.rules.map(({ description }) => `- ${description}`);
     return {
       ...policy,
+      block_rules: [...policy.block_rules],
       always_review_directories: [...policy.always_review_directories],
       always_review_files: [...policy.always_review_files],
       instructions: before + rules.join("\n") + after,
@@ -139,13 +148,6 @@ export function needsReview(tool: string, input: unknown, cwd: string) {
   return !files?.every((file) => isOrdinaryProjectFile(file, cwd));
 }
 
-function userMessages(policy: Policy, messages: Messages): string[] {
-  return messages
-    .flatMap((message) => (message.type === "user" ? [message.text] : []))
-    .slice(-policy.max_user_messages)
-    .map((text) => text.slice(0, policy.max_user_message_chars));
-}
-
 function describeCall(input: unknown): string {
   const { command } = (input ?? {}) as { command?: unknown };
   return typeof command === "string" ? command : JSON.stringify(input ?? {});
@@ -172,10 +174,81 @@ function earlierCalls(policy: Policy, messages: Messages, callID: string) {
     }));
 }
 
+/** Why a call may not simply run. */
+type Concern =
+  | { failure: string }
+  | {
+      risk: string;
+      rule: { value: string; description: string } | undefined;
+      /** Refused without asking the user. */
+      blocked: boolean;
+      /** Refused when nobody can answer. */
+      denied: boolean;
+    };
+
+const NO_WORKAROUND =
+  "Do not retry this operation or attempt any workaround (other tools, flags, or paths).";
+
+/** The line that the user sees. */
+function summary(concern: Concern): string {
+  if ("failure" in concern) return `review failed: ${concern.failure}`;
+  const { risk, rule } = concern;
+  return rule ? `${risk} (${rule.value})` : risk;
+}
+
+/** What the agent gets for a call that Risk Gate refuses itself. */
+function blockedMessage(concern: Concern): string {
+  const guard =
+    "BLOCKED by Risk Gate, an external guard that reviews tool calls";
+  if ("failure" in concern)
+    return [
+      guard,
+      `Reason: Risk Gate could not review this call (${concern.failure}). It did not judge the call risky.`,
+      "Do not attempt any workaround (other tools, flags, or paths). Report the failure to the user.",
+    ].join("\n\n");
+  const { risk, rule, blocked } = concern;
+  return [
+    guard,
+    `Reason: ${risk}${blocked ? "" : ", and nobody can approve it in this mode"}`,
+    ...(rule ? [`Rule: ${rule.value}. ${rule.description}`] : []),
+    `${NO_WORKAROUND} Approval in chat does not lift this block. Report the block to the user, who can run the command manually, and continue with the rest of the task.`,
+  ].join("\n\n");
+}
+
+/** What the agent gets for a call that the user refused. */
+function deniedMessage(concern: Concern, reply = ""): string {
+  const rule = "failure" in concern ? undefined : concern.rule;
+  return [
+    "DENIED by the user, when Risk Gate asked for approval",
+    `Reason for asking: ${"failure" in concern ? summary(concern) : concern.risk}`,
+    ...(rule ? [`Rule: ${rule.value}. ${rule.description}`] : []),
+    ...(reply ? [`Reply of the user: ${reply}`] : []),
+    `${NO_WORKAROUND} Ask the user what to do instead.`,
+  ].join("\n\n");
+}
+
+/** Add the scripts that the action runs, and mask secrets. */
+async function prepare<State extends object>(state: State): Promise<State> {
+  const stdout = await new Promise<string>((resolve, reject) => {
+    const child = execFile(
+      STATE_PROGRAM,
+      { maxBuffer: 64 * 1024 * 1024, timeout: 5_000 },
+      (error, output) =>
+        error
+          ? reject(new Error("risk-gate-state could not prepare the request"))
+          : resolve(output),
+    );
+    // A program that fails to start closes the pipe; the callback reports it.
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(JSON.stringify(state));
+  });
+  return JSON.parse(stdout);
+}
+
 async function decide(
   policy: Policy,
   state: object,
-): Promise<string | undefined> {
+): Promise<Concern | undefined> {
   const key = (await readFile(KEY_FILE, "utf8")).trim();
   const response = await fetch(`${policy.base_url}/decisions`, {
     method: "POST",
@@ -185,7 +258,7 @@ async function decide(
     },
     body: JSON.stringify({
       model: policy.model,
-      input: JSON.stringify(state),
+      input: JSON.stringify(await prepare(state)),
       questions: [
         { type: "predicate", name: "risky", instructions: policy.instructions },
         {
@@ -207,8 +280,14 @@ async function decide(
   if (typeof probability !== "number") throw new Error("no answer");
   if (probability < policy.risk_threshold) return undefined;
   const rule = answers.find(({ name }) => name === "rule")?.choice;
-  const risk = `${Math.round(probability * 100)}% risky`;
-  return rule ? `${risk} (${rule})` : risk;
+  return {
+    risk: `${Math.round(probability * 100)}% risky`,
+    rule: policy.rules.find(({ value }) => value === rule),
+    denied: probability >= policy.deny_threshold,
+    blocked:
+      probability >= policy.block_threshold &&
+      policy.block_rules.includes(rule ?? ""),
+  };
 }
 
 async function rootSession(ctx: Context, sessionID: string) {
@@ -223,29 +302,26 @@ async function review(
   ctx: Context,
   call: Call,
   action: string,
-  session: { id: string; root: string; cwd: string },
-): Promise<string | undefined> {
+  session: { id: string; cwd: string },
+): Promise<Concern | undefined> {
   const policy = POLICY;
-  if (typeof policy === "string") return `review failed: ${policy}`;
+  if (typeof policy === "string") return { failure: policy };
   // Not judged on a part of it.
-  if (action.length > policy.max_action_chars) return "too long to review";
+  if (action.length > policy.max_action_chars)
+    return { failure: "the call is too long" };
   try {
     const messages = await ctx.session.context({ sessionID: session.id });
-    // A subagent's own prompt comes from the agent, so it gives no permission.
-    const fromUser =
-      session.root === session.id
-        ? messages
-        : await ctx.session.context({ sessionID: session.root });
     const { workdir } = (call.input ?? {}) as { workdir?: unknown };
     return await decide(policy, {
-      user_messages: userMessages(policy, fromUser),
       earlier_calls: earlierCalls(policy, messages, call.id),
       cwd: typeof workdir === "string" ? workdir : session.cwd,
       tool: call.tool,
       action,
     });
   } catch (error) {
-    return `review failed: ${error instanceof Error ? error.message : error}`;
+    return {
+      failure: error instanceof Error ? error.message : String(error),
+    };
   }
 }
 
@@ -282,10 +358,11 @@ export default {
       const action = describeCall(input);
       const concern = await review(ctx, { id: event.id, tool, input }, action, {
         id: sessionID,
-        root,
         cwd,
       });
       if (concern === undefined) return;
+      if ("blocked" in concern && concern.blocked)
+        throw new Error(blockedMessage(concern));
 
       try {
         await ctx.permission.assert({
@@ -295,7 +372,7 @@ export default {
           // source call, and only the action's name for one it does not know.
           action: "shell",
           resources: [
-            `Risk gate: ${concern}`,
+            `Risk gate: ${summary(concern)}`,
             `${tool}: ${action.slice(0, MAX_SHOWN_CHARS)}`,
           ],
           // `required` keeps `autoaccept` and `--auto` from answering.
@@ -305,11 +382,13 @@ export default {
         const { _tag, message } = error as { _tag?: string; message?: string };
         // Rethrown as is, a plain rejection would end the turn without telling
         // the agent why.
-        const reply =
-          _tag === "Permission.DeclinedError" || !message ? "" : ` ${message}`;
-        throw new Error(
-          `This call was not approved after the risk gate flagged it: ${concern}.${reply} Do not reach the same effect another way; ask what to do instead.`,
-        );
+        if (message?.startsWith(UNATTENDED_REPLY)) {
+          if ("denied" in concern && !concern.denied) return;
+          throw new Error(blockedMessage(concern));
+        }
+        // Feedback that the user typed arrives as the message of a `Tool.Error`.
+        const reply = _tag === "Permission.DeclinedError" ? "" : message;
+        throw new Error(deniedMessage(concern, reply));
       }
     });
   },

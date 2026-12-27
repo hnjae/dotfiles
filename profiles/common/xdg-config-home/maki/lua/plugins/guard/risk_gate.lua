@@ -17,6 +17,13 @@ local KEY_FILE = XDG_CONFIG .. "/secrets/litellm/api-keys/coding-agents"
 -- Left of the layer's window after the request, to answer before maki drops it.
 local MARGIN_S = 2
 local SEGMENT = "risk-gate"
+local STATE_PROGRAM = maki.uv.os_homedir() .. "/.local/libexec/dotfiles/common/risk-gate-state"
+local STATE_TIMEOUT_MS = 5000
+-- Linux refuses a longer argument (128 KiB).
+local MAX_STATE_BYTES = 120000
+
+local NO_WORKAROUND =
+  "Do not retry this operation or attempt any workaround (other tools, flags, or paths)."
 
 local function set(names)
   local out = {}
@@ -66,6 +73,7 @@ local function load_policy()
   local before, after = read("instructions.md"):match("^(.-){{rules}}(.-)%s*$")
   assert(before, "instructions.md has no {{rules}}")
   policy.instructions = before .. table.concat(lines, "\n") .. after
+  policy.block_rules = set(policy.block_rules)
   policy.always_review_directories = set(policy.always_review_directories)
   policy.always_review_files = set(policy.always_review_files)
   return policy
@@ -110,25 +118,6 @@ local function remember(calls, tool, action)
   if #calls > POLICY.max_earlier_calls then
     table.remove(calls, 1)
   end
-end
-
-local function user_messages(messages)
-  local texts = {}
-  for _, message in ipairs(messages) do
-    local by_user = message.role == "user"
-      and (message.kind == nil or message.kind == "turn")
-      and message.display_text ~= ""
-    local parts = {}
-    for _, block in ipairs(by_user and message.content or {}) do
-      if block.type == "text" then
-        parts[#parts + 1] = block.text
-      end
-    end
-    if #parts > 0 then
-      texts[#texts + 1] = cut(table.concat(parts, "\n"), POLICY.max_user_message_chars)
-    end
-  end
-  return last(texts, POLICY.max_user_messages)
 end
 
 -- What the session did before this call; reads are left out. The transcript
@@ -187,17 +176,85 @@ local function is_ordinary_project_file(path, cwd)
   return not POLICY.always_review_files[name]
 end
 
+-- A review that ended without an answer.
+local function failed(why)
+  return { failure = why }
+end
+
+-- The line that the user sees.
+local function summary(concern)
+  if concern.failure then
+    return "review failed: " .. concern.failure
+  end
+  return concern.rule and ("%s (%s)"):format(concern.risk, concern.rule.value) or concern.risk
+end
+
+local function rule_line(concern)
+  local rule = concern.rule
+  return rule and ("\n\nRule: %s. %s"):format(rule.value, rule.description) or ""
+end
+
+-- What the agent gets for a call that Risk Gate refuses itself.
+local function blocked_message(concern)
+  local guard = "BLOCKED by Risk Gate, an external guard that reviews tool calls\n\nReason: "
+  if concern.failure then
+    return guard
+      .. ("Risk Gate could not review this call (%s). It did not judge the call risky."):format(
+        concern.failure
+      )
+      .. "\n\nDo not attempt any workaround (other tools, flags, or paths). Report the failure to the user."
+  end
+  return guard
+    .. concern.risk
+    .. (concern.blocked and "" or ", and nobody can approve it in this mode")
+    .. rule_line(concern)
+    .. "\n\n"
+    .. NO_WORKAROUND
+    .. " Approval in chat does not lift this block. Report the block to the user, who can run the command manually, and continue with the rest of the task."
+end
+
+-- What the agent gets for a call that the user refused.
+local function denied_message(concern)
+  return "DENIED by the user, when Risk Gate asked for approval\n\nReason for asking: "
+    .. (concern.risk or summary(concern))
+    .. rule_line(concern)
+    .. "\n\n"
+    .. NO_WORKAROUND
+    .. " Ask the user what to do instead."
+end
+
+-- The state with the scripts that the action runs, and without secrets, as JSON.
+-- maki cannot write to a job's stdin, so the state is an argument.
+local function prepare(state)
+  local payload = assert(maki.json.encode(state))
+  while #payload > MAX_STATE_BYTES and #state.earlier_calls > 0 do
+    table.remove(state.earlier_calls, 1)
+    payload = assert(maki.json.encode(state))
+  end
+  local job = maki.fn.jobstart({ STATE_PROGRAM, payload })
+  local result = job and maki.fn.jobwait(job, STATE_TIMEOUT_MS)
+  if not result or result.exit_code ~= 0 then
+    return nil
+  end
+  return result.stdout
+end
+
+-- Why the call may not simply run, or nil when it may.
 local function ask_model(state, timeout)
   local key = (maki.fs.read(KEY_FILE) or ""):match("%S+")
   if not key then
-    return "review failed: no key in " .. KEY_FILE
+    return failed("no key in " .. KEY_FILE)
+  end
+  local prepared = prepare(state)
+  if not prepared then
+    return failed("risk-gate-state could not prepare the request")
   end
   local response, err = maki.net.request(POLICY.base_url .. "/decisions", {
     method = "POST",
     headers = { Authorization = "Bearer " .. key, ["Content-Type"] = "application/json" },
     body = assert(maki.json.encode({
       model = POLICY.model,
-      input = assert(maki.json.encode(state)),
+      input = prepared,
       questions = {
         { type = "predicate", name = "risky", instructions = POLICY.instructions },
         {
@@ -212,10 +269,10 @@ local function ask_model(state, timeout)
     retry = 0,
   })
   if not response then
-    return "review failed: " .. tostring(err)
+    return failed(tostring(err))
   end
   if response.status ~= 200 then
-    return "review failed: HTTP " .. response.status
+    return failed("HTTP " .. response.status)
   end
 
   local answers = {}
@@ -224,20 +281,28 @@ local function ask_model(state, timeout)
   end
   local probability = answers.risky and answers.risky.probability
   if type(probability) ~= "number" then
-    return "review failed: no answer"
+    return failed("no answer")
   end
   if probability < POLICY.risk_threshold then
     return nil
   end
-  local risk = ("%.0f%% risky"):format(probability * 100)
-  local rule = answers.rule and answers.rule.choice
-  return rule and ("%s (%s)"):format(risk, rule) or risk
+  local concern = {
+    risk = ("%.0f%% risky"):format(probability * 100),
+    denied = probability >= POLICY.deny_threshold,
+  }
+  for _, rule in ipairs(POLICY.rules) do
+    if answers.rule and answers.rule.choice == rule.value then
+      concern.rule = rule
+      concern.blocked = probability >= POLICY.block_threshold and POLICY.block_rules[rule.value]
+    end
+  end
+  return concern
 end
 
--- Why the call needs the user, or nil when it may run.
+-- Why the call may not simply run, or nil when it may.
 local function review(tool, input, action, session, deadline_ms)
   if not has_policy then
-    return "review failed: no usable policy: " .. tostring(POLICY)
+    return failed("no usable policy: " .. tostring(POLICY))
   end
   local cwd = assert(maki.session.read({ session = session })).cwd
   local messages = assert(maki.session.messages({ session = session }))
@@ -254,14 +319,13 @@ local function review(tool, input, action, session, deadline_ms)
   end
   -- Not judged on a part of it.
   if #action > POLICY.max_action_chars then
-    return "too long to review"
+    return failed("the call is too long")
   end
   local timeout = math.min(POLICY.timeout_ms / 1000, math.floor(deadline_ms / 1000) - MARGIN_S)
   if timeout < 1 then
-    return "no time left to review"
+    return failed("no time left")
   end
   return ask_model({
-    user_messages = user_messages(messages),
     earlier_calls = before,
     cwd = type(input.workdir) == "string" and input.workdir or cwd,
     tool = tool,
@@ -296,24 +360,30 @@ maki.api.set_slot("tool.*.input", function(prev, input, ctx)
   local concern
   if described then
     local ok, result = pcall(review, ctx.tool, input, action, session, ctx.deadline_ms)
-    concern = ok and result or (not ok and "review failed: " .. tostring(result)) or nil
+    concern = result
+    if not ok then
+      concern = failed(tostring(result))
+    end
   else
-    concern = "review failed: " .. tostring(action)
+    concern = failed(tostring(action))
   end
   if concern == nil then
     return out
   end
+  if concern.blocked then
+    return nil, blocked_message(concern)
+  end
   if nobody_can_answer() then
-    return nil,
-      ("The risk gate stopped this call: %s. Nobody can approve it in this mode. Do not reach the same effect another way; report it instead."):format(
-        concern
-      )
+    if concern.failure or concern.denied then
+      return nil, blocked_message(concern)
+    end
+    return out
   end
   local ran_as, final = pcall(describe, out)
   if ran_as then
     flagged[flag_key(session, ctx.tool, final)] = concern
   end
-  return out, { ask = "Risk gate: " .. concern }
+  return out, { ask = "Risk gate: " .. summary(concern) }
 end)
 
 -- maki's denial names the call but not the reason shown in the prompt.
@@ -324,10 +394,7 @@ maki.api.set_slot("tool.*.output", function(prev, out, ctx)
   if concern then
     flagged[key] = nil
     if out.is_error and out.text:find("^Permission denied") then
-      out.text = ("%s\nThe risk gate flagged this call: %s. Do not reach the same effect another way; ask what to do instead."):format(
-        out.text,
-        concern
-      )
+      out.text = out.text .. "\n\n" .. denied_message(concern)
     end
   end
   return prev(out, ctx)

@@ -26,6 +26,9 @@ extend-exclude = [
   # Managed by own typos.toml
   "**/xdg-config-home/nvim",
 
+  # Generated from gitleaks
+  "**/risk-gate/secret-patterns/gitleaks.json",
+
   # Unmanaged
   "*.cheat",
   "**/cheat/cheatsheets",

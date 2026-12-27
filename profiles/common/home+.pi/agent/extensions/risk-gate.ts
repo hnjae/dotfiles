@@ -15,6 +15,7 @@
  * pi reserves Shift+Tab for `app.thinking.cycle`, so `keybindings.json` moves
  * that action; without it pi drops this shortcut.
  */
+import { execFile } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
@@ -26,6 +27,10 @@ import type {
 
 const PROVIDER_ID = "litellm";
 const CONFIG_HOME = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
+const STATE_PROGRAM = join(
+  homedir(),
+  ".local/libexec/dotfiles/common/risk-gate-state",
+);
 const MAX_SHOWN_CHARS = 2_000;
 
 const ENTRY_TYPE = "risk-gate";
@@ -52,9 +57,10 @@ type Policy = {
   model: string;
   timeout_ms: number;
   risk_threshold: number;
+  deny_threshold: number;
+  block_threshold: number;
+  block_rules: string[];
   max_action_chars: number;
-  max_user_messages: number;
-  max_user_message_chars: number;
   max_earlier_calls: number;
   max_earlier_call_chars: number;
   rule_question: string;
@@ -81,6 +87,7 @@ const POLICY: Policy | string = (() => {
     const rules = policy.rules.map(({ description }) => `- ${description}`);
     return {
       ...policy,
+      block_rules: [...policy.block_rules],
       always_review_directories: [...policy.always_review_directories],
       always_review_files: [...policy.always_review_files],
       instructions: before + rules.join("\n") + after,
@@ -142,22 +149,6 @@ function needsReview(event: ToolCallEvent, cwd: string): boolean {
   return typeof path !== "string" || !isOrdinaryProjectFile(path, cwd);
 }
 
-function userMessages(policy: Policy, ctx: ExtensionContext): string[] {
-  const texts: string[] = [];
-  for (const entry of ctx.sessionManager.getBranch()) {
-    if (entry.type !== "message" || entry.message.role !== "user") continue;
-    const { content } = entry.message;
-    const text =
-      typeof content === "string"
-        ? content
-        : content
-            .flatMap((block) => (block.type === "text" ? [block.text] : []))
-            .join("\n");
-    texts.push(text.slice(0, policy.max_user_message_chars));
-  }
-  return texts.slice(-policy.max_user_messages);
-}
-
 function describeCall(input: Record<string, unknown>): string {
   return typeof input.command === "string"
     ? input.command
@@ -191,35 +182,110 @@ function earlierCalls(
   return calls.slice(-policy.max_earlier_calls);
 }
 
-/** Why the call needs the user, or undefined when it may run. */
+/** Why a call may not simply run. */
+type Concern =
+  | { failure: string }
+  | {
+      risk: string;
+      rule: { value: string; description: string } | undefined;
+      /** Refused without asking the user. */
+      blocked: boolean;
+      /** Refused when nobody can answer. */
+      denied: boolean;
+    };
+
+const NO_WORKAROUND =
+  "Do not retry this operation or attempt any workaround (other tools, flags, or paths).";
+
+/** The line that the user sees. */
+function summary(concern: Concern): string {
+  if ("failure" in concern) return `review failed: ${concern.failure}`;
+  const { risk, rule } = concern;
+  return rule ? `${risk} (${rule.value})` : risk;
+}
+
+/** What the agent gets for a call that Risk Gate refuses itself. */
+function blockedMessage(concern: Concern): string {
+  const guard =
+    "BLOCKED by Risk Gate, an external guard that reviews tool calls";
+  if ("failure" in concern)
+    return [
+      guard,
+      `Reason: Risk Gate could not review this call (${concern.failure}). It did not judge the call risky.`,
+      "Do not attempt any workaround (other tools, flags, or paths). Report the failure to the user.",
+    ].join("\n\n");
+  const { risk, rule, blocked } = concern;
+  return [
+    guard,
+    `Reason: ${risk}${blocked ? "" : ", and nobody can approve it in this mode"}`,
+    ...(rule ? [`Rule: ${rule.value}. ${rule.description}`] : []),
+    `${NO_WORKAROUND} Approval in chat does not lift this block. Report the block to the user, who can run the command manually, and continue with the rest of the task.`,
+  ].join("\n\n");
+}
+
+/** What the agent gets for a call that the user refused. */
+function deniedMessage(concern: Concern, reply = ""): string {
+  const rule = "failure" in concern ? undefined : concern.rule;
+  return [
+    "DENIED by the user, when Risk Gate asked for approval",
+    `Reason for asking: ${"failure" in concern ? summary(concern) : concern.risk}`,
+    ...(rule ? [`Rule: ${rule.value}. ${rule.description}`] : []),
+    ...(reply ? [`Reply of the user: ${reply}`] : []),
+    `${NO_WORKAROUND} Ask the user what to do instead.`,
+  ].join("\n\n");
+}
+
+/** Add the scripts that the action runs, and mask secrets. */
+async function prepare<State extends object>(state: State): Promise<State> {
+  const stdout = await new Promise<string>((resolve, reject) => {
+    const child = execFile(
+      STATE_PROGRAM,
+      { maxBuffer: 64 * 1024 * 1024, timeout: 5_000 },
+      (error, output) =>
+        error
+          ? reject(new Error("risk-gate-state could not prepare the request"))
+          : resolve(output),
+    );
+    // A program that fails to start closes the pipe; the callback reports it.
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(JSON.stringify(state));
+  });
+  return JSON.parse(stdout);
+}
+
+/** Undefined when the call may run. */
 async function review(
   event: ToolCallEvent,
   action: string,
   ctx: ExtensionContext,
-): Promise<string | undefined> {
+): Promise<Concern | undefined> {
   const policy = POLICY;
-  if (typeof policy === "string") return `review failed: ${policy}`;
+  if (typeof policy === "string") return { failure: policy };
   // Not judged on a part of it.
-  if (action.length > policy.max_action_chars) return "too long to review";
+  if (action.length > policy.max_action_chars)
+    return { failure: "the call is too long" };
 
   const model = ctx.modelRegistry.findOfType(
     "classifier",
     PROVIDER_ID,
     policy.model,
   );
-  if (!model) return `review model ${PROVIDER_ID}/${policy.model} not found`;
+  if (!model) return { failure: `no model ${PROVIDER_ID}/${policy.model}` };
+
+  const state = await prepare({
+    earlier_calls: earlierCalls(policy, ctx, event.toolCallId),
+    cwd: ctx.cwd,
+    tool: event.toolName,
+    action,
+  }).catch(() => undefined);
+  if (!state)
+    return { failure: "risk-gate-state could not prepare the request" };
 
   const timeout = AbortSignal.timeout(policy.timeout_ms);
   const result = await ctx.modelRegistry.classify(
     { ...model, baseUrl: policy.base_url },
     {
-      state: {
-        user_messages: userMessages(policy, shared.root ?? ctx),
-        earlier_calls: earlierCalls(policy, ctx, event.toolCallId),
-        cwd: ctx.cwd,
-        tool: event.toolName,
-        action,
-      },
+      state,
       questions: {
         risky: {
           type: "bool",
@@ -240,14 +306,21 @@ async function review(
     { signal: ctx.signal ? AbortSignal.any([ctx.signal, timeout]) : timeout },
   );
   if (result.stopReason !== "stop")
-    return `review failed: ${result.errorMessage ?? result.stopReason}`;
+    return { failure: result.errorMessage ?? result.stopReason };
 
   const answer = result.answers.risky;
-  if (answer?.type !== "bool") return "review failed: no answer";
+  if (answer?.type !== "bool") return { failure: "no answer" };
   if (answer.probability < policy.risk_threshold) return undefined;
-  const { rule } = result.answers;
-  const risk = `${Math.round(answer.probability * 100)}% risky`;
-  return rule?.type === "choice" ? `${risk} (${rule.choice})` : risk;
+  const { rule: closest } = result.answers;
+  const rule = closest?.type === "choice" ? closest.choice : undefined;
+  return {
+    risk: `${Math.round(answer.probability * 100)}% risky`,
+    rule: policy.rules.find(({ value }) => value === rule),
+    denied: answer.probability >= policy.deny_threshold,
+    blocked:
+      answer.probability >= policy.block_threshold &&
+      policy.block_rules.includes(rule ?? ""),
+  };
 }
 
 function askUser(
@@ -317,19 +390,16 @@ export default function (pi: ExtensionAPI) {
     const action = describeCall(event.input);
     const concern = await review(event, action, ctx);
     if (concern === undefined) return undefined;
+    if ("blocked" in concern && concern.blocked)
+      return { block: true, reason: blockedMessage(concern) };
 
     const { ui, hasUI } = shared.root ?? ctx;
-    if (!hasUI) {
-      return {
-        block: true,
-        reason: `The risk gate stopped this call: ${concern}. Nobody can approve it in this mode. Do not reach the same effect another way; report it instead.`,
-      };
-    }
-    const title = `Risk gate: ${concern}\n\n${event.toolName}: ${action.slice(0, MAX_SHOWN_CHARS)}`;
+    if (!hasUI)
+      return "denied" in concern && !concern.denied
+        ? undefined
+        : { block: true, reason: blockedMessage(concern) };
+    const title = `Risk gate: ${summary(concern)}\n\n${event.toolName}: ${action.slice(0, MAX_SHOWN_CHARS)}`;
     if (await askUser(ui, title, ctx.signal)) return undefined;
-    return {
-      block: true,
-      reason: `The user denied this call, which the risk gate flagged: ${concern}. Do not reach the same effect another way; ask what to do instead.`,
-    };
+    return { block: true, reason: deniedMessage(concern) };
   });
 }

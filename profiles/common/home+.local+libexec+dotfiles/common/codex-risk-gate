@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+"""Have a decision model review a Codex tool call, and deny a risky one.
+
+Codex runs this as a `PreToolUse` hook, with the hook JSON on stdin. The rules,
+limits, and threshold are in `$XDG_CONFIG_HOME/risk-gate/`, which the risk-gate
+plugins of the other agents read too. Those ask the user; a Codex hook cannot
+(`permissionDecision: "ask"` lets the call run), so this one denies and has its
+own threshold.
+
+Codex runs the call when a hook fails, so a review that fails has to become a
+denial. `config.toml` turns a crash of this program into one.
+"""
+
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+CONFIG_HOME = Path(
+    os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
+)
+KEY_FILE = CONFIG_HOME / "secrets/litellm/api-keys/coding-agents"
+
+STATE_PROGRAM = Path(__file__).with_name("risk-gate-state")
+
+# Tools that change nothing outside the session.
+UNREVIEWED_TOOLS = {"update_plan", "view_image"}
+
+
+def load_policy() -> dict[str, Any]:
+    directory = CONFIG_HOME / "risk-gate"
+    policy = json.loads((directory / "policy.json").read_text("utf-8"))
+    before, after = (
+        (directory / "instructions.md")
+        .read_text("utf-8")
+        .strip()
+        .split("{{rules}}")
+    )
+    rules = "\n".join(f"- {rule['description']}" for rule in policy["rules"])
+    policy["instructions"] = before + rules + after
+    return policy
+
+
+def is_ordinary_project_file(
+    policy: dict[str, Any], path: str, cwd: str
+) -> bool:
+    root = Path(cwd).resolve()
+    target = (root / Path(path).expanduser()).resolve()
+    if root == Path.home().resolve() or not target.is_relative_to(root):
+        return False
+    parts = target.relative_to(root).parts
+    return (
+        bool(parts)
+        and not set(parts) & set(policy["always_review_directories"])
+        and parts[-1] not in policy["always_review_files"]
+    )
+
+
+def edited_files(tool: str, tool_input: Any) -> list[str]:
+    """The files a patch names, or nothing when the call is not a local patch."""
+    patch = tool_input.get("command") if isinstance(tool_input, dict) else None
+    if (
+        tool != "apply_patch"
+        or not isinstance(patch, str)
+        or "*** Environment ID:" in patch
+    ):
+        return []
+    header = r"^\s*\*\*\* (?:Add File|Delete File|Update File|Move to):(.*)$"
+    return [name.strip() for name in re.findall(header, patch, re.MULTILINE)]
+
+
+def needs_review(
+    policy: dict[str, Any], tool: str, tool_input: Any, cwd: str
+) -> bool:
+    if tool in UNREVIEWED_TOOLS:
+        return False
+    files = edited_files(tool, tool_input)
+    return not files or not all(
+        is_ordinary_project_file(policy, file, cwd) for file in files
+    )
+
+
+def describe(tool_input: Any) -> str:
+    if isinstance(tool_input, dict):
+        # The transcript calls it `cmd`, the hook `command`.
+        command = tool_input.get("command", tool_input.get("cmd"))
+        if isinstance(command, str):
+            return command
+    return (
+        tool_input
+        if isinstance(tool_input, str)
+        else json.dumps(tool_input, ensure_ascii=False)
+    )
+
+
+def earlier_calls(
+    policy: dict[str, Any], transcript: str | None, call_id: str
+) -> list[dict]:
+    """What the session did before this call. Codex does not promise a stable format."""
+    calls = []
+    try:
+        lines = (
+            Path(transcript).read_text("utf-8", "replace").splitlines()
+            if transcript
+            else []
+        )
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            item = json.loads(line)["payload"]
+            if item["type"] == "function_call":
+                action = describe(json.loads(item["arguments"]))
+            elif item["type"] == "custom_tool_call":
+                action = item["input"]
+            else:
+                continue
+            if item["call_id"] == call_id:
+                break
+            tool = "Bash" if item["name"] == "exec_command" else item["name"]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if tool not in UNREVIEWED_TOOLS:
+            calls.append(
+                {
+                    "tool": tool,
+                    "action": action[: policy["max_earlier_call_chars"]],
+                }
+            )
+    return calls[-policy["max_earlier_calls"] :]
+
+
+def prepare(state: dict[str, Any]) -> dict[str, Any]:
+    """Add the scripts that the action runs, and mask secrets."""
+    result = subprocess.run(
+        [STATE_PROGRAM],
+        input=json.dumps(state).encode(),
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode:
+        raise RuntimeError("risk-gate-state could not prepare the request")
+    return json.loads(result.stdout)
+
+
+def ask_model(
+    policy: dict[str, Any], state: dict[str, Any]
+) -> tuple[float, str | None]:
+    """The probability that the call is risky, and the closest rule."""
+    questions = [
+        {
+            "type": "predicate",
+            "name": "risky",
+            "instructions": policy["instructions"],
+        },
+        {
+            "type": "choice",
+            "name": "rule",
+            "instructions": policy["rule_question"],
+            "choices": policy["rules"],
+        },
+    ]
+    body = {
+        "model": policy["model"],
+        "input": json.dumps(prepare(state), ensure_ascii=False),
+        "questions": questions,
+    }
+    request = urllib.request.Request(
+        f"{policy['base_url']}/decisions",
+        json.dumps(body).encode(),
+        {
+            "Authorization": f"Bearer {KEY_FILE.read_text('utf-8').strip()}",
+            "Content-Type": "application/json",
+            "User-Agent": "risk-gate",
+        },
+    )
+    with urllib.request.urlopen(
+        request, timeout=policy["timeout_ms"] / 1000
+    ) as response:
+        answers = {
+            answer["name"]: answer for answer in json.load(response)["answers"]
+        }
+    return float(answers["risky"]["probability"]), answers.get("rule", {}).get(
+        "choice"
+    )
+
+
+class ReviewFailed(Exception):
+    """The call was not judged."""
+
+
+def blocked(reason: str, *rest: str) -> str:
+    """The text that the model gets for a call that does not run."""
+    guard = "BLOCKED by Risk Gate, an external guard that reviews tool calls"
+    return "\n\n".join([guard, f"Reason: {reason}", *rest])
+
+
+def review(event: dict[str, Any]) -> str | None:
+    """Why the call must not run, or None when it may."""
+    policy = load_policy()
+    tool, tool_input, cwd = (
+        event["tool_name"],
+        event["tool_input"],
+        event["cwd"],
+    )
+    if not needs_review(policy, tool, tool_input, cwd):
+        return None
+    action = describe(tool_input)
+    # Not judged on a part of it.
+    if len(action) > policy["max_action_chars"]:
+        raise ReviewFailed("the call is too long")
+
+    # The request's own timeout restarts with every read.
+    signal.setitimer(signal.ITIMER_REAL, policy["timeout_ms"] / 1000)
+    calls = earlier_calls(
+        policy, event.get("transcript_path"), event["tool_use_id"]
+    )
+    probability, choice = ask_model(
+        policy,
+        {"earlier_calls": calls, "cwd": cwd, "tool": tool, "action": action},
+    )
+    signal.setitimer(signal.ITIMER_REAL, 0)
+
+    if probability < policy["deny_threshold"]:
+        return None
+    rules = [
+        f"Rule: {rule['value']}. {rule['description']}"
+        for rule in policy["rules"]
+        if rule["value"] == choice
+    ]
+    return blocked(
+        f"{probability:.0%} risky",
+        *rules,
+        "Do not retry this operation or attempt any workaround (other tools, flags, or paths). "
+        "Approval in chat does not lift this block. Report the block to the user, who can run "
+        "the command manually, and continue with the rest of the task.",
+    )
+
+
+def on_alarm(_signal: int, _frame: object) -> None:
+    raise ReviewFailed("timed out")
+
+
+def main() -> None:
+    signal.signal(signal.SIGALRM, on_alarm)
+    try:
+        message = review(json.load(sys.stdin))
+    except Exception as error:
+        failure = (
+            str(error)
+            if isinstance(error, ReviewFailed)
+            else f"{type(error).__name__}: {error}"
+        )
+        message = blocked(
+            f"Risk Gate could not review this call ({failure}). It did not judge the call risky.",
+            "Do not attempt any workaround (other tools, flags, or paths). "
+            "Report the failure to the user.",
+        )
+    if message is None:
+        return
+    output = {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": message,
+    }
+    json.dump({"hookSpecificOutput": output}, sys.stdout)
+
+
+if __name__ == "__main__":
+    main()
