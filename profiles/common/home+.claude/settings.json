@@ -1,4 +1,5 @@
 {
+  "autoCompactWindow": 600000,
   "env": {
     "CLAUDE_CODE_SHELL": "bash",
     "BASH_DEFAULT_TIMEOUT_MS": "600000",
@@ -81,23 +82,6 @@
     }
   },
   "subagentPromptCacheTtl": "1h",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "medium",
-      "autoCompactWindow": "auto"
-    },
-    "claude-sonnet-5-5": {
-      "effortLevel": "medium",
-      "autoCompactWindow": "auto"
-    },
-    "claude-haiku-5-5": {
-      "effortLevel": "medium",
-      "autoCompactWindow": "auto"
-    },
-    "claude-fable-5-2": {
-      "effortLevel": "medium"
-    }
-  },
   "tui": "fullscreen",
   "theme": "auto",
   "remoteControlAtStartup": true,
