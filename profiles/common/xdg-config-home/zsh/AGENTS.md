@@ -33,7 +33,7 @@ Done when a fresh `zsh -i` defines what the module provides and `zsh -i -c 'exit
   fi
   ```
 
-- Interactive-only code (`widgets`, `bindkey`, `compdef`) checks `[[ $TERM == dumb || $options[zle] != on ]]`; session-specific integration checks its session env (`TMUX`, `HERDR_ENV`, `HC_TERMINAL_ID`).
+- Interactive-only code (`widgets`, `bindkey`, `compdef`) checks `[[ $TERM == dumb || $options[zle] != on ]]`; session-specific integration checks its session env (`TMUX`, `HERDR_ENV`, `HC_TERMINAL_ID`, `T3CODE_THREAD_ID`).
 
 - The module's last command decides the shell's initial `$?`: end with an `if` block or `return 0`, so a failing test cannot make `ssh` or a fresh tmux pane report status 1.
 

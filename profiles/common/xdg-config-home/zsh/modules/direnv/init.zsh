@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 # SPDX-FileCopyrightText: 2024 Eric Nielsen and contributors
 
-if ((!$+commands[direnv])) || [[ -z ${TMUX:-} && -z ${HERDR_ENV:-} && -z ${HC_TERMINAL_ID:-} ]]; then
+if ((!$+commands[direnv])) || [[ -z ${TMUX:-} && -z ${HERDR_ENV:-} && -z ${HC_TERMINAL_ID:-} && -z ${T3CODE_THREAD_ID:-} ]]; then
     return
 fi
 
