@@ -18,28 +18,34 @@ export OP_SERVICE_ACCOUNT_TOKEN := if path_exists(op_token_file) == 'true' { tri
 _:
     @just --list
 
-[doc('Run all playbooks on all hosts')]
+[doc('Run site.yaml, then secrets.yaml, on every host')]
 [group('ansible-playbook')]
 all:
-    direnv exec . ansible-playbook site.yaml
+    direnv exec . ansible-playbook site.yaml secrets.yaml
 
-[doc('Run on every host that answers a ping; extra arguments go to ansible-playbook')]
+[doc('Run site.yaml, then secrets.yaml, on every host that answers a ping; extra arguments go to ansible-playbook')]
 [group('ansible-playbook')]
 [script('sh')]
 reachable *args:
     hosts="$(direnv exec . ansible all --module-name ping --one-line --timeout 5 2>/dev/null | sed --quiet 's/ | SUCCESS.*//p' | paste --serial --delimiters=,)"
     [ -n "$hosts" ] || { echo 'no reachable hosts' >&2; exit 1; }
     echo "reachable: $hosts" >&2
-    exec direnv exec . ansible-playbook site.yaml --limit "$hosts" {{ args }}
+    exec direnv exec . ansible-playbook site.yaml secrets.yaml --limit "$hosts" {{ args }}
 
-[doc('Run on this machine over SSH')]
+[doc('Run site.yaml, then secrets.yaml, on this machine over SSH')]
 [group('ansible-playbook')]
 self: (deploy `hostname`)
 
-[doc('Run on a machine (hostname) or a single inventory account (user@host); extra arguments go to ansible-playbook')]
+[doc('Run site.yaml, then secrets.yaml, on a machine (hostname) or a single inventory account (user@host); extra arguments go to ansible-playbook')]
 [group('ansible-playbook')]
 [script('sh')]
 deploy target *args:
+    exec direnv exec . ansible-playbook site.yaml secrets.yaml --limit {{ if target =~ '@' { quote(target) } else { quote('*@' + target) } }} {{ args }}
+
+[doc('Run only site.yaml, without secrets.yaml, on a machine (hostname) or a single inventory account (user@host); extra arguments go to ansible-playbook')]
+[group('ansible-playbook')]
+[script('sh')]
+site target *args:
     exec direnv exec . ansible-playbook site.yaml --limit {{ if target =~ '@' { quote(target) } else { quote('*@' + target) } }} {{ args }}
 
 [doc('Deploy secret files from 1Password; extra arguments go to ansible-playbook')]
@@ -59,7 +65,7 @@ check-diff:
 
 [doc('Dry run on a machine (hostname) or a single inventory account (user@host)')]
 [group('ansible-playbook')]
-check-host target: (deploy target '--check' '--diff')
+check-host target: (site target '--check' '--diff')
 
 [doc('List all hosts in inventory')]
 hosts:

@@ -4,10 +4,11 @@
 
 Use `just` for common workflows:
 
-- `just all`: run `site.yaml` for every host.
-- `just self`: apply the playbook to the current machine over SSH.
-- `just reachable`: apply the playbook to every host that answers a ping, skipping hosts that are down.
-- `just deploy nyx`: target every managed account on a machine; `just deploy hnjae@nyx` targets a single inventory account.
+- `just all`: run `site.yaml`, then `secrets.yaml`, for every host.
+- `just deploy nyx`: run `site.yaml`, then `secrets.yaml`, for every managed account on a machine; `just deploy hnjae@nyx` targets a single inventory account. If a host fails in `site.yaml`, Ansible does not start `secrets.yaml`.
+- `just self`: `just deploy` for the current machine, over SSH.
+- `just reachable`: run both playbooks for every host that answers a ping, skipping hosts that are down.
+- `just site nyx`: run only `site.yaml`, with the same targets as `just deploy`.
 - `just secrets`: run `secrets.yaml`, which deploys secret files from 1Password; `just secrets --limit hnjae@nyx` targets one account.
 - `just tag packages`: run only one role or tagged section.
 - `treefmt ansible`: run repository formatters for Ansible files.
@@ -28,7 +29,7 @@ There is no unit-test suite; verification is lint- and dry-run-based.
 
 ## Playbook Execution Guidelines
 
-- Do not run a playbook against real hosts (`just all`, `just secrets`, `just reachable`, `just self`, `just deploy`, `just tag`, or direct `ansible-playbook` without `--check`). Applying changes to managed machines is a human-run step.
+- Do not run a playbook against real hosts (`just all`, `just secrets`, `just reachable`, `just self`, `just deploy`, `just site`, `just tag`, or direct `ansible-playbook` without `--check`). Applying changes to managed machines is a human-run step.
 - Verification by agents is lint- and dry-run-based only (`just lint`, `just check-diff`, `just check-host <target>`).
 
 ## Security & Configuration Tips
