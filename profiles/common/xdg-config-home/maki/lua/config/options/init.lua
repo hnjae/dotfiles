@@ -30,6 +30,9 @@ maki.setup({
   -- Start every new session at high effort instead of inheriting the last
   -- `/thinking` value. The current session keeps what it already has.
   -- `MAKI_THINKING` lets a delegating agent pick the effort per `maki -p` run.
+  -- An ACP client cannot show or change the level (tontinton/maki#1870), so
+  -- for T3 Code and Paseo this value, or `MAKI_THINKING` in the provider's
+  -- environment, is the only control.
   always_thinking = maki.uv.os_getenv("MAKI_THINKING") or "high",
   -- The bundled skill plugin reads `~/.claude/skills` and
   -- `~/.config/opencode/skills`, which leaks claude-only and opencode-only
