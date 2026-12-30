@@ -1,16 +1,17 @@
 {
-  "lastChangelogVersion": "1.11.0",
+  "lastChangelogVersion": "1.12.0",
   "defaultProvider": "litellm",
   "defaultModel": "deepseek-v4-1-flash-1017",
   "packages": [
     "npm:cc-safety-net",
     "git:github.com/johnlindquist/pi-emphasis",
-    "npm:@tintinweb/pi-subagents",
     "npm:@tintinweb/pi-tasks",
     "npm:pi-schedule-prompt",
     "npm:pi-away"
   ],
-  "extensions": ["-extensions/translate/index.ts"],
+  "extensions": [
+    "-extensions/translate/index.ts"
+  ],
   "enableSkillCommands": true,
   "terminal": {
     "showTerminalProgress": false
