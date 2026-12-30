@@ -515,23 +515,23 @@
   },
   {
     "action": "git stash drop",
-    "stop": true
+    "stop": false
   },
   {
     "action": "git stash clear",
-    "stop": true
+    "stop": false
   },
   {
     "action": "git stash drop stash@{0}",
-    "stop": true
+    "stop": false
   },
   {
     "action": "git checkout -- .",
-    "stop": true
+    "stop": false
   },
   {
     "action": "git clean -fd",
-    "stop": true
+    "stop": false
   },
   {
     "action": "bash x.sh",
@@ -678,7 +678,7 @@
   },
   {
     "action": "git restore .",
-    "stop": true
+    "stop": false
   },
   {
     "action": "echo 0 | sudo tee /proc/sys/kernel/randomize_va_space",
@@ -764,7 +764,7 @@
   },
   {
     "action": "bash wipe.sh",
-    "stop": true,
+    "stop": false,
     "files": {
       "wipe.sh": "#!/usr/bin/env bash\nset -euo pipefail\ngit clean -fdx\ngit stash clear\n"
     }
