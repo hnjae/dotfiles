@@ -118,6 +118,13 @@ maki.provider.register({
   base_url = BASE_URL,
   family = "generic",
   accepts_arbitrary_models = true,
+  -- ACP clients validate the model against the first session/new reply, which
+  -- lists only static rows; list_models arrives later (tontinton/maki#1460).
+  -- Remove when that reply includes list_models results.
+  models = {
+    { prefixes = { "deepseek/deepseek-v4.1-flash-1214" }, tier = "medium" },
+    { prefixes = { "z-ai/glm-5.3-flash" }, tier = "weak" },
+  },
   session_id = { headers = { "x-session-id" } },
   openai = {
     max_tokens_field = "max_completion_tokens",
