@@ -67,11 +67,6 @@ plugin 으로 받은 skill 은 `hnjae:git-commit` 처럼 plugin 이름이 앞에
     1. `claude-code`
     1. `opencode` 등 에서 mcp 등 로그인.
 
-1. T3 Code 에 Maki 등록: Settings → Providers → Add provider → `Set up manually` → `Run a local command`
-   - Command: `maki`
-   - Arguments: `acp` (Command 칸에 `maki acp` 로 합쳐 쓰면 실행되지 않는다)
-   - Label: `Maki`
-
 1. Ansible 실행. 위 단계(1Password service account 토큰, `install.sh`, `gh auth login`)가 끝난 뒤에 한다. `gh` 로그인이 필요하다.
 
     ```sh
@@ -81,3 +76,20 @@ plugin 으로 받은 skill 은 `hnjae:git-commit` 처럼 plugin 이름이 앞에
     ```
 
    `just self` 는 `hostname` 이 이름인 머신의 모든 인벤토리 계정(`*@<hostname>`)에 적용한다. 새 머신이면 먼저 `ansible/inventory/hosts.yaml` 에 `<user>@<hostname>` 을 추가하고, `ansible/site.yaml` 에 play 를, 필요하면 `ansible/inventory/host_vars/` 에 변수를 추가한다.
+
+1. T3 Code 서버 설치 (`iris` 처럼 원격에서 접속할 머신만). Ansible 이 텔레메트리를 끄는 환경 변수를 배포하므로 Ansible 실행 뒤에 한다.
+
+    ```sh
+    curl -fsSL https://t3.codes/install.sh | sh
+    t3 up --lan --connect  # user service 설치, T3 Connect 로그인
+    t3 connect status
+    ```
+
+   - 서버에는 Nix 의 `t3code` 를 설치하지 않는다. `t3 up` 의 서비스는 `~/.t3/runtime` 에 따로 받은 공식 배포판을 실행하므로, `t3` 명령과 서버의 버전이 어긋난다.
+   - 업데이트는 `t3 update` 로 한다. 서비스가 재시작되면서 실행 중인 에이전트 작업이 끊긴다.
+   - 데스크톱 앱(`t3code-desktop`)은 Ansible 의 `user_gui_packages` 가 설치한다.
+
+1. T3 Code 에 Maki 등록: Settings → Providers → Add provider → `Set up manually` → `Run a local command`
+   - Command: `maki`
+   - Arguments: `acp` (Command 칸에 `maki acp` 로 합쳐 쓰면 실행되지 않는다)
+   - Label: `Maki`
