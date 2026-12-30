@@ -1,0 +1,37 @@
+{
+  "rulebook_version": 2,
+  "name": "claude-token-read",
+  "version": "1.0.0",
+  "description": "Block Claude Code invocations that print an authentication token.",
+  "allowed_commands": ["claude"],
+  "rules": [
+    {
+      "name": "block-claude-setup-token",
+      "command": "claude",
+      "match": {
+        "command_path": ["setup-token"]
+      },
+      "reason": "claude setup-token issues a long-lived authentication token.",
+      "intent": "manual_only"
+    }
+  ],
+  "tests": [
+    {
+      "command": "claude setup-token",
+      "expect": "blocked",
+      "rule": "block-claude-setup-token"
+    },
+    {
+      "command": "claude auth status",
+      "expect": "allowed"
+    },
+    {
+      "command": "claude mcp list",
+      "expect": "allowed"
+    },
+    {
+      "command": "claude -p 'explain setup-token'",
+      "expect": "allowed"
+    }
+  ]
+}

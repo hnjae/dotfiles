@@ -13,7 +13,10 @@
     "remote-destructive-block",
     "global-install-block",
     "nix-env-install-block",
-    "opencode-key-read"
+    "opencode-key-read",
+    "pi-key-read",
+    "claude-token-read",
+    "codex-mcp-secret-read"
   ],
   "overrides": {},
   "transparent_wrappers": []

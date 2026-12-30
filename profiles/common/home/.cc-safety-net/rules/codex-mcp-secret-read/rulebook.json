@@ -1,0 +1,65 @@
+{
+  "rulebook_version": 2,
+  "name": "codex-mcp-secret-read",
+  "version": "1.0.0",
+  "description": "Block Codex invocations that print MCP server credentials.",
+  "allowed_commands": ["codex"],
+  "options_with_values": {
+    "codex": ["-c", "--config", "--enable", "--disable"]
+  },
+  "rules": [
+    {
+      "name": "block-codex-mcp-get-json",
+      "command": "codex",
+      "match": {
+        "command_path": ["mcp", "get"],
+        "any_args": ["--json"]
+      },
+      "reason": "--json prints MCP env and http_headers values in plaintext. Run codex mcp get without --json, which hides them.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-codex-mcp-list-json",
+      "command": "codex",
+      "match": {
+        "command_path": ["mcp", "list"],
+        "any_args": ["--json"]
+      },
+      "reason": "--json prints MCP env and http_headers values in plaintext. Run codex mcp list without --json, which hides them.",
+      "intent": "use_alternative"
+    }
+  ],
+  "tests": [
+    {
+      "command": "codex mcp get exa --json",
+      "expect": "blocked",
+      "rule": "block-codex-mcp-get-json"
+    },
+    {
+      "command": "codex mcp --enable foo get --json exa",
+      "expect": "blocked",
+      "rule": "block-codex-mcp-get-json"
+    },
+    {
+      "command": "codex -c a=b mcp list --json | jq .",
+      "expect": "blocked",
+      "rule": "block-codex-mcp-list-json"
+    },
+    {
+      "command": "codex mcp get exa",
+      "expect": "allowed"
+    },
+    {
+      "command": "codex mcp list",
+      "expect": "allowed"
+    },
+    {
+      "command": "codex doctor --json",
+      "expect": "allowed"
+    },
+    {
+      "command": "codex exec --json hi",
+      "expect": "allowed"
+    }
+  ]
+}

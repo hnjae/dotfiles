@@ -1,0 +1,74 @@
+{
+  "rulebook_version": 2,
+  "name": "pi-key-read",
+  "version": "1.0.0",
+  "description": "Block pi invocations that print provider credentials.",
+  "allowed_commands": ["pi"],
+  "options_with_values": {
+    "pi": ["--provider", "--model", "--min-expiry"]
+  },
+  "rules": [
+    {
+      "name": "block-pi-auth-print-api-key",
+      "command": "pi",
+      "match": {
+        "command_path": ["auth", "print-api-key"]
+      },
+      "reason": "pi auth print-api-key prints the resolved API key.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-pi-auth-print-bearer-token",
+      "command": "pi",
+      "match": {
+        "command_path": ["auth", "print-bearer-token"]
+      },
+      "reason": "pi auth print-bearer-token prints an OAuth bearer token.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-pi-auth-check-credentials",
+      "command": "pi",
+      "match": {
+        "command_path": ["auth", "check"],
+        "any_args": ["--credentials"]
+      },
+      "reason": "--credentials prints the credential. Run pi auth check without it to see whether a provider is ready.",
+      "intent": "use_alternative"
+    }
+  ],
+  "tests": [
+    {
+      "command": "pi auth print-api-key --provider openai",
+      "expect": "blocked",
+      "rule": "block-pi-auth-print-api-key"
+    },
+    {
+      "command": "pi auth --provider openai print-api-key",
+      "expect": "blocked",
+      "rule": "block-pi-auth-print-api-key"
+    },
+    {
+      "command": "pi auth print-bearer-token --provider openai-codex",
+      "expect": "blocked",
+      "rule": "block-pi-auth-print-bearer-token"
+    },
+    {
+      "command": "pi auth check --provider openai --json --credentials",
+      "expect": "blocked",
+      "rule": "block-pi-auth-check-credentials"
+    },
+    {
+      "command": "pi auth check --provider openai --json",
+      "expect": "allowed"
+    },
+    {
+      "command": "pi --list-models",
+      "expect": "allowed"
+    },
+    {
+      "command": "pi mcp list --json",
+      "expect": "allowed"
+    }
+  ]
+}
