@@ -67,6 +67,11 @@ plugin 으로 받은 skill 은 `hnjae:git-commit` 처럼 plugin 이름이 앞에
     1. `claude-code`
     1. `opencode` 등 에서 mcp 등 로그인.
 
+1. T3 Code 에 Maki 등록: Settings → Providers → Add provider → `Set up manually` → `Run a local command`
+   - Command: `maki`
+   - Arguments: `acp` (Command 칸에 `maki acp` 로 합쳐 쓰면 실행되지 않는다)
+   - Label: `Maki`
+
 1. Ansible 실행. 위 단계(1Password service account 토큰, `install.sh`, `gh auth login`)가 끝난 뒤에 한다. `gh` 로그인이 필요하다.
 
     ```sh
