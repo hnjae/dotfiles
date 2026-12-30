@@ -12,7 +12,8 @@
     "op-secret-read",
     "remote-destructive-block",
     "global-install-block",
-    "nix-env-install-block"
+    "nix-env-install-block",
+    "opencode-key-read"
   ],
   "overrides": {},
   "transparent_wrappers": []

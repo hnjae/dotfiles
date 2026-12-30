@@ -1,0 +1,140 @@
+{
+  "rulebook_version": 2,
+  "name": "opencode-key-read",
+  "version": "1.0.0",
+  "description": "Block OpenCode CLI invocations that print provider API keys or the service password.",
+  "allowed_commands": ["opencode"],
+  "options_with_values": {
+    "opencode": [
+      "--server",
+      "--log-level",
+      "--param",
+      "--data",
+      "-d",
+      "--header",
+      "-H"
+    ]
+  },
+  "rules": [
+    {
+      "name": "block-opencode-api-get-path",
+      "command": "opencode",
+      "match": { "command_path": ["api", "get"] },
+      "reason": "GET on /api/config, /api/model, or /api/provider prints API keys, and rules cannot match every path spelling. Call other endpoints by operation ID, such as: opencode api plugin.list.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-opencode-api-get-path-upper",
+      "command": "opencode",
+      "match": { "command_path": ["api", "GET"] },
+      "reason": "GET on /api/config, /api/model, or /api/provider prints API keys, and rules cannot match every path spelling. Call other endpoints by operation ID, such as: opencode api plugin.list.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-opencode-api-config-get",
+      "command": "opencode",
+      "match": { "command_path": ["api", "config.get"] },
+      "reason": "config.get prints provider API keys. Use 'opencode debug config' to list configuration sources.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-opencode-api-model-list",
+      "command": "opencode",
+      "match": { "command_path": ["api", "model.list"] },
+      "reason": "model.list prints provider API keys. Use 'opencode models' instead.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "block-opencode-api-model-default",
+      "command": "opencode",
+      "match": { "command_path": ["api", "model.default"] },
+      "reason": "model.default prints the provider API key.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-opencode-api-provider-list",
+      "command": "opencode",
+      "match": { "command_path": ["api", "provider.list"] },
+      "reason": "provider.list prints provider API keys.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-opencode-api-provider-get",
+      "command": "opencode",
+      "match": { "command_path": ["api", "provider.get"] },
+      "reason": "provider.get prints the provider API key.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-opencode-auth-export",
+      "command": "opencode",
+      "match": { "command_path": ["auth", "export"] },
+      "reason": "opencode auth export prints stored credentials, including secrets.",
+      "intent": "manual_only"
+    },
+    {
+      "name": "block-opencode-service-get-password",
+      "command": "opencode",
+      "match": { "command_path": ["service", "get", "password"] },
+      "reason": "opencode service get password prints the background server password.",
+      "intent": "manual_only"
+    }
+  ],
+  "tests": [
+    {
+      "command": "opencode api get /api/config",
+      "expect": "blocked",
+      "rule": "block-opencode-api-get-path"
+    },
+    {
+      "command": "opencode --server http://localhost:1 api -H a:b get '/api/model?x=1' | jq .",
+      "expect": "blocked",
+      "rule": "block-opencode-api-get-path"
+    },
+    {
+      "command": "opencode api GET /api/provider/litellm",
+      "expect": "blocked",
+      "rule": "block-opencode-api-get-path-upper"
+    },
+    {
+      "command": "opencode api config.get",
+      "expect": "blocked",
+      "rule": "block-opencode-api-config-get"
+    },
+    {
+      "command": "opencode api model.list",
+      "expect": "blocked",
+      "rule": "block-opencode-api-model-list"
+    },
+    {
+      "command": "opencode api model.default",
+      "expect": "blocked",
+      "rule": "block-opencode-api-model-default"
+    },
+    {
+      "command": "opencode api provider.list",
+      "expect": "blocked",
+      "rule": "block-opencode-api-provider-list"
+    },
+    {
+      "command": "opencode api --param providerID=litellm provider.get",
+      "expect": "blocked",
+      "rule": "block-opencode-api-provider-get"
+    },
+    {
+      "command": "opencode auth export",
+      "expect": "blocked",
+      "rule": "block-opencode-auth-export"
+    },
+    {
+      "command": "opencode service get password",
+      "expect": "blocked",
+      "rule": "block-opencode-service-get-password"
+    },
+    { "command": "opencode service get", "expect": "allowed" },
+    { "command": "opencode api plugin.list", "expect": "allowed" },
+    { "command": "opencode auth list", "expect": "allowed" },
+    { "command": "opencode models", "expect": "allowed" },
+    { "command": "opencode debug config", "expect": "allowed" }
+  ]
+}
