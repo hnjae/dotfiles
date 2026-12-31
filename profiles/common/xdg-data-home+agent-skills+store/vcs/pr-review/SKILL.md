@@ -29,5 +29,5 @@ Mark every comment, including each inline comment of a review and each reply: re
 
 ## Posting
 
-- Write in English unless the user asks for another language. Apply the `writing-docs` rules for how prose reads.
+- Write in English unless the user asks for another language. Invoke the `technical-writing` skill first and follow its rules.
 - If the base repository is not owned by the user's account, show the user the full text of the comments and get their approval before you post or edit them. For a pull request from a fork, the base repository is the upstream repository.

@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Review `docs/spec` and `docs/architecture` as one complete end-state contract. When the user explicitly authorizes fixes across both trees, directly repair every resolvable defect found within that scope. A review-only request, an invocation that does not ask for repair, or an explicitly limited request does not authorize broader edits. Prefer coherent, targeted fixes over broad rewrites.
 
-Before inspecting or inventorying the project, invoke the `writing-docs` skill and read [references/review-checklist.md](references/review-checklist.md) completely. The `writing-docs` skill defines the document boundary this review enforces; like this skill, it is an instruction, not review evidence, and reading it is not access outside the allowed roots. After inventory, apply every checklist category before editing.
+Before inspecting or inventorying the project, invoke the `writing-docs` and `technical-writing` skills and read [references/review-checklist.md](references/review-checklist.md) completely. The `writing-docs` skill defines the document boundary this review enforces, and `technical-writing` the rules for sentences; like this skill, both are instructions, not review evidence, and reading them is not access outside the allowed roots. After inventory, apply every checklist category before editing.
 
 ## Preserve instruction and evidence boundaries
 
