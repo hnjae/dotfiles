@@ -3,7 +3,9 @@
 
 -- Have a decision model review each tool call before it runs, and ask the user
 -- about the risky ones. Shift+Tab turns it on and off for the session; a new
--- session starts with it on.
+-- session starts with it on. `/unattended` makes it decide without the user,
+-- and deny what maki itself would ask, in every session until it is turned off
+-- or maki exits: maki 0.8.3 has no way to close a prompt that nobody answers.
 --
 -- cc-safety-net blocks known commands by rule; this covers what no rule names.
 -- The rules, limits, and threshold are in `$XDG_CONFIG_HOME/risk-gate/`, which
@@ -84,6 +86,7 @@ local has_policy, POLICY = pcall(load_policy)
 -- Per session id. A subagent's calls arrive under the session that spawned it.
 local off = {}
 local earlier = {}
+local unattended = false
 -- Why a call was sent to the user, until its result comes back.
 local flagged = {}
 
@@ -336,10 +339,10 @@ local function review(tool, input, action, session, deadline_ms)
   }, timeout)
 end
 
--- `maki -p` denies every prompt with a text that names no reason. ACP has no UI
--- either, but its client can answer, and it has no focused session.
+-- `maki -p` denies every prompt with a text that names no reason. An ACP client
+-- can answer, but a prompt there would stall an unattended run. Neither has a UI.
 local function nobody_can_answer()
-  return maki.session.live() == nil and maki.session.current() ~= nil
+  return unattended or maki.session.live() == nil
 end
 
 local function flag_key(session, tool, action)
@@ -389,6 +392,20 @@ maki.api.set_slot("tool.*.input", function(prev, input, ctx)
   return out, { ask = "Risk gate: " .. summary(concern) }
 end)
 
+-- maki's own prompts, for a call that no rule in permissions.toml covers, would
+-- stall the same runs.
+maki.api.set_slot("permission.prompt", function(prev, req, ctx)
+  if nobody_can_answer() then
+    return {
+      decision = "deny",
+      guidance = "This call needs an approval, and nobody can give it in this mode. "
+        .. NO_WORKAROUND
+        .. " Report the denial to the user, and continue with the rest of the task.",
+    }
+  end
+  return prev(req, ctx)
+end)
+
 -- maki's denial names the call but not the reason shown in the prompt.
 maki.api.set_slot("tool.*.output", function(prev, out, ctx)
   local ok, action = pcall(describe, ctx.input or {})
@@ -405,9 +422,10 @@ end)
 
 local function show(session)
   local is_off = session and off[session]
+  local on = unattended and "risk gate unattended" or "risk gate on"
   maki.ui.status_segment({
     id = SEGMENT,
-    text = is_off and "risk gate off" or "risk gate on",
+    text = is_off and "risk gate off" or on,
     style = is_off and "warning" or "tool_success",
     session = session,
   })
@@ -424,6 +442,18 @@ maki.keymap.set({ "n", "i" }, "<S-Tab>", function()
     show(session)
   end
 end, { desc = "Toggle the risk gate, the automatic review of tool calls" })
+
+maki.api.register_command({
+  name = "/unattended",
+  description = "Toggle whether the risk gate decides without asking",
+  handler = function()
+    unattended = not unattended
+    show(nil)
+    for _, session in ipairs(maki.session.live() or {}) do
+      show(session.id)
+    end
+  end,
+})
 
 maki.api.create_autocmd("SessionEnd", {
   callback = function(ev)

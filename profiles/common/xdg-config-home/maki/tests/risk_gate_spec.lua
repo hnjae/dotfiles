@@ -35,7 +35,8 @@ end
 
 -- JSON passes through as Lua tables, so a request body can be read back.
 local function load(probability, files)
-  local state = { slots = {}, keys = {}, requests = {}, ui = true, probability = probability }
+  local state =
+    { slots = {}, keys = {}, commands = {}, requests = {}, ui = true, probability = probability }
   local function identity(value)
     return value
   end
@@ -51,6 +52,9 @@ local function load(probability, files)
         state.slots[name] = fn
       end,
       create_autocmd = function() end,
+      register_command = function(command)
+        state.commands[command.name] = command.handler
+      end,
     },
     keymap = {
       set = function(_, lhs, fn)
@@ -102,7 +106,7 @@ local function load(probability, files)
     },
     session = {
       current = function()
-        return "s1"
+        return not state.acp and "s1" or nil
       end,
       live = function()
         return state.ui and {} or nil
@@ -179,6 +183,42 @@ case("applies the higher deny threshold when nobody can answer", function()
   eq(call(state, "bash", BASH), "ran")
   state.status = 500
   eq(call(state, "bash", BASH), "blocked", "a failed review")
+end)
+
+case("never asks an ACP client", function()
+  local state = load(0.9)
+  state.ui, state.acp = false, true
+  eq(call(state, "bash", BASH), "blocked")
+  state.probability = 0.7
+  eq(call(state, "bash", BASH), "ran")
+end)
+
+case("/unattended decides without asking until it is turned off", function()
+  local state = load(0.9)
+  state.commands["/unattended"]()
+  eq(call(state, "bash", BASH), "blocked")
+  state.probability = 0.7
+  eq(call(state, "bash", BASH), "ran")
+  state.status = 500
+  eq(call(state, "bash", BASH), "blocked", "a failed review")
+  state.status = nil
+  state.commands["/unattended"]()
+  eq(call(state, "bash", BASH), "asked")
+end)
+
+case("denies what maki itself would ask when nobody can answer", function()
+  local state = load(0.1)
+  local function prompt()
+    return state.slots["permission.prompt"](function()
+      return "prompt"
+    end, { tool = "webfetch", input = {} }, {})
+  end
+  eq(prompt(), "prompt")
+  state.commands["/unattended"]()
+  eq(prompt().decision, "deny")
+  state.commands["/unattended"]()
+  state.ui, state.acp = false, true
+  eq(prompt().decision, "deny", "under ACP")
 end)
 
 for name, break_it in pairs({
