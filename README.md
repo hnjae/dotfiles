@@ -1,6 +1,6 @@
 ---
 date: 2026-03-22T20:44:34+0900
-lastmod: 2026-12-23T00:16:36+0900
+lastmod: 2026-12-31T16:52:15+0900
 ---
 
 > [!NOTE]
@@ -64,6 +64,7 @@ plugin 으로 받은 skill 은 `hnjae:git-commit` 처럼 plugin 이름이 앞에
 1. 각종 서비스 로그인
     1. `gh auth login`
     1. `tea login add`
+        1. OAuth 를 사용한다면 ssh 로 tunnel 하고: `tea login add --oauth --url "https://git.hnjae.org" --name git.hnjae.org --redirect-url "http://127.0.0.1:43013"`
     1. `claude-code`
     1. `opencode` 등 에서 mcp 등 로그인.
 
