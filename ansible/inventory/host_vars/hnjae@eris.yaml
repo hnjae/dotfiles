@@ -1,4 +1,0 @@
----
-user_systemd_units_cli_package_auto_update_cpu_scheduling_policy: idle
-user_systemd_units_nix_cpu_scheduling_policy: idle
-user_cli_packages_nix_present_extra: []

@@ -22,68 +22,46 @@ user_cli_packages_nix_present_default: []
 user_cli_packages_nix_present_extra: []
 user_cli_packages_nix_present: "{{ user_cli_packages_nix_present_default + (user_cli_packages_nix_present_extra | default([], true)) }}"
 user_cli_packages_nix_absent_default:
-  # not-in-use
-  - attr: julia
-  - attr: jujutsu
-  # Use alternatives:
-  - attr: bash-language-server # use neovim's manson build
-  - attr: nil # use nixd instead
-  - attr: pnpm # use bun instead
-  - attr: chafa # use timg instead
-  # Install flollowing packages from distro repository:
-  - attr: devenv
-  - attr: prek
-  - attr: clang
-  - attr: uv
-  - attr: oh-my-posh
-  - attr: delta
-  - attr: dig
-  - attr: pandoc
-  - attr: texliveFull
-  - attr: typst
-  - attr: git
-  - attr: git-lfs
-  - attr: git-filter-repo
-  - attr: eza # replace ls
-  - attr: fd # replace find
-  - attr: ripgrep
-  - attr: ripgrep-all # grep PDF, E-books, Office documents
-  - attr: fzf
-  - attr: bfs
-  - attr: jq
-  - attr: yq-go
-  - attr: fastfetch
-  - attr: pfetch-rs
-  - attr: direnv
-  - attr: nix-direnv
-  # Install using official method:
-  - attr: nodejs
-  - attr: nodejs-slim
-  # Installed in nix-config 2026-10-21:
+  # Install flollowing packages from distro repository if required:
   - attr: any-nix-shell
   - attr: asciinema
   - attr: asciinema-agg
   - attr: ast-grep
+  - attr: bash-language-server
   - attr: bat
   - attr: bento4
+  - attr: bfs
   - attr: blesh
   - attr: broot
   - attr: cargo
   - attr: cargo-update
+  - attr: chafa # use timg instead
   - attr: cheat
+  - attr: clang
   - attr: cog
   - attr: cpufetch
   - attr: deadnix
+  - attr: delta
+  - attr: devenv
   - attr: difftastic
+  - attr: dig
+  - attr: direnv
   - attr: exiftool
   - attr: expect
+  - attr: eza # replace ls
+  - attr: fastfetch
+  - attr: fd # replace find
   - attr: ffmpeg-headless
   - attr: fh
   - attr: flac
   - attr: flatpak-builder
   - attr: fnm
+  - attr: fzf
   - attr: gcc
   - attr: gh
+  - attr: git
+  - attr: git-filter-repo
+  - attr: git-lfs
   - attr: git-open
   - attr: git-worktree-switcher
   - attr: glow
@@ -98,7 +76,10 @@ user_cli_packages_nix_absent_default:
   - attr: img2pdf
   - attr: ipfetch
   - attr: iw
+  - attr: jq
   - attr: jre_minimal
+  - attr: jujutsu
+  - attr: julia
   - attr: just
   - attr: lazydocker
   - attr: lazygit
@@ -114,21 +95,32 @@ user_cli_packages_nix_absent_default:
   - attr: navi
   - attr: neovim
   - attr: neovim-remote
+  - attr: nil # use nixd instead
+  - attr: nix-direnv
   - attr: nix-init
   - attr: nixd
   - attr: nixf-diagnose
   - attr: nixfmt
+  - attr: nodejs
+  - attr: nodejs-slim
   - attr: ocrmypdf
+  - attr: oh-my-posh
   - attr: opus-tools
+  - attr: pandoc
   - attr: perl
+  - attr: pfetch-rs
   - attr: pkg-config
+  - attr: pnpm # use bun instead
   - attr: poppler-utils
   - attr: powershell
+  - attr: prek
   - attr: procs
   - attr: pwgen
   - attr: ramfetch
   - attr: realesrgan-ncnn-vulkan
   - attr: reuse
+  - attr: ripgrep
+  - attr: ripgrep-all # grep PDF, E-books, Office documents
   - attr: rmlint
   - attr: rsgain
   - attr: ruby
@@ -145,16 +137,20 @@ user_cli_packages_nix_absent_default:
   - attr: superfile
   - attr: sysz
   - attr: taplo
+  - attr: texliveFull
   - attr: tlrc
   - attr: tree-sitter
   - attr: ty
   - attr: typos
+  - attr: typst
   - attr: universal-ctags
+  - attr: uv
   - attr: viddy
   - attr: vimv-rs
   - attr: vorbis-tools
   - attr: yamlfmt
   - attr: yazi
+  - attr: yq-go
   - attr: zoxide
 user_cli_packages_nix_absent_extra: []
 user_cli_packages_nix_absent: "{{ user_cli_packages_nix_absent_default + (user_cli_packages_nix_absent_extra | default([], true)) }}"

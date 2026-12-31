@@ -1,18 +1,18 @@
 ---
 all:
   hosts:
-    hnjae@eris:
-      ansible_host: eris
-      ansible_user: hnjae
     hnjae@nyx:
       ansible_host: nyx
       ansible_user: hnjae
     hnjae@iris:
       ansible_host: iris
       ansible_user: hnjae
-    hnjae@hephaestus:
-      ansible_connection: local
+    hnjae@hebe:
+      ansible_host: hebe
       ansible_user: hnjae
     hnjae@ares:
-      ansible_connection: local
+      ansible_host: ares
+      ansible_user: hnjae
+    hnjae@hephaestus:
+      ansible_connection: local # WSL
       ansible_user: hnjae
