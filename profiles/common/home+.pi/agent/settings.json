@@ -5,13 +5,9 @@
   "packages": [
     "npm:cc-safety-net",
     "git:github.com/johnlindquist/pi-emphasis",
-    "npm:@tintinweb/pi-tasks",
-    "npm:pi-schedule-prompt",
-    "npm:pi-away"
+    "npm:@tintinweb/pi-tasks"
   ],
-  "extensions": [
-    "-extensions/translate/index.ts"
-  ],
+  "extensions": ["-extensions/translate/index.ts"],
   "enableSkillCommands": true,
   "terminal": {
     "showTerminalProgress": false
