@@ -1,0 +1,5 @@
+---
+user_secrets_ssh_op_vault: Automation
+user_secrets_ssh_op_item: ssh-github
+user_secrets_ssh_op_agent_item: ssh-agent
+user_secrets_ssh_dir: "{{ ansible_facts.env.HOME }}/.ssh"

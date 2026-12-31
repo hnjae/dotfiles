@@ -1,9 +1,9 @@
 ---
+# Do not add roles that deploy secrets (user_secrets_*) here: they belong in secrets.yaml.
 - name: "NYX: hnjae user"
   hosts: hnjae@nyx
   roles:
     - user_env
-    - user_ssh_keys
     - user_podman
     - user_cli_packages
     - user_gui_packages
@@ -13,12 +13,10 @@
   hosts: hnjae@ares
   roles:
     - user_env
-    - user_ssh_keys
     - user_podman
     - user_cli_packages
     - user_gui_packages
     - user_systemd_units
-    - user_forgejo_cli
     - user_hermes
 - name: "HEBE: hnjae user"
   hosts: hnjae@hebe
@@ -26,15 +24,12 @@
     - user_env
     - user_systemd_units
     - user_dotfiles
-    - user_forgejo_cli
 - name: "IRIS: hnjae user"
   hosts: hnjae@iris
   roles:
     - user_env
-    - user_ssh_keys
     - user_cli_packages
     - user_systemd_units
-    - user_forgejo_cli
     - user_dotfiles
 - name: "WSL: hnjae user"
   hosts: hnjae@hephaestus

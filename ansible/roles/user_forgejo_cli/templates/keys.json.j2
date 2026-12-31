@@ -1,9 +1,0 @@
-{
-  "hosts": {
-    {{ user_forgejo_cli_host | to_json }}: {
-      "type": "Application",
-      "token": {{ lookup('community.general.onepassword', user_forgejo_cli_op_item, vault=user_forgejo_cli_op_vault, field=user_forgejo_cli_op_field) | trim | to_json }}
-    }
-  },
-  "default_ssh": []
-}

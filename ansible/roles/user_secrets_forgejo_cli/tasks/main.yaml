@@ -4,12 +4,12 @@
 - name: Require the Forgejo token in 1Password
   ansible.builtin.assert:
     that: >-
-      lookup('community.general.onepassword', user_forgejo_cli_op_item,
-      vault=user_forgejo_cli_op_vault, field=user_forgejo_cli_op_field) | trim | length > 0
+      lookup('community.general.onepassword', user_secrets_forgejo_cli_op_item,
+      vault=user_secrets_forgejo_cli_op_vault, field=user_secrets_forgejo_cli_op_field) | trim | length > 0
     quiet: true
     fail_msg: >-
-      1Password item {{ user_forgejo_cli_op_item }} in vault {{ user_forgejo_cli_op_vault }}
-      has no value in field {{ user_forgejo_cli_op_field }}.
+      1Password item {{ user_secrets_forgejo_cli_op_item }} in vault {{ user_secrets_forgejo_cli_op_vault }}
+      has no value in field {{ user_secrets_forgejo_cli_op_field }}.
 - name: Ensure the fj data directory exists
   ansible.builtin.file:
     path: "{{ ansible_facts.env.HOME }}/.local/share/forgejo-cli"

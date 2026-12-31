@@ -1,5 +1,0 @@
----
-user_forgejo_cli_op_vault: Automation
-user_forgejo_cli_op_item: forgejo-workstation
-user_forgejo_cli_op_field: credential
-user_forgejo_cli_host: git.hnjae.org

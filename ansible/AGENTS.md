@@ -38,6 +38,7 @@ This directory is part of the public dotfiles repository. Never commit a secret,
 
 ## Role Design Guidelines
 
+- Name a role that deploys values read from 1Password `user_secrets_<target>`, and list it only in `secrets.yaml`, never in `site.yaml`. Such a role must not depend on `user_env` or another `site.yaml` role, so that a key rotation runs nothing else.
 - Keep roles in `roles/` as inventory-agnostic as practical.
 - Avoid tightly coupling a role to a specific `inventory/` layout, host name, or host/group-specific variable structure.
 - Prefer role defaults, documented inputs, and playbook/group/host var overrides so the same role can be reused across inventories.

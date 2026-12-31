@@ -1,4 +1,3 @@
 ---
 dependencies:
   - role: op_service_account
-  - role: user_env
