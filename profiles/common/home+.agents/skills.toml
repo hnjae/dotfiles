@@ -22,7 +22,6 @@ skills = [
   "repo-template-sync",
   "reuse-compliance",
   "writing-docs",
-  # "herdr-core",
 ]
 
 [[authored]]
@@ -43,6 +42,10 @@ skills = "*"
 [[authored]]
 agents = ["opencode"]
 skills = ["violentmonkey-mcp"]
+
+[[authored]]
+agents = []
+skills = ["herdr-core"]
 
 # [[source]]
 # repo = "Burntgogi/kar-plain"
