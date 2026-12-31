@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
 import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.XDG_CONFIG_HOME = join(import.meta.dir, "../../xdg-config-home");
-const { needsReview } = await import("./risk-gate");
+const { apply, needsReview } = await import("./risk-gate");
 
 let cwd: string;
 beforeAll(() => {
@@ -73,4 +73,42 @@ test("edits in the home directory and any other tool are reviewed", () => {
   expect(needsReview("write", { file_path: "a.ts" }, homedir())).toBe(true);
   expect(needsReview("bash", { command: "ls" }, cwd)).toBe(true);
   expect(needsReview("some_mcp_tool", {}, cwd)).toBe(true);
+});
+
+test("a question that nobody answers denies the call", async () => {
+  const timeout = spyOn(AbortSignal, "timeout").mockImplementation(() => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 1);
+    return controller.signal;
+  });
+  type Listener = (exec: unknown, next: () => unknown) => Promise<unknown>;
+  let execute: Listener | undefined;
+  const ask = ({ signal }: { signal: AbortSignal }) =>
+    new Promise((_, reject) =>
+      signal.addEventListener("abort", () => reject({ code: "ASK_ABORTED" })),
+    );
+  apply({
+    on: (_: string, listener: Listener) => {
+      execute = listener;
+    },
+    inject: () => {},
+    get: () => ({ ask }),
+    workingDirectory: { get: () => cwd },
+  } as never);
+  let ran = false;
+  const call = execute?.(
+    {
+      name: "bash",
+      // Too long for a review, so the question comes without a model.
+      arguments: { command: "x".repeat(100_000) },
+      signal: new AbortController().signal,
+      agent: { id: "root", session: { header: {} } },
+    },
+    () => {
+      ran = true;
+    },
+  );
+  await expect(call).rejects.toThrow();
+  expect(ran).toBe(false);
+  timeout.mockRestore();
 });

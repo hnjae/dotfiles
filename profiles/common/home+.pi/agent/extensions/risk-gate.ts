@@ -32,6 +32,8 @@ const STATE_PROGRAM = join(
   ".local/libexec/dotfiles/common/risk-gate-state",
 );
 const MAX_SHOWN_CHARS = 2_000;
+/** An unanswered question must not stall an overnight run. Not in the policy, which can be unusable. */
+const ANSWER_TIMEOUT_MS = 10 * 60_000;
 
 const ENTRY_TYPE = "risk-gate";
 const STATUS_KEY = "risk-gate";
@@ -207,8 +209,13 @@ function summary(concern: Concern): string {
   return rule ? `${risk} (${rule.value})` : risk;
 }
 
+const UNANSWERED = `the user did not answer within ${ANSWER_TIMEOUT_MS / 60_000} minutes`;
+
 /** What the agent gets for a call that Risk Gate refuses itself. */
-function blockedMessage(concern: Concern): string {
+function blockedMessage(
+  concern: Concern,
+  why = "nobody can approve it in this mode",
+): string {
   const guard =
     "BLOCKED by Risk Gate, an external guard that reviews tool calls";
   if ("failure" in concern)
@@ -220,7 +227,7 @@ function blockedMessage(concern: Concern): string {
   const { risk, rule, blocked } = concern;
   return [
     guard,
-    `Reason: ${risk}${blocked ? "" : ", and nobody can approve it in this mode"}`,
+    `Reason: ${risk}${blocked ? "" : `, and ${why}`}`,
     ...(rule ? [`Rule: ${rule.value}. ${rule.description}`] : []),
     `${NO_WORKAROUND} Approval in chat does not lift this block. Report the block to the user, who can run the command manually, and continue with the rest of the task.`,
   ].join("\n\n");
@@ -330,14 +337,17 @@ function askUser(
   ui: ExtensionContext["ui"],
   title: string,
   signal: AbortSignal | undefined,
-): Promise<boolean> {
+): Promise<"allowed" | "denied" | "unanswered"> {
   const answer = shared.dialogs.then(async () => {
-    if (signal?.aborted) return false;
+    if (signal?.aborted) return "denied";
+    // Not the `timeout` option: its result looks like a refusal by the user.
+    const timeout = AbortSignal.timeout(ANSWER_TIMEOUT_MS);
     const choice = await ui.select(title, [ALLOW, DENY], {
       blockedKind: "permission",
-      ...(signal ? { signal } : {}),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
-    return choice === ALLOW;
+    if (choice === ALLOW) return "allowed";
+    return choice === undefined && timeout.aborted ? "unanswered" : "denied";
   });
   shared.dialogs = answer.catch(() => undefined);
   return answer;
@@ -402,7 +412,14 @@ export default function (pi: ExtensionAPI) {
         ? undefined
         : { block: true, reason: blockedMessage(concern) };
     const title = `Risk gate: ${summary(concern)}\n\n${event.toolName}: ${action.slice(0, MAX_SHOWN_CHARS)}`;
-    if (await askUser(ui, title, ctx.signal)) return undefined;
-    return { block: true, reason: deniedMessage(concern) };
+    const answer = await askUser(ui, title, ctx.signal);
+    if (answer === "allowed") return undefined;
+    return {
+      block: true,
+      reason:
+        answer === "unanswered"
+          ? blockedMessage(concern, UNANSWERED)
+          : deniedMessage(concern),
+    };
   });
 }

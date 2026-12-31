@@ -14,7 +14,7 @@ The `risk-gate` plugins of pi, OpenCode, maki, and dsh and the `codex-risk-gate`
 
 The model answers with the probability that a call has an effect that a rule names. It is not a measure of severity: `cargo install` scores as high as `kubectl delete ns`.
 
-- `risk_threshold`: from here on, pi, OpenCode, maki, and dsh ask the user, when one can answer.
+- `risk_threshold`: from here on, pi, OpenCode, maki, and dsh ask the user, when one can answer. pi, OpenCode, and dsh deny the call when no answer comes within 10 minutes (`ANSWER_TIMEOUT_MS` in each plugin), so that an unattended run goes on. maki waits without a limit: it gives plugins no way to close its prompt, and drops a plugin that waits longer than 60 seconds (checked for 0.8.3 on 2026-12-31).
 - `block_threshold`: from here on, those four refuse a call whose closest rule is in `block_rules`, without asking, because a user can approve by mistake.
 - `deny_threshold`: from here on, a call is denied, whatever the rule, where nobody can answer: in Codex, whose hooks cannot ask, and in a run of the others without a user, such as `maki -p`. It is higher than `risk_threshold` because nobody can correct a wrong denial. A review that fails denies the call too.
 

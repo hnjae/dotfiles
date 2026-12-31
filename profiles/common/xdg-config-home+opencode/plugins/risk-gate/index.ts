@@ -12,6 +12,7 @@
  * An error thrown from the hook rejects the call, so nothing here fails open.
  */
 import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -26,6 +27,8 @@ const STATE_PROGRAM = join(
   ".local/libexec/dotfiles/common/risk-gate-state",
 );
 const MAX_SHOWN_CHARS = 2_000;
+/** An unanswered question must not stall an overnight run. Not in the policy, which can be unusable. */
+const ANSWER_TIMEOUT_MS = 10 * 60_000;
 /** `opencode run` rejects in the user's place, with this text as the feedback. */
 const UNATTENDED_REPLY = "This non-interactive run cannot ask the user";
 
@@ -199,8 +202,13 @@ function summary(concern: Concern): string {
   return rule ? `${risk} (${rule.value})` : risk;
 }
 
+const UNANSWERED = `the user did not answer within ${ANSWER_TIMEOUT_MS / 60_000} minutes`;
+
 /** What the agent gets for a call that Risk Gate refuses itself. */
-function blockedMessage(concern: Concern): string {
+function blockedMessage(
+  concern: Concern,
+  why = "nobody can approve it in this mode",
+): string {
   const guard =
     "BLOCKED by Risk Gate, an external guard that reviews tool calls";
   if ("failure" in concern)
@@ -212,7 +220,7 @@ function blockedMessage(concern: Concern): string {
   const { risk, rule, blocked } = concern;
   return [
     guard,
-    `Reason: ${risk}${blocked ? "" : ", and nobody can approve it in this mode"}`,
+    `Reason: ${risk}${blocked ? "" : `, and ${why}`}`,
     ...(rule ? [`Rule: ${rule.value}. ${rule.description}`] : []),
     `${NO_WORKAROUND} Approval in chat does not lift this block. Report the block to the user, who can run the command manually, and continue with the rest of the task.`,
   ].join("\n\n");
@@ -370,6 +378,25 @@ export default {
       if ("blocked" in concern && concern.blocked)
         throw new Error(blockedMessage(concern));
 
+      // OpenCode ignores an `id` from a plugin, so this finds the request again.
+      const question = randomUUID();
+      const timeout = AbortSignal.timeout(ANSWER_TIMEOUT_MS);
+      const reject = async () => {
+        try {
+          const open = await ctx.permission.list({ sessionID });
+          const request = open.find((r) => r.metadata?.question === question);
+          if (request)
+            await ctx.permission.reply({
+              sessionID,
+              requestID: request.id,
+              decision: "reject",
+              message: UNANSWERED,
+            });
+        } catch {
+          // The user answered at the same moment.
+        }
+      };
+      timeout.addEventListener("abort", reject);
       try {
         await ctx.permission.assert({
           sessionID,
@@ -382,7 +409,7 @@ export default {
             `${tool}: ${action.slice(0, MAX_SHOWN_CHARS)}`,
           ],
           // `required` keeps `autoaccept` and `--auto` from answering.
-          metadata: { riskGate: true, required: true },
+          metadata: { riskGate: true, required: true, question },
         });
       } catch (error) {
         const { _tag, message } = error as { _tag?: string; message?: string };
@@ -392,9 +419,15 @@ export default {
           if ("denied" in concern && !concern.denied) return;
           throw new Error(blockedMessage(concern));
         }
+        // Rejecting one request also rejects the others that are open in the
+        // session, with the same message.
+        if (message === UNANSWERED)
+          throw new Error(blockedMessage(concern, UNANSWERED));
         // Feedback that the user typed arrives as the message of a `Tool.Error`.
         const reply = _tag === "Permission.DeclinedError" ? "" : message;
         throw new Error(deniedMessage(concern, reply));
+      } finally {
+        timeout.removeEventListener("abort", reject);
       }
     });
   },

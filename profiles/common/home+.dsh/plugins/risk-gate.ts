@@ -36,6 +36,8 @@ const STATE_PROGRAM = join(
   ".local/libexec/dotfiles/common/risk-gate-state",
 );
 const MAX_SHOWN_CHARS = 2_000;
+/** An unanswered question must not stall an overnight run. Not in the policy, which can be unusable. */
+const ANSWER_TIMEOUT_MS = 10 * 60_000;
 
 const ALLOW = "Allow once";
 const DENY = "Deny";
@@ -226,8 +228,13 @@ function summary(concern: Concern): string {
   return rule ? `${risk} (${rule.value})` : risk;
 }
 
+const UNANSWERED = `the user did not answer within ${ANSWER_TIMEOUT_MS / 60_000} minutes`;
+
 /** What the agent gets for a call that Risk Gate refuses itself. */
-function blockedMessage(concern: Concern): string {
+function blockedMessage(
+  concern: Concern,
+  why = "nobody can approve it in this mode",
+): string {
   const guard =
     "BLOCKED by Risk Gate, an external guard that reviews tool calls";
   if ("failure" in concern)
@@ -239,7 +246,7 @@ function blockedMessage(concern: Concern): string {
   const { risk, rule, blocked } = concern;
   return [
     guard,
-    `Reason: ${risk}${blocked ? "" : ", and nobody can approve it in this mode"}`,
+    `Reason: ${risk}${blocked ? "" : `, and ${why}`}`,
     ...(rule ? [`Rule: ${rule.value}. ${rule.description}`] : []),
     `${NO_WORKAROUND} Approval in chat does not lift this block. Report the block to the user, who can run the command manually, and continue with the rest of the task.`,
   ].join("\n\n");
@@ -356,12 +363,15 @@ async function askUser(
   // Not `ctx.approval`: it refuses without asking in a subagent and under
   // full access, and does not tell the agent why.
   const questions = ctx.get("userQuestions");
+  // Not `timeoutMs`: dsh forbids it for approvals, because a viewer of a shared
+  // session could then answer.
+  const timeout = AbortSignal.timeout(ANSWER_TIMEOUT_MS);
   let reply = "";
   try {
     if (!questions) throw { code: "NO_PROVIDER" };
     const { answers } = await questions.ask({
       agent: root,
-      signal: exec.signal,
+      signal: AbortSignal.any([exec.signal, timeout]),
       questions: [
         {
           id: "risk-gate",
@@ -378,6 +388,8 @@ async function askUser(
   } catch (error) {
     exec.signal.throwIfAborted();
     const { code } = error as { code?: string };
+    if (code === "ASK_ABORTED" && timeout.aborted)
+      throw new Error(blockedMessage(concern, UNANSWERED));
     if (code === "NO_PROVIDER" && "denied" in concern && !concern.denied)
       return;
     if (code !== "ASK_CANCELLED") throw new Error(blockedMessage(concern));
