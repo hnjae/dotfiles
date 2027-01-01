@@ -14,6 +14,12 @@
       name: ./plugins/wakelock.ts
     - id: notify
       name: ./plugins/notify.ts
+    - id: direnv
+      name: ./plugins/direnv/index.ts
+      config:
+        # The config of the `bash-sandbox` row below, which this one replaces.
+        timeoutMs: 60000
+        executor: !!js process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-bash-sandbox')
     - id: mcp-mdn
       name: "@deepseek-ai/dsh-mcp-client"
       config:
@@ -44,6 +50,8 @@
         serverName: semble
         transport: stdio
         command: semble-mcp
+- id: bash-sandbox
+  disabled: true
 - id: agent-default-model
   config:
     provider: litellm
