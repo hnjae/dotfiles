@@ -14,6 +14,36 @@
       name: ./plugins/wakelock.ts
     - id: notify
       name: ./plugins/notify.ts
+    - id: mcp-mdn
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: mdn
+        transport: streamable-http
+        url: https://mcp.mdn.mozilla.net/
+    - id: mcp-exa
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: exa
+        transport: streamable-http
+        url: https://mcp.exa.ai/mcp
+    - id: mcp-context7
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: context7
+        transport: streamable-http
+        url: https://mcp.context7.com/mcp
+    - id: mcp-deepwiki
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: deepwiki
+        transport: streamable-http
+        url: https://mcp.deepwiki.com/mcp
+    - id: mcp-semble
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: semble
+        transport: stdio
+        command: semble-mcp
 - id: agent-default-model
   config:
     provider: litellm
