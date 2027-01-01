@@ -19,7 +19,7 @@ The plugin also registers the `/direnv-allow` command, which runs `direnv allow`
 
 This covers commands using OpenCode's shell hook. Provider credentials, config environment substitutions, and MCP processes have separate lifecycles. A `cd` inside a shell command does not rerun the hook; select the command's `workdir` or use `direnv exec /path/to/project command` explicitly.
 
-Loading errors are reported without including environment values or `.envrc` output. Loading has a 60-second timeout.
+Loading errors are reported without including environment values or `.envrc` output. Loading has a 30-minute timeout, because the first load of a Nix shell can take many minutes. The command's own timeout starts only after loading.
 
 ## Local tests
 

@@ -11,7 +11,9 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-const EXPORT_TIMEOUT = 60_000;
+// The first load of a Nix shell can take many minutes, and with a short limit every command there fails until the shell
+// is built. The hook gets no cancellation signal, so this limit is all that ends an .envrc that hangs.
+const EXPORT_TIMEOUT = 30 * 60_000;
 const QUERY_TIMEOUT = 10_000;
 const MAX_OUTPUT = 4 * 1024 * 1024;
 // Approve a blocked .envrc when another checkout of the same repository allows a byte-identical file at the same
