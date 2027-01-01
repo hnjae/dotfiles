@@ -9,7 +9,7 @@
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
   "proxy": "",
-  "auto_update": true,
+  "auto_update": false,
   "telemetry": {
     "diagnostics": false,
     "metrics": false
@@ -37,25 +37,20 @@
   "buffer_font_features": {
     "calt": 0
   },
-  "ui_font_family": "Pretendard",
+  "ui_font_family": "system-ui",
   "agent": {
     "default_model": {
       "enable_thinking": true,
-      "provider": "mistral",
-      "model": "deepseek-v4-1-flash-1017"
+      "provider": "litellm",
+      "model": "deepseek-v4.1-flash-1214"
     },
   },
   "ui_font_size": 16,
-  "buffer_font_size": 13.4,
-  "buffer_font_family": "MesloLGM Nerd Font",
-  // "buffer_font_family": "IBM Plex Mono",
-  // "buffer_font_family": "D2Coding",
+  "buffer_font_size": 14,
+  "buffer_font_family": "Sarasa Fixed K",
   "buffer_font_fallbacks": [
-    "Noto Sans CJK KR",
-    "Noto Sans CJK JP"
+    "Sarasa Fixed J",
   ],
-  "buffer_font_weight": 500,
-  // "buffer_line_height": { "custom": 1.6 },
   "theme": {
     "mode": "system",
     "light": "Gruvbox Light Hard",
