@@ -57,6 +57,8 @@
       "~/.config/tea/credentials.json.enc",
       "~/.config/ticktick-cli/config.json",
       "~/.dsh/.credentials.yaml",
+      "~/.dsh/.env",
+      "~/.hermes/.env",
       "~/.local/share/forgejo-cli/keys.json",
       "~/.local/share/kwalletd/",
       "~/.local/share/opencode/opencode.db",
