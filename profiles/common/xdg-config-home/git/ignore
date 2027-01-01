@@ -46,7 +46,6 @@ __pycache__
 
 # Miscellaneous
 .tmp
-.ai-jail
 .audit/
 
 # Codegraph
