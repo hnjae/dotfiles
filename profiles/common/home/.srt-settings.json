@@ -91,6 +91,7 @@
       ".",
       "~/.nix-profile",
       "~/.agents",
+      "~/.local/share/dotfiles/profiles/common/home+.agents",
       "~/.config/git",
       "~/.cc-safety-net",
       "~/.local/share/bun",
