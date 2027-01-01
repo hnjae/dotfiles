@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 KIM Hyunjae
 
 # Resolve a profile link source name (`<anchor>[+<subpath>]`, without the
-# `@<mode>` suffix) to its live path. Anchors resolve to the fixed defaults
+# `@seed` suffix) to its live path. Anchors resolve to the fixed defaults
 # used by install.conf.yaml; the dotfiles repository does not honor XDG
 # environment overrides.
 
