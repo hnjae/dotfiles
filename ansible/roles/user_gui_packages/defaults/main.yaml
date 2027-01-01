@@ -69,7 +69,7 @@ user_gui_packages_nix_present_default:
     flake_ref: github:hnjae/nix-packages
   - attr: obsidian
     flake_ref: github:hnjae/nix-packages
-  - attr: zed-editor
+  - attr: zed-editor-fhs
     flake_ref: https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1
   - attr: t3code-desktop
     flake_ref: github:numtide/llm-agents.nix
