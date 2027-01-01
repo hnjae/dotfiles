@@ -44,10 +44,6 @@ skills = "*"
 agents = ["opencode"]
 skills = ["violentmonkey-mcp"]
 
-[[authored]]
-agents = []
-skills = ["herdr-core"]
-
 # [[source]]
 # repo = "Burntgogi/kar-plain"
 # hash = "a83ad26e8fc72ca1aeed0fe87eb62f1d9c352ca2"
@@ -104,7 +100,7 @@ skills = [
   "github-actions-efficiency",
   "github-actions-hardening",
   "github-actions-runtime-upgrade-conventions",
-  # "mcp-security-audit",
+  "mcp-security-audit",
 ]
 
 # [[source]]
