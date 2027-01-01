@@ -1,0 +1,8 @@
+logins:
+  - name: {{ user_secrets_forge_host | to_json }}
+    url: {{ ('https://' + user_secrets_forge_host) | to_json }}
+    token: {{ user_secrets_forge_token | to_json }}
+    default: true
+    ssh_host: {{ user_secrets_forge_host | to_json }}
+    version_check: true
+    user: {{ user_secrets_forge_user | to_json }}

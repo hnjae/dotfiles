@@ -1,0 +1,9 @@
+{
+  "hosts": {
+    {{ user_secrets_forge_host | to_json }}: {
+      "type": "Application",
+      "token": {{ user_secrets_forge_token | to_json }}
+    }
+  },
+  "default_ssh": []
+}

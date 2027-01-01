@@ -1,0 +1,10 @@
+---
+user_secrets_forge_op_vault: Automation
+user_secrets_forge_op_item: forgejo-workstation
+user_secrets_forge_op_field: credential
+user_secrets_forge_token: >-
+  {{ lookup('community.general.onepassword', user_secrets_forge_op_item,
+  vault=user_secrets_forge_op_vault, field=user_secrets_forge_op_field) | trim }}
+user_secrets_forge_host: git.hnjae.org
+# Forgejo account that owns the token; tea hands it to git as the username.
+user_secrets_forge_user: hnjae

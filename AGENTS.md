@@ -31,7 +31,7 @@ A secret that a tool needs as a file lives outside the repository at `$XDG_CONFI
 - `<service>` is the provider, `<kind>` the credential type in the plural, and `<name>` the scope the credential grants (its purpose), not a person or host, so several credentials of one kind never collide.
 - Directories are `0700` and files `0600`. A file holds only the value; readers strip trailing whitespace.
 - Only the `ansible/secrets.yaml` playbook deploys these files, with values it reads from 1Password at run time. Nothing under `profiles/`, and no role in `ansible/site.yaml`, creates, copies, or links them.
-- When a tool is hard to set up to read its secret from `secrets/`, for example because its path is fixed or it wants the value inside a larger file, deploy the file straight to the path the tool reads, with the same modes and no copy or link under `secrets/`. `user_secrets_forgejo_cli` does this for `fj`.
+- When a tool is hard to set up to read its secret from `secrets/`, for example because its path is fixed or it wants the value inside a larger file, deploy the file straight to the path the tool reads, with the same modes and no copy or link under `secrets/`. `user_secrets_forge` does this for `fj` and `tea`.
 
 ## Install scripts
 

@@ -1,0 +1,39 @@
+---
+# The lookup returns an empty string for a missing field, and the deploy tasks
+# hide their own errors, so check the value here first.
+- name: Require the Forgejo token in 1Password
+  ansible.builtin.assert:
+    that: user_secrets_forge_token | length > 0
+    quiet: true
+    fail_msg: >-
+      1Password item {{ user_secrets_forge_op_item }} in vault {{ user_secrets_forge_op_vault }}
+      has no value in field {{ user_secrets_forge_op_field }}.
+- name: Ensure the fj data directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.local/share/forgejo-cli"
+    state: directory
+    mode: "0700"
+- name: Deploy the fj key file
+  # The rendered file holds the token: keep it out of logs and --diff output.
+  no_log: true
+  diff: false
+  ansible.builtin.template:
+    src: keys.json.j2
+    # fj has no option or environment variable for this path.
+    dest: "{{ ansible_facts.env.HOME }}/.local/share/forgejo-cli/keys.json"
+    mode: "0600"
+- name: Ensure the tea configuration directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.config/tea"
+    state: directory
+    mode: "0700"
+- name: Deploy the tea configuration
+  # The rendered file holds the token: keep it out of logs and --diff output.
+  no_log: true
+  diff: false
+  ansible.builtin.template:
+    src: tea-config.yml.j2
+    # tea 0.16.0 cannot read a token from a separate file, and its git
+    # credential helper ignores GITEA_TOKEN.
+    dest: "{{ ansible_facts.env.HOME }}/.config/tea/config.yml"
+    mode: "0600"
