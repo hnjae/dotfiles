@@ -1,4 +1,4 @@
 % git
 
 # init bare repo
-git init --bare </srv/git/name.git>
+git init --bare "<bare_repo_path>"

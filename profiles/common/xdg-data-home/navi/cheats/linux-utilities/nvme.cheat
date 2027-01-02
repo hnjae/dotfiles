@@ -3,5 +3,5 @@
 # print NVMe's LBA Format
 nvme id-ns -H /dev/<path-to-nvme>
 
-# Change LBA Format
+# [!] Change LBA Format
 nvme format --lbaf=<number> /dev/<path-to-nvme>

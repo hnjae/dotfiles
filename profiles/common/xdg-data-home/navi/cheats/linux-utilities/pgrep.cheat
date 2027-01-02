@@ -5,4 +5,4 @@
 pgrep -x <process_name>
 
 # grep process PID
-pgrep -x <process_name_part>
+pgrep <process_name_part>

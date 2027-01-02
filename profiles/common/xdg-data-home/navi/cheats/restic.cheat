@@ -25,21 +25,21 @@ restic --repo <path> --insecure-no-password snapshots
 restic --repo <path> --insecure-no-password check
 
 # mount
-restic --repo <path> --insecure-no-password mount
+restic --repo <path> --insecure-no-password mount "<mountpoint>"
 
-# prune
+# [!] prune
 restic --repo <path> --insecure-no-password prune
 
 # check --read-data (check data integrity)
-restic --repo <path> --insecure-no-password check read-data
+restic --repo <path> --insecure-no-password check --read-data
 
 # resolve pack errors (dont use forget flag)
 restic --repo <path> --insecure-no-password repair packs <pack-id>
-restic --repo <path> --insecure-no-password repiar snapshots [--forget]
+restic --repo <path> --insecure-no-password repair snapshots
 
 # resolve when data packs are missing (dont use forget flag)
 restic --repo <path> --insecure-no-password repair index
-restic --repo <path> --insecure-no-password repiar snapshots [--forget]
+restic --repo <path> --insecure-no-password repair snapshots
 
 # find
 restic find <file>

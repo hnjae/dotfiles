@@ -4,4 +4,4 @@
 nix search nixpkgs <term>
 
 # search by path
-nix-locate '<bin/hello>'
+nix-locate '<file_path>'

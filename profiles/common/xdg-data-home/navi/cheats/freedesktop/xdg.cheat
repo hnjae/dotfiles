@@ -1,13 +1,13 @@
 % xdg, freedesktop
 
 # set default web browser
-xdg-settings set default-web-browser <firefox.desktop>
+xdg-settings set default-web-browser "<desktop_file>"
 
 # get default web browser
 xdg-settings get default-web-browser
 
 # set default
-xdg-mime default <org.kde.okular.desktop> <application/pdf>
+xdg-mime default "<desktop_file>" "<mime_type>"
 
 # query default
-xdg-mime query default <application/pdf>
+xdg-mime query default "<mime_type>"

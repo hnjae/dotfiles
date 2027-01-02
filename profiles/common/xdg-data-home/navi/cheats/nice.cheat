@@ -7,7 +7,7 @@ nice -n<value> command
 ionice -c <class> -n <priority> command
 
 # chrt change scheduilg priority idle
-chrt --idle <pid>
+chrt --idle --pid 0 <pid>
 
 # run process with idle
 chrt --idle <cmd>

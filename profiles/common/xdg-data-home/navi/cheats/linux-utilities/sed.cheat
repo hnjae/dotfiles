@@ -28,10 +28,10 @@ sed '/Once upon a time/i\Chapter 1'
 sed '/happily ever after/a\The end.'
 
 # remove line with pattern
-sed '/[string]/d' [file_path]
+sed '/<pattern>/d' "<file>"
 
 # remove line with multiple patterns
-sed '/start_pattern/,/end_pattern/d' [file_path]
+sed '/<start_pattern>/,/<end_pattern>/d' "<file>"
 
 # delete lines not matching pattern
-sed '/pattern/!d' [file_path]
+sed '/<pattern>/!d' "<file>"

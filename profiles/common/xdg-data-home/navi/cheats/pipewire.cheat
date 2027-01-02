@@ -1,7 +1,7 @@
 % pipewire, linux, sound
 
 # status
-wpctls status
+wpctl status
 
 # list source
 pactl list sources short

@@ -73,7 +73,7 @@ zfs create -o <property>=<value> <dataset-name>
 zfs set quota=<이진접두어> <dataset-name>
 
 # remove quota
-zfs set quota=non <dataset-name>
+zfs set quota=none <dataset-name>
 
 # rename dataset
 zfs rename <old-dataset> <new-dataset>
@@ -132,7 +132,7 @@ sudo zpool attach <poolname> <diskName> <NewDiskPath>
 zfs diff -h <oldsnapshot> <newsnapshot>
 
 # snapshot
-sudo zfs snapshoot pool/dataset/@snapshot-name
+sudo zfs snapshot "<dataset>@<snapshot_name>"
 
 ; ;;;;;;;;;;;;;;;;;;
 ; L2ARC
@@ -167,10 +167,9 @@ zpool wait -- <poolname>
 ; ;;;;;;;;;;;;;;;;;;
 # Print wait status every <interval> seconds with datetime
 zpool wait -T d -- <poolname> <interval>
->>>>>>> 0596540 (osiris: 2025-12-15T21:37:51+09:00)
 
 # iostate (refresh every 30 seconds)
-zpool iostate -v -- <poolname> 30
+zpool iostat -v -- <poolname> 30
 
 # arc summary
 arc_summary

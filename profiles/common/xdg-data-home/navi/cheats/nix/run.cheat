@@ -6,9 +6,9 @@
 nix run
 
 # run flake's app
-nix run .#<app>
+nix run ".#<app>"
 
 # run package from nixpkgs
-nix run nixpkgs#vim
+nix run "nixpkgs#vim"
 
 $ app: nix flake show --json 2>/dev/null | jq '[.apps | to_entries[] | .value | to_entries[] | .key] | unique[]' | sed 's/"//g'

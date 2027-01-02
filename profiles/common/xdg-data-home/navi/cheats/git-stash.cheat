@@ -13,10 +13,12 @@ git stash pop
 git stash apply
 
 # drop specific stash
-git stash drop <stash@{n}>
+git stash drop "<stash>"
 
-# store hash that dropped
-git stash push -m "<description>" <hash>
+# Restore a dropped stash by its hash
+git stash store -m "<description>" <hash>
 
 # store hash selectively
 git stash push -p -m "<description>"
+
+$ stash: git stash list --- --delimiter ':' --column 1

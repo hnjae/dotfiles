@@ -7,7 +7,7 @@ ssh <dst> <command>
 ssh -t <dst> <command>
 
 # ssh tunnel
-ssh -L <[LOCAL_IP:]LOCAL_PORT>:<DESTINATION:DESTINATION_PORT> <dst>
+ssh -L "<local_port>:<target_host>:<target_port>" <dst>
 
 # ssh tunnel remote device's localhost port to localhost
 ssh -L <port-local>:localhost:<port-remote> <dst>

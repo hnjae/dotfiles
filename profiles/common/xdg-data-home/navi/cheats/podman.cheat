@@ -31,7 +31,7 @@ podman ps -a
 podman rm <container-id>
 
 # remove dangling images
-poman image prune
+podman image prune
 
 # get ip of container
 sudo podman inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <container-name>
@@ -51,17 +51,17 @@ sudo podman top <container-name>
 # show history of image ()
 sudo podman history <image>
 
-# remove ALL images
+# [!] remove ALL images
 podman images --all --format=json | jq --raw-output '.[].Id' | xargs --no-run-if-empty podman image rm
 
 # list ALL containers
 podman container ls --all --external
 
-# remove ALL containers
+# [!] remove ALL containers
 podman container ls --all --external --format json | jq --raw-output '.[].Id' | xargs --no-run-if-empty podman container rm --force
 
 # get tags of image
 skopeo list-tags docker://<uri>
 
 $ container-id: podman ps --- --header-lines 1 --column 1
-$ container-name: podman ps --- --header-lines 1 --column 7
+$ container-name: podman ps --format '{{.Names}}'

@@ -18,8 +18,8 @@ rmlint -T "df" --rank-by=m
 # directory (--merge-directories)
 rmlint -D
 
-# only png in last 24 hour something
-find ~ -iname '*.png' ! -mtime 0 | rmlint -
+# Find duplicate PNGs from the last 24 hours
+find ~ -iname '*.png' -mtime 0 | rmlint -
 
 # keep "ref" and remove from "dst"
 rmlint <dst> // <ref> --keep-all-tagged --must-match-tagged

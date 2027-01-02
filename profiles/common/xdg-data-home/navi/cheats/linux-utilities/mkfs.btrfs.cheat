@@ -4,10 +4,10 @@
 ; Use block-group-tree if using HDD
 ; squota requires kernel 6.7
 
-# mkfs.btrfs with uuidv7
-mkfs.btrfs -s 4096 -L "<LABEL>_BTRFS" -O block-group-tree --uuid "$(uuid --time-v7)" "<disk>"
+# [!] mkfs.btrfs with uuidv7
+mkfs.btrfs -s 4096 -L "<LABEL>_BTRFS" -O block-group-tree --uuid "$(uuidgen --time-v7)" "<disk>"
 
-# mkfs.btrfs metadata single
+# [!] mkfs.btrfs metadata single
 mkfs.btrfs -s 4096 \
   --metadata "single" \
   -L "<LABEL>" \

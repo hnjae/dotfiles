@@ -13,7 +13,7 @@ konsave --remove "<name>"
 konsave --apply "<name>"
 
 # Import a ".knsv" file
-konsave --import-profile <path to the file>
+konsave --import-profile "<knsv_file>"
 
 # Export to /tmp
 konsave --export-profile "<name>" --export-directory /tmp

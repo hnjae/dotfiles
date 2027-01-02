@@ -34,7 +34,7 @@ cat /sys/fs/btrfs/<uuid>/features/block_group_tree
 btrfs inspect-internal dump-super <blockdevice>
 
 # enable quota
-btrfs quota --simple enable <path>
+btrfs quota enable --simple "<path>"
 
 # disable quota
 btrfs quota disable <path>
@@ -46,7 +46,7 @@ btrfs qgroup limit <size> <path>
 btrfs qgroup show -pcre <path>
 
 # defrag
-btrfs -v filesystem defragment -czstd --level 15 -t size <file>|<dir>
+btrfs -v filesystem defragment -czstd --level 15 -t <target_extent_size> -r "<path>"
 
 # btrfs balance
 btrfs balance start -dusage=50 <path-to-mountpoints>

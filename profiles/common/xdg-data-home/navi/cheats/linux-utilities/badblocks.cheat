@@ -1,19 +1,20 @@
 % badblocks
 
-# test
+# [!] Test a drive by overwriting all data
 badblocks -wsv /dev/<device>
 
-# when value too large (must be 32-bit value)
+# [!] Overwrite-test with 4 KiB blocks
 badblocks -wsv -b 4096 /dev/<device>
 
-# run first half for big drive
+# [!] run first half for big drive
 badblocks -wsv -b 4096 /dev/<device> 2197291008 0
 
-# run test with bigger block size (32 bit limit 을 우회 가능)
+; badblocks needs a 32-bit block count; a larger block size avoids the limit.
+# [!] Overwrite-test with 16 KiB blocks
 badblocks -wsv -b 16384 /dev/<device>
 
-# run with random pattern
+# [!] run with random pattern
 badblocks -wsv -b 4096 -t random /dev/<device>
 
-# Wipe first 4GiB of a drive with random data
+# [!] Wipe first 4 GiB with random data
 dd if=/dev/urandom of=/dev/<device> bs=1M count=4096 status=progress

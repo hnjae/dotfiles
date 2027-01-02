@@ -7,7 +7,7 @@ flatpak list
 flatpak list --app
 
 # override
-flatpak override <installed_app_name> --[system|user] --filesystem=home
+flatpak override <override_scope> --filesystem=home <installed_app_name>
 
 # override-show
 flatpak override --show
@@ -48,3 +48,4 @@ flatpak kill <running_app>
 $ installed_app_name: flatpak list --app | awk -F"\t" '{ print $2 }'
 $ installed_remotes: flatpak remote-list | awk '{ print $1 }'
 $ running_app: flatpak ps | awk '{ print $3 }'
+$ override_scope: printf '%s\n' --user --system

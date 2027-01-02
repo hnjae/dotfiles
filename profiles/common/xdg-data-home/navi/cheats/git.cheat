@@ -3,6 +3,7 @@
 ; function of git checkout is split to switch and restore
 
 $ branch: git branch | awk '{print $NF}'
+$ merge_side: printf '%s\n' ours theirs
 
 ; git-checkout 의 기능이 switch 랑 restore 로 분할됨 <from git 2.23.0>
 ; https://stackoverflow.com/questions/57265785/whats-the-difference-between-git-switch-and-git-checkout-branch
@@ -15,7 +16,7 @@ eval "$(ssh-agent -s)"; ssh-add ~/.ssh/id_ed25519
 ;############################################################################
 ; 파일 관련
 
-# remove all git-ignored files
+# [!] remove all git-ignored files
 git clean -dfX
 
 # git add file
@@ -33,10 +34,10 @@ git diff --staged
 # git diff specific file
 git diff HEAD <file>
 
-# 특정 브랜치/commit의 모든 내용을 현재 working directory, stage 에 덮어쓰기
+# [!] Reset branch and files to a commit
 git reset --hard <commit>
 
-# upstream/main 을 가리키게 하기.
+# [!] Reset branch and files to upstream/main
 git reset --hard upstream/main
 
 # show specific commit's specific file
@@ -50,7 +51,7 @@ git restore -s <commit> -- <file>
 ;############################################################################
 
 # View "our" version of the file
-git show :1:<conflicted-file>
+git show :2:<conflicted-file>
 
 # View "theirs" version of the file
 git show :3:<conflicted-file>
@@ -71,7 +72,7 @@ git merge autoaspm/main --allow-unrelated-histories --no-commit -s ours
 git merge --abort
 
 # merge with strategy
-git merge -X <theirs|ours> <commit>
+git merge -X <merge_side> <commit>
 
 ;############################################################################
 ; manipulating branch
@@ -105,7 +106,7 @@ git branch --unset-upstream
 git branch --set-upstream-to=origin/<branch-name>
 
 # make current branch to point specific commit
-git reset [--hard] <commit>
+git reset <commit>
 
 # Make current branch up-to-date
 git rebase upstream/main
@@ -122,7 +123,7 @@ git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
 # NOTE: don't forget to set export NO_VERIFY=1 while rebase
 
 # cherry-pick other commit's changes to `HEAD`
-git cherry-pick <commit> [--ff]
+git cherry-pick <commit>
 
 # cherry-pick other commit's changes to `HEAD` but DO NOT commit (like restore all files in that commit)
 git cherry-pick -n <commit>
@@ -170,16 +171,13 @@ git remote remove <origin>
 git remote set-url <origin> git@github.com:<owner>/<repository>.git
 
 # change remote (push only)
-git remote set-url --push origin> git@github.com:<owner>/<repository>.git
+git remote set-url --push origin git@github.com:<owner>/<repository>.git
 
 # disable push on some remotes
 git remote set-url --push <origin> "DISABLE"
 
-# delete remote branch
+# [!] delete remote branch
 git push <origin> -d <branch>
-
-# disable push on some remotes
-git remote set-url --push <origin> <DISABLE (comment?)>
 
 # git clone latest
 git clone --recurse-submodules --depth 1 <repository>
@@ -197,12 +195,12 @@ git clone --recurse-submodules --branch <branch-name> "git@<githubdotcom>:<owner
 git archive --format=tar HEAD | zstd -12 -T0 -o HEAD.tar.zst
 
 # Display logs of a specific file (특정 파일의 로그를 출력)
-git log --diff-filter=A --follow --format="%C(auto)%h %aI %s [%an]" -- <path>
+git log --follow --format="%C(auto)%h %aI %s [%an]" -- <path>
 
-# Clean (-d: recursive)
+# [!] Delete untracked files and directories
 git clean -d --force
 
-# Clean (Remove all untracked files)
+# [!] Discard all changes and untracked files
 git reset --hard && git clean --force -dx
 
 # fetch unshallow (`--depth` 옵션으로 clone 했을 경우, 전체 history 를 fetch)

@@ -13,7 +13,7 @@ yt-dlp -f '<stream-number>' --extract-audio --audio-quality 0 --write-thumbnail 
 yt-dlp --list-thumbnails <link>
 
 # download thumbnail only
-yt-dlp --skip-download <link>
+yt-dlp --skip-download --write-thumbnail '<link>'
 
 ; yt-dlp -f <stream-number> '<link>'
 ; extract audio with aac in mp4 container

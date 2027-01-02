@@ -6,7 +6,7 @@ sudo virsh -c qemu:///system console <name>
 # enter console on diffrent machine
 virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' console <test>
 
-# force turn off vm
+# [!] force turn off vm
 virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' destroy <test>
 
 # turn off vm
@@ -33,7 +33,7 @@ virt-viewer --connect "qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-s
 # plan removing resource and aplly
 tofu plan -destroy
 
-# remove resource
-tofu destroy [-var-file=terraform.tfvars]
+# [!] remove resource
+tofu destroy
 
 ; qemu:///system

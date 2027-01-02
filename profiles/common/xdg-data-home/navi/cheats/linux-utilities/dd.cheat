@@ -1,4 +1,4 @@
 % dd
 
-# dd
-dd bs=<size> count=<count> if=<path> out=<path>
+# [!] Copy raw blocks to a file or device
+dd bs=<size> count=<count> if=<path> of=<path>

@@ -1,10 +1,6 @@
 % gnome, gsettings
 
-# enable VRR (Gnome >= 46)
-gsettings set org.gnome.mutter experimental-features "['variable-refresh-rate']"
-
-# enable fractional scaling
-gsettings set org.gnome.mutter experimental-features "['scale-monitor-framebuffer']"
-
-# enable xwayland native scaling
-gsettings set org.gnome.mutter experimental-features "['xwayland-native-scaling']"
+; This key holds one list, so setting a single feature turns the others off.
+; variable-refresh-rate needs GNOME 46 or later.
+# Enable VRR, fractional and XWayland scaling
+gsettings set org.gnome.mutter experimental-features "['variable-refresh-rate', 'scale-monitor-framebuffer', 'xwayland-native-scaling']"

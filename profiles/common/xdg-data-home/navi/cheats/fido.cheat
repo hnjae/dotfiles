@@ -13,7 +13,7 @@ sudo fido2-token -C /dev/hidraw<number>
 fido2-token -L -r /dev/hidraw<number>
 
 # Get passkeys credential id
-fido2-token -L -k <e.g. google.com> /dev/hidraw<number>
+fido2-token -L -k "<rp_id>" /dev/hidraw<number>
 
 # Delete discoverable credential passkeys
 fido2-token -D -i '<CREDENTIAL_ID_HERE>' /dev/hidraw<number>
