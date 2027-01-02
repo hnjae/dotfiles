@@ -17,6 +17,7 @@ agents = "*"
 [[authored]]
 agents = "*"
 skills = [
+  "navi-cheatsheet",
   "nix-best-practices",
   "prompt-review",
   "repo-template-sync",
