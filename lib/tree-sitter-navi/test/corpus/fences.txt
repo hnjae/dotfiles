@@ -15,12 +15,41 @@ $ inside: still command
 (source_file
   (entry
     (description_line)
-    (fence_line)
-    (tag_line)
-    (dependency_line)
-    (comment_line))
+    (fence_line))
+  (tag_line)
+  (dependency_line)
+  (comment_line)
   (entry
     (description_line)
     (command)
     (command)
     (fence_line)))
+
+===
+tag line ends an entry inside a fence
+===
+# a
+```
+echo a
+% two
+echo orphan
+```
+$ x: ls
+# b
+echo b
+---
+
+(source_file
+  (entry
+    (description_line)
+    (fence_line)
+    (command))
+  (tag_line)
+  (command)
+  (fence_line)
+  (variable_definition
+    (variable_name)
+    (command))
+  (entry
+    (description_line)
+    (command)))

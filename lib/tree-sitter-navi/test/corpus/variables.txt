@@ -16,12 +16,18 @@ $ mapped: echo 'false true' --- --map "grep -q t && echo 1 || echo 0" --preview 
       (command)
       (option_separator)
       (map_option
+        (option_flag)
         (option_value))
       (preview_option
+        (option_flag)
         (option_value))
-      (option)
-      (option)
-      (option))))
+      (option
+        (option_flag)
+        (option_value))
+      (option
+        (option_flag))
+      (option
+        (option_flag)))))
 
 ===
 variable continuation
@@ -76,8 +82,83 @@ $ target: cp <source> <destination> --- --map "echo <mapped>" --preview 'cat <pr
       (placeholder))
     (option_separator)
     (map_option
+      (option_flag)
       (option_value
         (placeholder)))
     (preview_option
+      (option_flag)
       (option_value
         (placeholder)))))
+
+===
+escaped quotes in an option value
+===
+$ a: ls --- --map "echo \"x\" y"
+---
+
+(source_file
+  (variable_definition
+    (variable_name)
+    (command)
+    (option_separator)
+    (map_option
+      (option_flag)
+      (option_value))))
+
+===
+adjacent quoted parts form one option value
+===
+$ a: ls --- --map 'awk '\''{print $1}'\''' --delimiter '\s'"x"
+---
+
+(source_file
+  (variable_definition
+    (variable_name)
+    (command)
+    (option_separator)
+    (map_option
+      (option_flag)
+      (concatenation
+        (option_value)
+        (option_value)
+        (option_value)
+        (option_value)))
+    (option
+      (option_flag)
+      (concatenation
+        (option_value)
+        (option_value)))))
+
+===
+empty option values
+===
+$ a: ls --- --query "" --map ""
+---
+
+(source_file
+  (variable_definition
+    (variable_name)
+    (command)
+    (option_separator)
+    (option
+      (option_flag))
+    (map_option
+      (option_flag))))
+
+===
+option on a continuation line
+===
+$ a: ls --- --multi \
+  --column 1
+---
+
+(source_file
+  (variable_definition
+    (variable_name)
+    (command)
+    (option_separator)
+    (option
+      (option_flag))
+    (option
+      (option_flag)
+      (option_value))))

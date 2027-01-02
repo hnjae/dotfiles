@@ -20,6 +20,21 @@
     "fields": {}
   },
   {
+    "type": "concatenation",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "option_value",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "dependency_line",
     "named": true,
     "fields": {}
@@ -66,10 +81,6 @@
           "named": true
         },
         {
-          "type": "tag_line",
-          "named": true
-        },
-        {
           "type": "variable_definition",
           "named": true
         }
@@ -86,9 +97,17 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "concatenation",
+          "named": true
+        },
+        {
+          "type": "option_flag",
+          "named": true
+        },
         {
           "type": "option_value",
           "named": true
@@ -102,10 +121,18 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
-          "type": "placeholder",
+          "type": "concatenation",
+          "named": true
+        },
+        {
+          "type": "option_flag",
+          "named": true
+        },
+        {
+          "type": "option_value",
           "named": true
         }
       ]
@@ -131,9 +158,17 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "concatenation",
+          "named": true
+        },
+        {
+          "type": "option_flag",
+          "named": true
+        },
         {
           "type": "option_value",
           "named": true
@@ -235,6 +270,21 @@
     }
   },
   {
+    "type": "variable_name",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "placeholder",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "\"",
     "named": false
   },
@@ -263,15 +313,15 @@
     "named": true
   },
   {
+    "type": "option_flag",
+    "named": true
+  },
+  {
     "type": "option_separator",
     "named": true
   },
   {
     "type": "placeholder",
-    "named": true
-  },
-  {
-    "type": "variable_name",
     "named": true
   }
 ]

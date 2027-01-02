@@ -26,3 +26,29 @@ $ branch: git branch
     (variable_definition
       (variable_name)
       (command))))
+
+===
+tag line ends an entry
+===
+# a
+echo a
+
+% two
+; note
+$ x: ls
+# b
+echo b
+---
+
+(source_file
+  (entry
+    (description_line)
+    (command))
+  (tag_line)
+  (comment_line)
+  (variable_definition
+    (variable_name)
+    (command))
+  (entry
+    (description_line)
+    (command)))

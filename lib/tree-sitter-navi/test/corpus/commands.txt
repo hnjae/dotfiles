@@ -45,3 +45,19 @@ echo b
   (entry
     (description_line)
     (command)))
+
+===
+dollar command with text after a placeholder
+===
+# dollar
+$EDITOR <file> <other>
+$HOME/bin <path> --flag
+---
+
+(source_file
+  (entry
+    (description_line)
+    (command
+      (placeholder)
+      (placeholder)
+      (placeholder))))
