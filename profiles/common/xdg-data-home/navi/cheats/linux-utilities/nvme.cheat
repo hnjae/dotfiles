@@ -1,7 +1,15 @@
-% NVMe, ssd
+% nvme, ssd
 
 # print NVMe's LBA Format
 nvme id-ns -H /dev/<path-to-nvme>
 
 # [!] Change LBA Format
 nvme format --lbaf=<number> /dev/<path-to-nvme>
+
+# [!] Sanitize an NVMe drive
+nvme sanitize --sanact=<sanitize_action> /dev/<path-to-nvme>
+
+# [!] Format an NVMe drive
+nvme format /dev/<path-to-nvme>
+
+$ sanitize_action: printf '%s\n' '2;block erase' '3;overwrite' '4;crypto erase' --- --delimiter ';' --column 1

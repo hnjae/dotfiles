@@ -1,0 +1,14 @@
+% systemd-cryptenroll, luks, tpm
+
+# list tpm devices
+systemd-cryptenroll --tpm2-device=list
+
+; READ: https://wiki.archlinux.org/title/Trusted_Platform_Module#Accessing_PCR_registers
+# enroll tpm2 with pcr7
+systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0,2,7,12 /dev/sdX
+
+# view enrolled slot
+systemd-cryptenroll /dev/sdX
+
+# [!] remove slot
+systemd-cryptenroll --wipe-slot=<num> /dev/sdX

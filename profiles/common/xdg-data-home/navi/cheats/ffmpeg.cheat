@@ -24,3 +24,9 @@ ffmpeg -i "<input>" -c:a libopus -vbr:a on -b:a 192k -compression_level:a 10 -ap
 
 # encode flac
 ffmpeg -i "<input>" -c:a flac -compression_level:a 12 "<output>.flac"
+
+# Rotate mkv 90 degrees without re-encoding
+ffmpeg -display_rotation:v:0 90 -i "<input>" -map 0 -c copy output.mkv
+
+# Rotate mkv 90 degrees and remux to mp4
+ffmpeg -display_rotation:v:0 90 -i "<input>" -c copy output.mp4

@@ -1,4 +1,4 @@
-% virsh, libvirt, tofu
+% virsh, libvirt
 
 # enter console (`<C-]` to exit)
 sudo virsh -c qemu:///system console <name>
@@ -29,11 +29,5 @@ sudo virsh -c 'qemu:///system' vol-list default
 
 # connect with virt-viewer
 virt-viewer --connect "qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock" test
-
-# plan removing resource and aplly
-tofu plan -destroy
-
-# [!] remove resource
-tofu destroy
 
 ; qemu:///system

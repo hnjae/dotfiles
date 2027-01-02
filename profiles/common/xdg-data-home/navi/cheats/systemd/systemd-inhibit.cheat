@@ -1,4 +1,4 @@
-% systemd-inhibit
+% systemd-inhibit, caffeine, sleep, suspend
 
 # systemd-inhibit how-to
 systemd-inhibit --what=sleep --why=foo sleep 1h
@@ -8,3 +8,9 @@ systemd-inhibit --what=sleep --why="manual sleep blocking" sleep <1h>
 
 # Keep the display on (inhibit idle)
 systemd-inhibit --what=idle --why=foo sleep 1h
+
+# prohibit shutdown, suspend and idle
+systemd-inhibit <command>
+
+# prohibit suspend
+systemd-inhibit --what=sleep <command>

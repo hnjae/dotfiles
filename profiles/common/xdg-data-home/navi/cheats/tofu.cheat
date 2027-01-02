@@ -1,1 +1,7 @@
-virsh.cheat
+% tofu, opentofu
+
+# plan removing resource and aplly
+tofu plan -destroy
+
+# [!] remove resource
+tofu destroy

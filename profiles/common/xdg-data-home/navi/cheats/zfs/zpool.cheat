@@ -1,0 +1,142 @@
+% zpool, zfs
+
+; https://openzfs.github.io/
+; zpoolprops(7)
+
+# zpool(zfs) properties manual
+man zpoolprops
+
+# create hdd mirror pool (-n: dry-run)
+sudo zpool create \
+  -n \
+  -o compatibility=off \
+  -o ashift=12 \
+  -o failmode=continue \
+  -o cachefile=none \
+  -O recordsize=1M \
+  -O acltype=off \
+  -O relatime=off \
+  -O atime=off \
+  -O dnodesize=auto \
+  -O xattr=sa \
+  -O mountpoint=none \
+  -O canmount=off \
+  -O compression=lz4 \
+  -O exec=off \
+  -O setuid=off \
+  -O devices=off \
+  -O normalization=none \
+  -O utf8only=off \
+  -O casesensitivity=sensitive \
+  -O encryption=aes-256-gcm \
+  -O keyformat=passphrase \
+  -O keylocation=prompt \
+  -O keylocation=file:///secrets/storage-encryption-key \
+  -O snapdir=visible \
+  -O special_small_blocks=16384 \
+  <pool-name> \
+  mirror \
+  /dev/disk/by-partlabel/<partlabel> /dev/disk/by-partlabel/<partlabel>
+
+; -o failmode=continue (default: wait)
+
+# zfs zpool status
+zpool status -v
+
+# manually import a pool
+zpool import -d <block-device> -d <block-device> <poolname>
+
+# import a pool with altroot /mnt
+zpool import -R /mnt -- <poolname>
+
+; YOU SHOULD LOAD-KEY AFTER IMPORTING THE POOL
+# Import a pool read-only under /mnt
+zpool import -R /mnt -o readonly=on -- <poolname>
+
+# Import a pool under a new name (rename)
+zpool import <poolname> <new-name>
+
+# import all pool
+zpool import -a
+
+# import and load-key
+zpool import -l -- <poolname>
+
+# [!] Attach a disk to a pool as a mirror
+sudo zpool attach <pool> <diskName> <NewDiskPath>
+
+; ;;;;;;;;;;;;;;;;;;
+; L2ARC
+; ;;;;;;;;;;;;;;;;;;
+; DONT FORGET TO ADD `cache`. THERE IS NO WAY TO ROLLBACK IF NOT PROVIDED.
+# [!] Add L2ARC to a pool (16 KiB ashift)
+sudo zpool add -o ashift=14 <pool> cache <block-device>
+
+# remove l2arc from zfs pool
+sudo zpool remove <pool> <block-device>
+
+; ;;;;;;;;;;;;;;;;;;
+; stats
+; ;;;;;;;;;;;;;;;;;;
+# cat(list) vdev usage
+zpool iostat -v <pool>
+
+# cat(list) raw disk size
+zpool list -p <pool>
+
+; misc
+; discard, replace, remove, resilver, scrub, trim, ...
+# Wait for all pool operations to finish
+zpool wait -- <pool>
+
+; ;;;;;;;;;;;;;;;;;;
+; debug
+; ;;;;;;;;;;;;;;;;;;
+# Show pool wait status at an interval
+zpool wait -T d -- <pool> <interval>
+
+# iostate (refresh every 30 seconds)
+zpool iostat -v -- <pool> 30
+
+# arc summary
+arc_summary
+
+# list zpool with verbose
+zpool list -v <pool>
+
+# List block stats of zpool
+zdb -bb <pool>
+
+; ;;;;;;;;;;;;;;;;;;
+; scrub
+; ;;;;;;;;;;;;;;;;;;
+
+# Start scrub
+sudo zpool scrub <pool>
+
+# Start scrub and waits
+sudo zpool scrub -w -- <pool>
+
+# Stop scrub
+sudo zpool scrub -s <pool>
+
+# Pause scrub
+sudo zpool scrub -p <pool>
+
+# Show scrubbing status
+sudo zpool status -v <pool>
+
+; as reported by 'zpool status -v'
+# Scrub only files with known errors
+sudo zpool scrub -e <pool>
+
+# Wait until scrub ends
+zpool wait -t scrub -- <pool>
+
+# Scrub data written since a date
+zpool scrub -S <date> --  <pool>
+
+# Scrub data written until a date
+zpool scrub -E <date> --  <pool>
+
+$ pool: zpool list -H -o name

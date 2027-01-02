@@ -1,0 +1,10 @@
+% pi
+
+# list mcp in pi
+pi mcp list
+
+# install pi plugins
+pi install billion-context
+
+# remove pi plugins
+pi remove billion-context

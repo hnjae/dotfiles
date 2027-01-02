@@ -49,12 +49,6 @@ systemctl --user import-environment PATH
 # show user environment
 systemctl --user show-environment
 
-# prohibit shutdown, suspend and idle
-systemd-inhibit <command>
-
-# prohibit suspend
-systemd-inhibit --what=suspend <command>
-
 # Monitor process
 systemd-cgtop
 

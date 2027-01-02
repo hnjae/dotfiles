@@ -1,4 +1,4 @@
-% agent, codex,
+% codex
 
 # run codex with devenv
 devenv shell -- codex -a on-request --sandbox workspace-write
@@ -27,32 +27,14 @@ codex --sandbox danger-full-access -a on-request
 # run codex with sandbox
 codex --sandbox workspace-write -a on-request
 
-# run codex with devenv with with READONLY
+# Run codex read-only
 codex --sandbox read-only
 
 # Run codex read-only with the spark model
 codex --sandbox read-only --model gpt-5.3-codex-spark
-
-# run opencode in YOLO Mode
-OPENCODE_PERMISSION='{"*":"allow"}' opencode
-
-# list mcp in pi
-pi mcp list
 
 # list mcp in codex
 codex mcp list
 
 # codex mcp login
 codex mcp login <exa>
-
-# list mcp in claude-code
-claude mcp list
-
-# run claude with new git worktree
-claude --worktree <name>
-
-# install pi plugins
-pi install billion-context
-
-# remove pi plugins
-pi remove billion-context

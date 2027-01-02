@@ -1,0 +1,7 @@
+% opencode
+
+# run opencode in YOLO Mode
+OPENCODE_PERMISSION='{"*":"allow"}' opencode
+
+# list auth
+opencode auth list
