@@ -56,7 +56,7 @@ $ user_unit: systemctl --user list-units --all --plain --no-legend --- --column 
 The same entry runs in two ways: `navi` passes it to `dash -c`, and the zsh widget puts it on the zsh prompt. Write what behaves the same in both:
 
 - Use POSIX sh: no arrays, `[[ ]]`, `<(...)`, `<<<`, or `pipefail`.
-- Quote every expansion and every literal that contains `?`, `*`, `[`, or `!`. dash splits an unquoted `$v` and zsh does not; zsh aborts on a glob without a match, such as an unquoted URL with `?`.
+- Quote every expansion and every literal that contains `?`, `*`, `[`, `!`, `#`, `^`, or `~`. dash splits an unquoted `$v` and zsh does not; zsh aborts on a glob without a match, such as an unquoted URL with `?`. The user's zsh sets `extendedglob`, so `nixpkgs#vim` and `.#app` are globs too. Leave `~` unquoted only where it must expand to the home directory.
 - Call only programs, not the user's aliases or shell functions; dash has neither.
 - Prefer long options where the tool has them, because the command is reread more often than it is typed.
 - In a multi-line command, never start a line with `#`, `%`, `@`, or `;`. navi reads these as sheet syntax, even inside a ```` ``` ```` block, and cuts the command there. A line starting with `$` that contains `:` does the same outside such a block.
@@ -89,11 +89,11 @@ navi exits 0 and prints no error when it drops entries, so a sheet that loads pr
    branch=main timeout 10 navi --path /abs/git.cheat --print --best-match --query 'Delete a merged branch' </dev/null
    ```
 
-   The output must be the complete command. Empty output means that the entry was dropped or that its description is too long to match; partial output means that a line was read as sheet syntax. Always include the last entry, which shows that navi parsed the whole file.
+   The output must be the complete command of that entry: compare it with the sheet, because `--best-match` can return another entry with a similar description. If it does, use a more distinctive part of the description as the query. Empty output means that the entry was dropped or that its description is too long to match; partial output means that a line was read as sheet syntax. Always include the last entry, which shows that navi parsed the whole file.
 
 2. Test each `$` line by setting `<name>__best=<filter>` instead of `<name>`. navi then runs the list command and takes the best match for the filter, so the output shows whether `--column`, `--delimiter`, and `--map` extract the right value. If the list is empty on this host, say that the line is untested.
 
-3. Pass each rendered command to `shellcheck --shell=sh -` on standard input, and to `zsh -n`. Judge each finding: a missing shebang does not matter here.
+3. Pass each rendered command to `shellcheck --shell=sh -` on standard input, and to `zsh -n`. Judge each finding: a missing shebang does not matter here. Neither tool reports an unquoted `nixpkgs#vim`, so check the quoting rule by eye.
 
 4. Run a rendered command only when it just reads. For any other command, rely on the documentation check.
 
