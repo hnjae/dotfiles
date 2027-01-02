@@ -1,0 +1,5 @@
+% fc, shell
+
+; A shell builtin: choose it with the zsh widget, since plain navi runs dash.
+# Fix the previous command in an editor
+fc

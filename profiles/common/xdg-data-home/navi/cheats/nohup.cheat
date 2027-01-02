@@ -1,0 +1,4 @@
+% nohup, shell
+
+# Run a command that survives the terminal
+nohup <command> >/dev/null 2>&1 &
