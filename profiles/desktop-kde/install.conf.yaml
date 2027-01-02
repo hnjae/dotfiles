@@ -27,3 +27,5 @@
       command: ../../lib/seed-files.sh .
     - description: Apply KDE config keys
       command: _install/apply-kde-config.sh
+    - description: Apply KDE shortcuts
+      command: _install/apply-kde-shortcuts.sh
