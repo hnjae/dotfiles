@@ -11,13 +11,6 @@ local is_normal_buf = function(bufnr)
   return false
 end
 
-local ignore_fts = {
-  -- notify = true,
-  -- noice = true,
-  -- cmp_menu = true,
-  -- cmp_docs = true,
-}
-
 local zz_enhanced = function(mode)
   local normal_bufnrs = {}
   local abnormal_bufnrs = {}
@@ -25,7 +18,7 @@ local zz_enhanced = function(mode)
     return vim.api.nvim_tabpage_list_wins(vim.fn.tabpagenr())
   end
 
-  -- 탭이 하나 있을때, 아래 같은 이슈가 발생가 종종 있음 <2024-07-19>
+  -- NOTE: 탭이 하나 있을때, 아래 같은 이슈가 발생가 종종 있음 <2024-07-19>
   -- E5108: Error executing lua [string ":lua"]:1: Invalid tabpage id: 1
   local status, winnrs = pcall(get_winnrs)
   if not status then
@@ -37,7 +30,6 @@ local zz_enhanced = function(mode)
     return
   end
 
-  -- local winnrs =
   for _, winnr in ipairs(winnrs) do
     -- not floating
     if vim.api.nvim_win_get_config(winnr).zindex then
@@ -45,11 +37,6 @@ local zz_enhanced = function(mode)
     end
 
     local bufnr = vim.api.nvim_win_get_buf(winnr)
-
-    -- if ignore_fts[vim.api.nvim_buf_get_option(bufnr, "filetype")] then
-    if ignore_fts[vim.api.nvim_get_option_value("filetype", { buf = bufnr })] then
-      goto continue
-    end
 
     if is_normal_buf(bufnr) then
       table.insert(normal_bufnrs, bufnr)

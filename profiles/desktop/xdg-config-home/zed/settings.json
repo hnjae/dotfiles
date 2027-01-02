@@ -8,6 +8,31 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "language_models": {
+    "openai_compatible": {
+      "LiteLLM": {
+        "api_url": "https://llm.hnjae.org/v1",
+        "available_models": [
+          {
+            "name": "deepseek/deepseek-v4.1-flash-1214",
+            "max_tokens": 200000,
+            "max_output_tokens": 32000,
+            "max_completion_tokens": 200000,
+            "reasoning_effort": "high",
+            "capabilities": {
+              "tools": true,
+              "images": true,
+              "parallel_tool_calls": false,
+              "prompt_cache_key": false,
+              "chat_completions": true,
+              "interleaved_reasoning": false,
+              "max_tokens_parameter": false
+            }
+          }
+        ]
+      }
+    }
+  },
   "proxy": "",
   "auto_update": false,
   "telemetry": {
@@ -40,9 +65,10 @@
   "ui_font_family": "system-ui",
   "agent": {
     "default_model": {
+      "effort": "high",
       "enable_thinking": true,
-      "provider": "litellm",
-      "model": "deepseek-v4.1-flash-1214"
+      "provider": "LiteLLM",
+      "model": "deepseek/deepseek-v4.1-flash-1214"
     },
   },
   "ui_font_size": 16,
