@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2022-2027 KIM Hyunjae
+
+# Open a navi cheatsheet in nvim.
+#
+# Usage: navi-edit [<sheet> | <search term>...]
+#
+# <sheet> is a file name without `.cheat`, in any folder (`zfs`), or a path
+# below the cheats directory (`nix/flake`). Any other argument searches the
+# contents of all sheets and opens the chosen line.
+
+set -euo pipefail
+
+cheats_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/navi/cheats"
+
+pick() {
+    fzf --select-1 --exit-0 --delimiter=$'\t' \
+        --preview='bat --language=yaml --color=always --italic-text=always --paging=never --decorations=never -- {-1}' \
+        "$@"
+}
+
+if [[ $# -eq 1 && $1 == */* && -f "$cheats_dir/$1.cheat" ]]; then
+    exec nvim -- "$cheats_dir/$1.cheat"
+fi
+
+# Symbolic links are listed only for the name lookup: searching their contents
+# would show every line of the target twice.
+if [[ $# -eq 1 ]]; then
+    named=()
+    while IFS= read -r -d '' file; do
+        [[ ${file##*/} == "$1.cheat" ]] && named+=("$file")
+    done < <(find "$cheats_dir/" -name '*.cheat' \( -type f -o -type l \) -print0)
+
+    if ((${#named[@]} > 0)); then
+        selected="$(
+            for file in "${named[@]}"; do
+                printf '%s\t%s\n' "${file#"$cheats_dir/"}" "$file"
+            done | sort | pick --with-nth=1
+        )" || exit
+        exec nvim -- "${selected##*$'\t'}"
+    fi
+fi
+
+selected="$(
+    find "$cheats_dir/" -name '*.cheat' -type f -exec awk -v root="$cheats_dir/" '
+        BEGIN { OFS = "\t" }
+        FNR == 1 {
+            rel = substr(FILENAME, length(root) + 1)
+            sub(/[.]cheat$/, "", rel)
+        }
+        /^[[:space:]]*($|[$])/ { next }
+        {
+            line = $0
+            gsub(/\t/, " ", line)
+            print rel, FNR, line, FILENAME
+        }
+    ' {} + | pick --query="$*" --with-nth=1,2,3
+)" || exit
+
+IFS=$'\t' read -r _ line _ file <<<"$selected"
+exec nvim "+$line" -- "$file"

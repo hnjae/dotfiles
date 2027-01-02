@@ -9,8 +9,6 @@ local initfile="${0:A:h}/_navi.zsh"
 local sigfile="${initfile}.sig"
 local sig="${commands[navi]:A}"
 
-autoload -Uz navi-edit __navi_select_enhanced
-
 alias -- ne="navi-edit"
 
 # Cache invalidation policy:
