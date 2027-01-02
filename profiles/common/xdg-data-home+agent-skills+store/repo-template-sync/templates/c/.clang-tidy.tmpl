@@ -1,0 +1,35 @@
+---
+# Deny list: every check of these groups is on unless removed below. The strictness is intended: agents write most of the code, so tighter lint costs little.
+Checks:
+  - -*
+  - clang-diagnostic-*
+  - clang-analyzer-*
+  - bugprone-*
+  - concurrency-*
+  - misc-*
+  - performance-*
+  - portability-*
+  - readability-*
+  # The rest of cppcoreguidelines and modernize assumes C++.
+  - cppcoreguidelines-init-variables
+
+  # Rejects every memcpy and fprintf in C, asking for Annex K functions that glibc lacks.
+  - -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+  # Adjacent parameters of one type (x, y, width, height) are normal, and there is no local fix.
+  - -bugprone-easily-swappable-parameters
+  # Recursion is a legitimate technique.
+  - -misc-no-recursion
+  # Every supported compiler has it.
+  - -portability-avoid-pragma-once
+  # Short names such as i, x, and fd are idiomatic.
+  - -readability-identifier-length
+WarningsAsErrors: '*'
+FormatStyle: none
+CheckOptions:
+  # free(rows) with a char **rows is normal C.
+  bugprone-multi-level-implicit-pointer-conversion.EnableInC: false
+  # Feature-test macros have reserved names by design.
+  bugprone-reserved-identifier.AllowedIdentifiers: '_GNU_SOURCE;_DEFAULT_SOURCE;_POSIX_C_SOURCE;_XOPEN_SOURCE;_FILE_OFFSET_BITS'
+  # `if (pointer)` and `if (flags & MASK)` are idiomatic.
+  readability-implicit-bool-conversion.AllowPointerConditions: true
+  readability-implicit-bool-conversion.AllowIntegerConditions: true

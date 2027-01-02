@@ -18,6 +18,22 @@ pkgs.mkShellNoCC {
     # The linker rustc calls; mkShellNoCC leaves it out.
     stdenv.cc
     # <<< rust
+    # >>> c
+    clang-tools
+    # The compiler whose headers clang-tidy reads; mkShellNoCC leaves it out.
+    stdenv.cc
+    # <<< c
+    # >>> cpp
+    clang-tools
+    # The compiler whose headers clang-tidy reads; mkShellNoCC leaves it out.
+    stdenv.cc
+    # <<< cpp
+    # >>> qt
+    clazy
+    # <<< qt
+    # >>> cmake
+    cmake-format
+    # <<< cmake
     cocogitto
     deadnix
     git
@@ -31,6 +47,10 @@ pkgs.mkShellNoCC {
     nixf-diagnose
     nixfmt
     prek
+    # >>> qt
+    # qmlformat and qmllint
+    qt6.qtdeclarative
+    # <<< qt
     # >>> reuse
     reuse
     # <<< reuse

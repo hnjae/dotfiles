@@ -62,3 +62,35 @@ indent_size = 2
 [{*.go,go.mod,go.work}]
 indent_style = tab
 # <<< go
+# >>> c
+
+[*.{c,h}]
+indent_size = 8
+indent_style = tab
+
+[.clang-{format,tidy}]
+indent_size = 2
+indent_style = space
+# <<< c
+# >>> cpp
+
+[*.{c,cc,cpp,cxx,h,hh,hpp,hxx}]
+indent_size = 4
+indent_style = space
+
+[.clang-{format,tidy}]
+indent_size = 2
+indent_style = space
+# <<< cpp
+# >>> qt
+
+[*.qml]
+indent_size = 4
+indent_style = space
+# <<< qt
+# >>> cmake
+
+[{CMakeLists.txt,*.cmake,*.cmake.in}]
+indent_size = 4
+indent_style = space
+# <<< cmake

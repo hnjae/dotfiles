@@ -23,6 +23,10 @@ REUSE licensing (`REUSE.toml`, SPDX headers, license texts) is out of scope: fol
 | `lua` | module `lua` | `stylua.toml` |
 | `rust` | module `rust` | `clippy.toml`, `rustfmt.toml` |
 | `go` | module `go` | `.golangci.toml` |
+| `c` | module `c` | `.clang-format`, `.clang-tidy` |
+| `cpp` | module `cpp` | `.clang-format`, `.clang-tidy` |
+| `qt` | module `qt` | `.qmllint.ini` |
+| `cmake` | module `cmake` | `.cmake-format.yaml` |
 
 Shared files carry every module's settings. A block wrapped in `# >>> <tag>` and `# <<< <tag>` lines (marker alone on its line, no nesting) belongs to that tag. To render, keep a block's content when its tag is enabled, drop the block when it is not, delete every marker line, and copy the rest verbatim. Tags are the module names plus `reuse` and the env (`shell-nix`, `flake`, or `devenv`). Template files hold no license header, so rendered files get none.
 
@@ -38,7 +42,13 @@ Enable a module when `git ls-files` shows a matching tracked file. Ignore the mo
 | `lua` | `*.lua` |
 | `rust` | `*.rs` |
 | `go` | `*.go` |
+| `c` | `*.c *.h`, and no file that triggers `cpp` |
+| `cpp` | `*.cc *.cpp *.cxx *.hh *.hpp *.hxx` |
+| `qt` | `*.qml`, or `find_package(Qt` in a CMake file; on top of `cpp` |
+| `cmake` | `CMakeLists.txt *.cmake *.cmake.in` |
 | `reuse` | `REUSE.toml`, `.reuse/dep5`, or `LICENSES/` |
+
+`c` and `cpp` never apply together. One C++ file puts the whole repository on `cpp`, its `.c` files included, because a `.h` file does not say which language it belongs to.
 
 Everything else is core and always on, including taplo. The environment is `devenv` when the repository has `devenv.nix` or `devenv.yaml`, even alongside `flake.nix`, because devenv then owns the dev shell. Otherwise it is `flake` when the repository has `flake.nix`, then `shell-nix` when it has `shell.nix`; if it has none of these, ask.
 
@@ -165,6 +175,36 @@ undocumented_unsafe_blocks = "warn"
 - `clippy.toml`, `rustfmt.toml`, and the clippy hook belong at the repository root; clippy and rustfmt find the config in a parent directory of a nested crate. The hook assumes a root `Cargo.toml` (one crate or a workspace). A repository whose crates sit in subdirectories without a root workspace runs the same `cargo clippy` command in each crate from its own hook or `lint` step instead; that replacement is not a difference.
 - The `edition` in `rustfmt.toml` must equal the one in `Cargo.toml`; a repository on an older edition keeps its own value.
 
+## C and C++ lint contract
+
+clang-tidy and clazy need the compilation database, whose location and build step differ per repository, so the template ships no hook for them. `lint` must run them itself:
+
+- The strictness is intended, as in `ruff.toml`: `.clang-tidy` turns on whole groups and removes single checks with a reason. A check the repository turns off without a comment saying why, or an allow list in place of the groups, is a difference.
+- clang-tidy reports only the compiler warnings that the build turns on, so the build file passes `-Wall -Wextra -Wpedantic -Wconversion -Wshadow` to the repository's own targets. A missing flag is a difference. `-Werror` in the build file is one too: it stops the build in the middle of an edit, and `WarningsAsErrors` already fails `lint`.
+- `c` and `cpp`: `clang-tidy -p <build dir>` over every tracked source file, after the step that writes `compile_commands.json`. A missing run is a difference.
+- clang-tidy hides findings in headers unless `HeaderFilterRegex` matches them. The template leaves it out because it depends on the directory layout: a repository without it is a difference, and its value is local customization.
+- `qt` with C++ sources: `clazy-standalone -p <build dir> --checks="$CLAZY_CHECKS" --extra-arg=-Werror` over the same files, with `--header-filter` for the repository's headers and `--ignore-dirs=/nix/store/`, because `ifndef-define-typo` otherwise fails on GCC's and Qt's own headers. Without `-Werror`, clazy reports findings and still exits 0. Set `CLAZY_CHECKS` in the dev shell to this value, which turns on every check except the ones listed below it; any other deviation without a comment saying why is a difference:
+
+```text
+level2,no-function-args-by-ref,no-function-args-by-value,no-returning-void-expression,no-rule-of-three,no-virtual-call-ctor,container-inside-loop,detaching-member,heap-allocated-small-trivial-type,ifndef-define-typo,isempty-vs-count,jni-signatures,qbytearray-conversion-to-c-style,qhash-with-char-pointer-key,qproperty-type-mismatch,qstring-varargs,qt-keyword-emit,qt-keywords,qvariant-template-instantiation,raw-environment-function,sanitize-inline-keyword,signal-with-return-value,thread-with-slots,tr-non-literal,unexpected-flag-enumerator-value,use-arrow-operator-instead-of-data,use-chrono-in-qtimer,used-qunused-variable
+```
+
+| Left out | Reason |
+| --- | --- |
+| `assert-with-side-effects` | clang-tidy has it: `bugprone-assert-side-effect` |
+| `returning-void-expression` | clang-tidy has it: `readability-avoid-return-with-void-value` |
+| `virtual-call-ctor` | clang-tidy has it: the `VirtualCall` check of `clang-analyzer-*` |
+| `rule-of-three` | clang-tidy has it: `cppcoreguidelines-special-member-functions` |
+| `qrequiredresult-candidates` | clang-tidy has it: `modernize-use-nodiscard` |
+| `reserve-candidates` | false positives on containers already reserved; clang-tidy has `performance-inefficient-vector-operation` |
+| `function-args-by-ref`, `function-args-by-value` | flag small Qt value types and virtual override signatures; clang-tidy has `performance-unnecessary-value-param` |
+| `unneeded-cast`, `unused-result-check` | too many false positives |
+| `qt6-*` | only for porting from Qt 5 |
+
+- `qt` with QML files: `qmllint` with the repository's import paths, or the `<target>_qmllint` target that `qt_add_qml_module` creates.
+- nixpkgs wraps `clang-tidy` to find the standard library headers, but not `clazy-standalone`, which fails with `'string' file not found` (seen with clazy 1.15 on 2027-01-02). Put the include directories of the compiler and libc in `CPLUS_INCLUDE_PATH` in the dev shell.
+- A Qt that the repository already supplies meets the `qt6.qtdeclarative` entry when it provides `qmlformat` and `qmllint`; do not add a second Qt beside it.
+
 ## Lua formatter
 
 Keep `stylua`; do not replace it with `luafmt` (`emmylua-formatter`). Measured with luafmt 0.25.1 on 2027-01-02: it can split `require("x"):new():open()` between `require` and `("x")`, which Lua 5.1 and LuaJIT reject as ambiguous syntax, and some files change again on a second pass, which fails the `treefmt` hook. Reconsider only with a newer release that formats such a chain, longer than the line width, into code `luajit -bl` accepts, and that leaves every file unchanged on the second pass.
@@ -217,7 +257,7 @@ A difference the user has declined will come up again on the next run: that is e
 
 Run each check and report its result. A check that failed to start does not count as passing; when one cannot run, say which and why.
 
-1. In a `flake` repository, check the dev shell: `git add` new files (flakes ignore untracked ones), then run `nix develop --command sh -c 'for c in <executables>; do command -v "$c" >/dev/null || echo "missing: $c"; done'` with the executable of every package in the rendered list (`cocogitto` provides `cog`, `clippy` provides `cargo-clippy`, `gotools` provides `goimports`, `stdenv.cc` provides `cc`). It must print nothing. In a `devenv` repository, run the same loop with `devenv shell -- sh -c '...'`.
+1. In a `flake` repository, check the dev shell: `git add` new files (flakes ignore untracked ones), then run `nix develop --command sh -c 'for c in <executables>; do command -v "$c" >/dev/null || echo "missing: $c"; done'` with the executable of every package in the rendered list (`cocogitto` provides `cog`, `clippy` provides `cargo-clippy`, `gotools` provides `goimports`, `stdenv.cc` provides `cc`, `clang-tools` provides `clang-format` and `clang-tidy`, `clazy` provides `clazy-standalone`, `cmake-format` also provides `cmake-lint`, `qt6.qtdeclarative` provides `qmlformat` and `qmllint`). It must print nothing. In a `devenv` repository, run the same loop with `devenv shell -- sh -c '...'`.
 2. Run `prek validate-config prek.toml`, `prek run --all-files`, and `prek run --all-files --hook-stage manual`, inside `nix develop` for a flake repository and `devenv shell` for a devenv repository. Report failures that existing repository content causes (for example formatting the new treefmt config would change) instead of fixing unrelated files.
 3. Repeat Sync steps 1–4. Only the differences the user declined may remain.
 

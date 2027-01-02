@@ -53,3 +53,10 @@ extend-ignore-re = [
 extend-ignore-re = [
   "-ot",
 ]
+
+# `clang-analyzer-optin` is a clang-tidy check name.
+[type.repo-template]
+extend-glob = [".clang-tidy.tmpl", "typos.toml.tmpl"]
+
+[type.repo-template.extend-words]
+optin = "optin"

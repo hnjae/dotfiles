@@ -1,0 +1,54 @@
+---
+# Deny list: every check of these groups is on unless removed below. The strictness is intended: agents write most of the code, so tighter lint costs little.
+Checks:
+  - -*
+  - clang-diagnostic-*
+  - clang-analyzer-*
+  - bugprone-*
+  - concurrency-*
+  - cppcoreguidelines-*
+  - misc-*
+  - modernize-*
+  - performance-*
+  - portability-*
+  - readability-*
+
+  # Rejects every memcpy and fprintf in C, asking for Annex K functions that glibc lacks.
+  - -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+  # Adjacent parameters of one type (x, y, width, height) are normal, and there is no local fix.
+  - -bugprone-easily-swappable-parameters
+  # Recursion is a legitimate technique.
+  - -misc-no-recursion
+  # Every supported compiler has it.
+  - -portability-avoid-pragma-once
+  # Short names such as i, x, and fd are idiomatic.
+  - -readability-identifier-length
+  # Flags an enum used as a bit set.
+  - -clang-analyzer-optin.core.EnumCastOutOfRange
+  # These two need the GSL library (gsl::owner, gsl::at).
+  - -cppcoreguidelines-owning-memory
+  - -cppcoreguidelines-pro-bounds-constant-array-index
+  # Pure style, and it would rewrite every function signature.
+  - -modernize-use-trailing-return-type
+  # The size of an enum rarely matters, and a fixed base type adds noise to each one.
+  - -performance-enum-size
+
+  # Second names of checks that stay on, so that a NOLINT needs one name.
+  - -bugprone-narrowing-conversions # cppcoreguidelines-narrowing-conversions
+  - -cppcoreguidelines-avoid-c-arrays # modernize-avoid-c-arrays
+  - -cppcoreguidelines-avoid-magic-numbers # readability-magic-numbers
+  - -cppcoreguidelines-c-copy-assignment-signature # misc-unconventional-assign-operator
+  - -cppcoreguidelines-explicit-virtual-functions # modernize-use-override
+  - -cppcoreguidelines-macro-to-enum # modernize-macro-to-enum
+  - -cppcoreguidelines-noexcept-destructor # performance-noexcept-destructor
+  - -cppcoreguidelines-noexcept-move-operations # performance-noexcept-move-constructor
+  - -cppcoreguidelines-noexcept-swap # performance-noexcept-swap
+  - -cppcoreguidelines-non-private-member-variables-in-classes # misc-non-private-member-variables-in-classes
+  - -cppcoreguidelines-use-default-member-init # modernize-use-default-member-init
+WarningsAsErrors: '*'
+FormatStyle: none
+CheckOptions:
+  # A struct whose members are all public is plain data.
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+  # `if (pointer)` is idiomatic.
+  readability-implicit-bool-conversion.AllowPointerConditions: true

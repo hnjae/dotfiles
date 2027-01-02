@@ -1,0 +1,11 @@
+---
+format:
+  line_width: 100
+  use_tabchars: False
+  tab_size: 4 # DOCS: How many spaces to tab for indent
+markup:
+  first_comment_is_literal: True
+lint:
+  disabled_codes:
+    - C0103 # invalid-name: rejects lower-case directory variables, which are the convention here
+    - C0301 # line-too-long: cmake-format wraps what can be wrapped

@@ -10,3 +10,12 @@ CPY = "CPY"
 
 [files]
 ignore-dot = false
+# >>> cpp
+
+[type.clang-tidy]
+extend-glob = [".clang-tidy"]
+
+[type.clang-tidy.extend-words]
+# Part of the check name clang-analyzer-optin.
+optin = "optin"
+# <<< cpp

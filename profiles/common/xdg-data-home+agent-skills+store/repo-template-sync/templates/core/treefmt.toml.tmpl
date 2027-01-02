@@ -129,3 +129,40 @@ options = ["-extra", "-w"]
 includes = ["*.go"]
 priority = 20
 # <<< go
+# >>> c
+
+[formatter.clang-format]
+command = "clang-format"
+options = ["-i", "--style=file"]
+includes = ["*.c", "*.h"]
+# <<< c
+# >>> cpp
+
+[formatter.clang-format]
+command = "clang-format"
+options = ["-i", "--style=file"]
+includes = [
+  "*.c",
+  "*.cc",
+  "*.cpp",
+  "*.cxx",
+  "*.h",
+  "*.hh",
+  "*.hpp",
+  "*.hxx",
+]
+# <<< cpp
+# >>> qt
+
+[formatter.qmlformat]
+command = "qmlformat"
+options = ["-i"]
+includes = ["*.qml"]
+# <<< qt
+# >>> cmake
+
+[formatter.cmake-format]
+command = "cmake-format"
+options = ["--in-place"]
+includes = ["*.cmake", "*.cmake.in", "CMakeLists.txt", "*/CMakeLists.txt"]
+# <<< cmake
