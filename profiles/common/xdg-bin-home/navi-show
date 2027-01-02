@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2027 KIM Hyunjae
+
+# Print the examples of a navi cheatsheet, in the manner of tldr.
+#
+# Usage: navi-show <command> [<word>...]
+#
+# The sheet is the first of these that exists, in any folder and in any case:
+#   1. the sheet named after as many leading arguments as possible, joined with
+#      `-` (`git stash drop` finds git-stash.cheat, `git rebase` finds git.cheat)
+#   2. the sheets that have <command> as a tag (`pvcreate` finds lvm.cheat)
+# Only entries that contain every remaining argument are printed.
+#
+# A `;` note is printed when it stands directly above a description.
+
+set -euo pipefail
+
+cheats_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/navi/cheats"
+
+if (($# == 0)); then
+    echo "Usage: ${0##*/} <command> [<word>...]" >&2
+    exit 2
+fi
+
+mapfile -d '' -t sheets < <(find "$cheats_dir/" -name '*.cheat' -type f -print0 | sort -z)
+found=()
+
+find_by_name() {
+    local sheet base
+    for sheet in "${sheets[@]}"; do
+        base="${sheet##*/}"
+        [[ ${base,,} == "${1,,}.cheat" ]] && found+=("$sheet")
+    done
+    ((${#found[@]} > 0))
+}
+
+find_by_tag() {
+    mapfile -d '' -t found < <(
+        awk -v tag="${1,,}" '
+            /^%/ {
+                n = split(tolower(substr($0, 2)), tags, ",")
+                for (i = 1; i <= n; i++) {
+                    gsub(/^[[:space:]]+|[[:space:]]+$/, "", tags[i])
+                    if (tags[i] == tag) { printf "%s%c", FILENAME, 0; nextfile }
+                }
+            }
+        ' "${sheets[@]}"
+    )
+    ((${#found[@]} > 0))
+}
+
+for ((used = $#; used > 0; used--)); do
+    find_by_name "$(IFS=- && echo "${*:1:used}")" && break
+done
+if ((used == 0)); then
+    used=1
+    if ! find_by_tag "$1"; then
+        echo "${0##*/}: no cheatsheet for '$*'" >&2
+        exit 1
+    fi
+fi
+words=("${@:used+1}")
+
+color=0
+[[ -t 1 && -z ${NO_COLOR:-} ]] && color=1
+
+# ENVIRON keeps backslashes that `awk -v` would interpret.
+WORDS="$(printf '%s\n' "${words[@]}")" awk -v root="$cheats_dir/" -v color="$color" '
+    function paint(code, text) {
+        return color ? "\033[" code "m" text "\033[0m" : text
+    }
+    function paint_variables(text,    out) {
+        out = ""
+        while (match(text, /<[[:alnum:]_][[:alnum:]_-]*>/)) {
+            out = out paint("32", substr(text, 1, RSTART - 1)) paint("36", substr(text, RSTART, RLENGTH))
+            text = substr(text, RSTART + RLENGTH)
+        }
+        return out paint("32", text)
+    }
+    function flush_entry(    i, n, lines, haystack) {
+        sub(/\n+$/, "", command)
+        if (description != "" && command != "") {
+            haystack = tolower(description "\n" command)
+            for (i = 1; i <= word_count; i++)
+                if (words[i] != "" && !index(haystack, words[i])) break
+            if (i > word_count) {
+                if (!titled) {
+                    printf "%s%s\n", printed ? "\n" : "", paint("1", title)
+                    titled = 1
+                }
+                printf "\n%s\n", description ~ /^\[!\]/ ? paint("1;31", description) : description
+                n = split(entry_notes, lines, "\n")
+                for (i = 1; i < n; i++) print paint("2", "; " lines[i])
+                n = split(command, lines, "\n")
+                for (i = 1; i <= n; i++) print "    " paint_variables(lines[i])
+                printed++
+            }
+        }
+        description = command = entry_notes = ""
+    }
+    BEGIN { word_count = split(tolower(ENVIRON["WORDS"]), words, "\n") }
+    FNR == 1 {
+        flush_entry()
+        title = substr(FILENAME, length(root) + 1)
+        sub(/[.]cheat$/, "", title)
+        titled = in_variable = fenced = 0
+        notes = ""
+    }
+    # A suggestion list may continue over several lines.
+    in_variable { in_variable = /\\$/; next }
+    /^```/ { fenced = !fenced; next }
+    /^;/ {
+        line = $0
+        sub(/^;[[:space:]]*/, "", line)
+        # A ruler ends a section heading, which is not a note on the entry.
+        notes = line ~ /[^#;[:space:]]/ ? notes line "\n" : ""
+        next
+    }
+    /^$/ { notes = ""; if (command != "") command = command "\n"; next }
+    /^[%@]/ { flush_entry(); notes = ""; next }
+    /^#/ {
+        flush_entry()
+        description = $0
+        sub(/^#[[:space:]]*/, "", description)
+        entry_notes = notes
+        notes = ""
+        next
+    }
+    /^\$/ && /:/ && !fenced { flush_entry(); in_variable = /\\$/; next }
+    { command = command (command == "" ? "" : "\n") $0 }
+    END { flush_entry(); exit !printed }
+' "${found[@]}" || {
+    status=$?
+    # Any other status is a failure of awk or a reader that closed the pipe.
+    ((status != 1)) || echo "${0##*/}: no entry matches '$*'" >&2
+    exit "$status"
+}
