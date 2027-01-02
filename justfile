@@ -27,10 +27,11 @@ lint:
     prek run --config prek.toml --all-files
     prek run --config prek.toml --all-files --hook-stage manual
 
-# Check that every file of modules/ has a valid place.
+# Check that every file of modules/ has a valid place and every submodule a URL.
 [group('ci')]
 layout-check:
     ./dots check
+    git submodule status >/dev/null
 
 # Show how this home directory differs from the repository.
 status:
