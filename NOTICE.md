@@ -18,7 +18,6 @@ MIT and Apache-2.0 material is included under AGPL-3.0-or-later, which those lic
 | `profiles/common/xdg-config-home/maki/lua/plugins/skill/` | tontinton/maki | MIT | `profiles/common/xdg-config-home/maki/lua/plugins/skill/NOTICE.md` |
 | `profiles/common/xdg-config-home/nvim/syntax/asciidoctor.vim` | vim-asciidoctor | MIT | file header |
 | `all` alias in `profiles/desktop/xdg-config-home/git/config` | simnalamburt/.dotfiles | MIT | comment in the file |
-| `profiles/common/xdg-config-home/nvim/syntax/navi.vim` | Vim `syntax/sh.vim` | Vim License, kept | file header, `LICENSES/Vim.txt` |
 | `20-no-embedded.conf` in `profiles/desktop-kde/` and `profiles/desktop-linux/` | ArchWiki | GFDL-1.3-only, kept | `20-no-embedded.conf.license` next to each file, `LICENSES/GFDL-1.3-only.txt` |
 
 Note on the kept `20-no-embedded.conf` row:
