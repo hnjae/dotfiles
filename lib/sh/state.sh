@@ -27,13 +27,17 @@ hash_file() {
     hash_stdin <"$1"
 }
 
-# Hash every file below a directory in a stable order. Prints nothing when the
+# Hash every file below a directory in a stable order, following a symlink
+# given as the directory itself. Extra arguments are passed to find as
+# predicates, so callers can skip build products. Prints nothing when the
 # directory is missing.
 hash_tree() {
     if [ ! -d "$1" ]; then
         return 0
     fi
-    find "$1" -type f -print0 |
+    _dir=$1
+    shift
+    find -H "$_dir" -type f "$@" -print0 |
         LC_ALL=C sort -z |
         xargs -0 -r cat |
         hash_stdin
