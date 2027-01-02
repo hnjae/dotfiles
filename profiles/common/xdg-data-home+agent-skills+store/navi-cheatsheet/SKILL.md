@@ -69,6 +69,7 @@ The same entry runs in two ways: `navi` passes it to `dash -c`, and the zsh widg
 ## Variables
 
 - Name variables in lowercase `snake_case` after what they hold: `<branch>`, `<container_id>`. navi takes the value from an environment variable of the same name without asking, so `<HOME>` or `<EDITOR>` never prompts.
+- Replace values left over from an example with variables: a package, file, host, device, address, or size that changes from run to run (`pi install billion-context` becomes `pi install "<package>"`). Do the same with a bare placeholder (`/dev/sdX`, `TOKEN_ID`) and with a shell variable that the user does not export (`"${VG_NAME}"`), which would run as an empty string. Keep a literal only when the entry is about that value, such as a tuned encoder setting or the one remote machine the user has; the description should then name it. To decide, ask whether the user would run exactly this command again.
 - navi pastes the value in as text. Quote the variable (`"<path>"`) when a value can contain spaces or shell characters. Leave it unquoted when the user should be able to type `~`, a glob, or several words.
 - Any `<word>` is a variable, including a redirection without spaces. Write `< in > out`, not `<in>out`. navi has no working escape for it. For a Nix lookup path, write `<nixpkgs/.>` instead of `<nixpkgs>`: it means the same, and navi does not match it.
 
@@ -111,6 +112,7 @@ Look for, in this order:
 3. commands that behave differently in dash and zsh, and unquoted values;
 4. entries the user will not find: a description over 45 characters, or one that names the flag instead of the task;
 5. entries that do not earn their place: trivial, duplicated, or obsolete;
-6. missing or unneeded suggestions, and layout.
+6. example values left in place of variables. Read each command for them, because no check reports these: the command is valid and runs on the wrong target. If you cannot tell whether a literal is intended, list it as a question;
+7. missing or unneeded suggestions, and layout.
 
 For each finding give `file:line`, what goes wrong for the user, and the replacement text. Then list what you could not test. If nothing is wrong, say so instead of filling the list with matters of taste.
