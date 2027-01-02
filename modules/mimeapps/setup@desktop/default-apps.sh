@@ -5,6 +5,13 @@
 
 set -eu
 
+for tool in handlr xdg-settings; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "ERR: $tool is required to set the default applications" >&2
+        exit 1
+    fi
+done
+
 BROWSER="com.brave.Browser.desktop"
 # BROWSER="firefox.desktop"
 VIDEO_PLAYER="mpv.desktop"
