@@ -1,0 +1,1 @@
+../configure_removed_associations.py

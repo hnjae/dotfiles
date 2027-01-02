@@ -1,0 +1,2 @@
+default_paths = ["config/opencode/opencode.jsonc"]
+link_dirs = ["config/opencode/agents", "config/opencode/plugins/*"]

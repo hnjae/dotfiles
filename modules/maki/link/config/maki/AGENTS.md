@@ -1,0 +1,1 @@
+../../../../agents/link/home/.agents/AGENTS.md

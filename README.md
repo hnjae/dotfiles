@@ -3,17 +3,22 @@ date: 2026-03-22T20:44:34+0900
 lastmod: 2026-12-31T16:52:15+0900
 ---
 
-> [!NOTE]
-> `dotbot` 의 한계로 [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/)에서 정의한 XDG 경로의 기본값만을 사용한다. 예로 환경변수 `$XDG_CONFIG_HOME`를 조작해도 dotfiles에서는 대응하지 않는다.
-
 ## Prerequisite
 
 - `git`
-- `python3`
+- `python3` 3.11+
 
-## Naming Convention
+## 구조
 
-[AGENTS](./AGENTS.md) 문서 참고
+설정은 `modules/<module>/` 에 모듈별로 둔다. 디렉토리 규칙은 [AGENTS](./AGENTS.md) 문서 참고.
+
+- `./install.sh`: submodule 을 받고, 링크를 만들고, 각 모듈의 `setup` 을 실행한다.
+- `./dots status`: 저장소와 홈 디렉토리의 차이를 보여준다.
+- `./dots check`: 저장소의 배치가 규칙에 맞는지 검사한다.
+
+링크가 아닌 파일이 링크 자리에 있으면 지우지 않고 오류로 알린다. 내용을 비교해 옮긴 뒤 그 파일을 지우고 다시 실행한다.
+
+XDG 환경변수가 기본값과 달라도 그 경로에 설치한다. 단, `cc-safety-net` 의 정책은 기본 경로의 인증 파일만 보호하므로, `XDG_*_HOME` 이 기본값과 다르면 설치를 중단한다.
 
 ## Install
 
@@ -57,7 +62,7 @@ plugin 으로 받은 skill 은 `hnjae:git-commit` 처럼 plugin 이름이 앞에
 
 1. `sudo tailscale up`
 
-1. `install.sh` 실행.
+1. `hosts.toml` 에 hostname 과 태그를 추가한 뒤 `install.sh` 실행. 없는 hostname 이면 태그 없는 설정만 설치한다.
 
 1. IME 설정
 

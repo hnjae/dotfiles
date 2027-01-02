@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "hnjae",
-      "source": "./profiles/common/xdg-data-home+agent-skills+store",
+      "source": "./modules/agent-skills/link/data/agent-skills/store",
       "description": "Commit, pull request, and documentation skills",
       "skills": [
         "./vcs/git-commit",

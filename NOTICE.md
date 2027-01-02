@@ -6,18 +6,18 @@ MIT and Apache-2.0 material is included under AGPL-3.0-or-later, which those lic
 
 | Material | Upstream | License | Notice |
 | ------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------- | --------------------------------------------------------- |
-| `profiles/common/home+.codex/BASE_INSTRUCTIONS.md` | OpenAI Codex | Apache-2.0 | `profiles/common/home+.codex/NOTICE.md` |
-| LazyVim excerpts in `profiles/common/xdg-config-home/nvim/` | LazyVim | Apache-2.0 | `profiles/common/xdg-config-home/nvim/NOTICE.md` |
-| `profiles/common/xdg-config-home/nvim/lua/plugins/lang/_.overseer.lua` | overseer.nvim | MIT | `profiles/common/xdg-config-home/nvim/NOTICE.md` |
-| `profiles/common/xdg-config-home/nvim/snippets/` | friendly-snippets | MIT | `profiles/common/xdg-config-home/nvim/snippets/NOTICE.md` |
-| `profiles/common/xdg-data-home+agent-skills+store/vcs/git-commit/` | github/awesome-copilot | MIT | `profiles/common/xdg-data-home+agent-skills+store/vcs/git-commit/NOTICE.md` |
-| `profiles/common/xdg-data-home+agent-skills+store/herdr-core/` | herdrdev/herdr-core | Apache-2.0 | `profiles/common/xdg-data-home+agent-skills+store/herdr-core/SKILL.md.license` |
-| `profiles/common/xdg-config-home/zsh/modules/{compinit,direnv,fzf,utilities,zoxide}/` | Zim modules, zim-zoxide | MIT | `NOTICE.md` in each directory |
-| `profiles/common/home+.dsh/plugins/direnv/` | madsoftwaredev/opencode-plugins | MIT | `profiles/common/home+.dsh/plugins/direnv/NOTICE.md` |
-| `profiles/common/xdg-config-home+opencode/plugins/direnv/` | madsoftwaredev/opencode-plugins | MIT | `profiles/common/xdg-config-home+opencode/plugins/direnv/NOTICE.md` |
-| `profiles/common/xdg-config-home/maki/lua/plugins/skill/` | tontinton/maki | MIT | `profiles/common/xdg-config-home/maki/lua/plugins/skill/NOTICE.md` |
-| `profiles/common/xdg-config-home/nvim/syntax/asciidoctor.vim` | vim-asciidoctor | MIT | file header |
-| `all` alias in `profiles/desktop/xdg-config-home/git/config` | simnalamburt/.dotfiles | MIT | comment in the file |
+| `modules/codex/link/home/.codex/BASE_INSTRUCTIONS.md` | OpenAI Codex | Apache-2.0 | `modules/codex/NOTICE.md` |
+| LazyVim excerpts in `modules/nvim/link/config/nvim/` | LazyVim | Apache-2.0 | `modules/nvim/NOTICE.md` |
+| `modules/nvim/link/config/nvim/lua/plugins/lang/_.overseer.lua` | overseer.nvim | MIT | `modules/nvim/NOTICE.md` |
+| `modules/nvim/link/config/nvim/snippets/` | friendly-snippets | MIT | `modules/nvim/link/config/nvim/snippets/NOTICE.md` |
+| `modules/agent-skills/link/data/agent-skills/store/vcs/git-commit/` | github/awesome-copilot | MIT | `modules/agent-skills/link/data/agent-skills/store/vcs/git-commit/NOTICE.md` |
+| `modules/agent-skills/link/data/agent-skills/store/herdr-core/` | herdrdev/herdr-core | Apache-2.0 | `modules/agent-skills/link/data/agent-skills/store/herdr-core/SKILL.md.license` |
+| `modules/zsh/link/config/zsh/modules/{compinit,direnv,fzf,utilities,zoxide}/` | Zim modules, zim-zoxide | MIT | `NOTICE.md` in each directory |
+| `modules/dsh/link/home/.dsh/plugins/direnv/` | madsoftwaredev/opencode-plugins | MIT | `modules/dsh/link/home/.dsh/plugins/direnv/NOTICE.md` |
+| `modules/opencode/link/config/opencode/plugins/direnv/` | madsoftwaredev/opencode-plugins | MIT | `modules/opencode/link/config/opencode/plugins/direnv/NOTICE.md` |
+| `modules/maki/link/config/maki/lua/plugins/skill/` | tontinton/maki | MIT | `modules/maki/link/config/maki/lua/plugins/skill/NOTICE.md` |
+| `modules/nvim/link/config/nvim/syntax/asciidoctor.vim` | vim-asciidoctor | MIT | file header |
+| `all` alias in `modules/git/link/config/git/config` | simnalamburt/.dotfiles | MIT | comment in the file |
 | `20-no-embedded.conf` in `profiles/desktop-kde/` and `profiles/desktop-linux/` | ArchWiki | GFDL-1.3-only, kept | `20-no-embedded.conf.license` next to each file, `LICENSES/GFDL-1.3-only.txt` |
 
 Note on the kept `20-no-embedded.conf` row:

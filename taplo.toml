@@ -5,7 +5,7 @@ array_auto_collapse = false
 inline_table_expand = false
 
 [[rule]]
-include = ["profiles/common/xdg-config-home/yazi/keymap.toml"]
+include = ["modules/yazi/link/config/yazi/keymap.toml"]
 
 [rule.formatting]
 column_width = 180

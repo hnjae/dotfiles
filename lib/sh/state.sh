@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
-# Skip-if-unchanged state for `_install/` scripts. A step hashes its inputs,
+# Skip-if-unchanged state for `setup/` scripts. A step hashes its inputs,
 # skips when the hash matches the one it saved after its last successful run,
 # and saves the new hash once it succeeds. A timestamp sentinel would run once
 # and never again.
@@ -27,8 +27,8 @@ hash_file() {
     hash_stdin <"$1"
 }
 
-# Hash every file below a directory in a stable order, following a symlink
-# given as the directory itself. Extra arguments are passed to find as
+# Hash every file below a directory in a stable order, following symlinks: a
+# live configuration directory holds links. Extra arguments are passed to find as
 # predicates, so callers can skip build products. Prints nothing when the
 # directory is missing.
 hash_tree() {
@@ -37,7 +37,7 @@ hash_tree() {
     fi
     _dir=$1
     shift
-    find -H "$_dir" -type f "$@" -print0 |
+    find -L "$_dir" -type f "$@" -print0 |
         LC_ALL=C sort -z |
         xargs -0 -r cat |
         hash_stdin

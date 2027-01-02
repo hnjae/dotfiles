@@ -1,0 +1,4 @@
+# cc-safety-net 2.11.1 ignores all of its rules, without a message, when the directory holds a symlink. Only the directory itself can be one, so its logs and compile cache land in the checkout. `just ci` checks that a rule takes effect.
+link_dirs = ["home/.cc-safety-net"]
+# The policy denies reads of credentials by path. It does not expand variables, so with another XDG directory the credentials there would be readable.
+require_default_paths = ["home/.cc-safety-net/policy.json"]

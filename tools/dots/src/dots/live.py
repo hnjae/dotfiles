@@ -133,7 +133,7 @@ class Sync:
         """Remove links that the repository no longer supplies.
 
         The recorded links cover every directory. Dead links into the
-        repository are also searched for next to the wanted ones, because a
+        repository are also searched for in every directory above a wanted link, because a
         link can predate the record.
         """
         stale = {
@@ -141,7 +141,13 @@ class Sync:
             for live, source in recorded.items()
             if Path(live) not in wanted and points_to(Path(live), Path(source))
         }
-        directories = {live.parent for live in wanted}
+        home = self.roots.paths["home"]
+        directories = {
+            parent
+            for live in wanted
+            for parent in live.parents
+            if parent.is_relative_to(home) or parent == live.parent
+        }
         directories.update(self.roots.paths.values())
         for directory in directories:
             if not directory.is_dir() or self._into_repo(directory.resolve()):
@@ -203,9 +209,13 @@ class Sync:
     def _untracked(self, directory: Path) -> list[str]:
         """List the files that Git does not track, including ignored ones.
 
+        A former submodule holds only what its own repository tracks.
+
         Returns:
             The paths relative to the repository.
         """
+        if (directory / ".git").exists():
+            return []
         output = subprocess.run(
             ["git", "ls-files", "-z", "--others", "--", str(directory)],
             cwd=self.repo,

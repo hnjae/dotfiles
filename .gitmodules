@@ -1,31 +1,28 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
-[submodule "lib/dotbot"]
-	path = lib/dotbot
-	url = https://github.com/anishathalye/dotbot.git
-[submodule "profiles/common/xdg-data-home/zimfw"]
-	path = profiles/common/xdg-data-home/zimfw
+[submodule "modules/zsh/link/data/zimfw"]
+	path = modules/zsh/link/data/zimfw
 	url = https://github.com/zimfw/zimfw.git
-[submodule "profiles/desktop/xdg-config-home/mpv/script-repos/thumbfast"]
-	path = profiles/desktop/xdg-config-home/mpv/script-repos/thumbfast
+[submodule "modules/mpv/link@desktop/config/mpv/script-repos/thumbfast"]
+	path = modules/mpv/link@desktop/config/mpv/script-repos/thumbfast
 	url = https://github.com/po5/thumbfast.git
-[submodule "profiles/desktop/xdg-config-home/mpv/script-repos/osc.lua"]
-	path = profiles/desktop/xdg-config-home/mpv/script-repos/osc.lua
+[submodule "modules/mpv/link@desktop/config/mpv/script-repos/osc.lua"]
+	path = modules/mpv/link@desktop/config/mpv/script-repos/osc.lua
 	url = https://github.com/po5/thumbfast.git
 	branch = vanilla-osc
-[submodule "profiles/desktop/xdg-config-home/mpv/script-repos/content-red-tester-s-scripts"]
-	path = profiles/desktop/xdg-config-home/mpv/script-repos/content-red-tester-s-scripts
+[submodule "modules/mpv/link@desktop/config/mpv/script-repos/content-red-tester-s-scripts"]
+	path = modules/mpv/link@desktop/config/mpv/script-repos/content-red-tester-s-scripts
 	url = https://github.com/CogentRedTester/mpv-scripts.git
-[submodule "profiles/common/xdg-config-home/zsh/modules/zsh-vi-mode/module"]
-	path = profiles/common/xdg-config-home/zsh/modules/zsh-vi-mode/module
+[submodule "modules/zsh/link/config/zsh/modules/zsh-vi-mode/module"]
+	path = modules/zsh/link/config/zsh/modules/zsh-vi-mode/module
 	url = https://github.com/jeffreytse/zsh-vi-mode
-[submodule "profiles/common/xdg-config-home/zsh/modules/fzf-tab/module"]
-	path = profiles/common/xdg-config-home/zsh/modules/fzf-tab/module
+[submodule "modules/zsh/link/config/zsh/modules/fzf-tab/module"]
+	path = modules/zsh/link/config/zsh/modules/fzf-tab/module
 	url = https://github.com/aloxaf/fzf-tab
-[submodule "profiles/desktop/xdg-config-home/mpv/shaders-repo/mpv-prescalers"]
-	path = profiles/desktop/xdg-config-home/mpv/shaders-repo/mpv-prescalers
+[submodule "modules/mpv/link@desktop/config/mpv/shaders-repo/mpv-prescalers"]
+	path = modules/mpv/link@desktop/config/mpv/shaders-repo/mpv-prescalers
 	url = https://github.com/bjin/mpv-prescalers.git
-[submodule "profiles/desktop/xdg-config-home/mpv/shaders-repo/ssim-superres"]
-	path = profiles/desktop/xdg-config-home/mpv/shaders-repo/ssim-superres
+[submodule "modules/mpv/link@desktop/config/mpv/shaders-repo/ssim-superres"]
+	path = modules/mpv/link@desktop/config/mpv/shaders-repo/ssim-superres
 	url = https://gist.github.com/igv/2364ffa6e81540f29cb7ab4c9bc05b6b.git

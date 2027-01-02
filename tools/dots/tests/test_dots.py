@@ -154,8 +154,11 @@ def test_dead_links_without_a_record_are_removed(world):
     bin_dir.mkdir(parents=True)
     (bin_dir / "gone").symlink_to(world.repo / "old/gone")
     (bin_dir / "foreign").symlink_to("/nonexistent/elsewhere")
+    (world.home / ".config").mkdir()
+    (world.home / ".config/gone").symlink_to(world.repo / "old/gone")
     assert world.run("install") == 0
     assert not (bin_dir / "gone").is_symlink()
+    assert not (world.home / ".config/gone").is_symlink()
     assert (bin_dir / "foreign").is_symlink()
 
 

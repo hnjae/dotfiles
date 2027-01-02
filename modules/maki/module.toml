@@ -1,0 +1,2 @@
+default_paths = ["config/maki/permissions.toml"]
+link_dirs = ["config/maki/lua"]

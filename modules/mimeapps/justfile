@@ -1,0 +1,21 @@
+#!/usr/bin/env -S just --justfile
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+
+set unstable
+set fallback
+set lazy
+
+_:
+    @just --list
+
+[group('ci')]
+test:
+    PYTHONPATH="{{ justfile_directory() }}" python3 -B -m unittest discover --start-directory "{{ justfile_directory() }}/tests" --verbose
+
+run:
+    ./configure_removed_associations.py
+
+[group('ci')]
+ci: test

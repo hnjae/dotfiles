@@ -1,0 +1,5 @@
+default_paths = [
+  "config/nvim/lua/plugins/replacements/colorscheme.gruvbox-material.lua",
+  "config/nvim/snippets/snippets/nix/home-manager.json",
+]
+link_dirs = ["config/nvim/lua", "config/nvim/snippets"]

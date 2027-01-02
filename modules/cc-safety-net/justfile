@@ -1,0 +1,37 @@
+#!/usr/bin/env -S just --justfile
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2026 KIM Hyunjae
+
+set unstable
+set fallback := false
+set lazy
+
+_:
+    @just --list
+
+doctor:
+    bunx cc-safety-net doctor
+
+# Install into an empty home and check that a rule of this module blocks a command.
+[group('ci')]
+verify:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    home="$(mktemp --directory)"
+    trap 'rm --recursive --force -- "$home"' EXIT
+
+    for name in BIN CACHE CONFIG DATA STATE; do
+        unset "XDG_${name}_HOME"
+    done
+    export HOME="$home"
+
+    '{{ justfile_directory() }}/../../dots' install --skip-setup --host iris 2>/dev/null
+    cc-safety-net explain 'npm install -g left-pad' | grep --quiet 'Status: *BLOCKED' || {
+        echo 'cc-safety-net does not apply the rules of this module' >&2
+        exit 1
+    }
+
+[group('ci')]
+ci: verify

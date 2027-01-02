@@ -27,6 +27,15 @@ lint:
     prek run --config prek.toml --all-files
     prek run --config prek.toml --all-files --hook-stage manual
 
+# Check that every file of modules/ has a valid place.
+[group('ci')]
+layout-check:
+    ./dots check
+
+# Show how this home directory differs from the repository.
+status:
+    ./dots status
+
 # Run the ci recipe of every subproject's justfile, in that directory.
 [group('ci')]
 subprojects-ci:
@@ -62,10 +71,10 @@ subprojects-ci:
 
 # Run the repo-wide checks, each subproject's ci, and the tests.
 [group('ci')]
-ci: lint subprojects-ci agent-skills-test navi-grammar-test
+ci: layout-check lint subprojects-ci agent-skills-test navi-grammar-test
 
 update-submodules:
-    lib/update-submodules.sh
+    scripts/update-submodules.sh
 
 sync-submodules:
     git submodule foreach --recursive 'git reset --hard && git clean -fd'
@@ -116,27 +125,27 @@ commit:
 
 [group('nvim')]
 nvim-plugin-restore:
-    lib/nvim-plugin-restore.sh
+    modules/nvim/scripts/plugin-restore.sh
 
 [group('skills')]
 agent-skills-update:
-    profiles/common/_install/agent-skills.py update
+    tools/agent-skills/agent-skills.py update
 
 [group('skills')]
 agent-skills-restore:
-    profiles/common/_install/agent-skills.py restore
+    tools/agent-skills/agent-skills.py restore
 
 [group('skills')]
 agent-skills-test:
-    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=lib/agent-skills/src python3 -m pytest -p no:cacheprovider lib/agent-skills/tests
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools/agent-skills/src python3 -m pytest -p no:cacheprovider tools/agent-skills/tests
 
 [group('navi')]
 navi-grammar-test:
-    cd lib/tree-sitter-navi && tree-sitter test
+    cd modules/navi/tree-sitter && tree-sitter test
 
 [group('nvim')]
 nvim-plugin-sync:
-    lib/nvim-plugin-sync.sh
+    modules/nvim/scripts/plugin-sync.sh
     git reset
-    git add -- profiles/common/xdg-config-home/nvim/lazy-lock.json
+    git add -- modules/nvim/link/config/nvim/lazy-lock.json
     git commit -m "build(nvim): update lazy-lock.json"

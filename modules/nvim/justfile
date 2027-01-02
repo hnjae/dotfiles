@@ -1,0 +1,19 @@
+#!/usr/bin/env -S just --justfile
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
+
+set fallback
+
+_:
+    @just --list
+
+[group('ci')]
+lint:
+    cd "{{ justfile_directory() }}/link/config/nvim" && fd --type f --extension lua . -X selene --allow-warnings
+
+format:
+    just --justfile '{{ justfile_directory() }}/../../justfile' format
+
+[group('ci')]
+ci: lint

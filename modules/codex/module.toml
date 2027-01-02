@@ -1,0 +1,2 @@
+default_paths = ["home/.codex/config.toml"]
+link_dirs = ["home/.codex/agents"]
