@@ -1,4 +1,7 @@
-% nix
+% nix-locate
 
 # find specific binray/library from nixpkgs
 nix-locate <name>
+
+# search by path
+nix-locate '<file_path>'

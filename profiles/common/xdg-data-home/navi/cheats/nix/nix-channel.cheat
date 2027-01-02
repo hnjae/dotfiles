@@ -1,4 +1,4 @@
-% nix, nix-channel
+% nix-channel
 
 # list
 nix-channel --list

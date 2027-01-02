@@ -1,8 +1,0 @@
-% nix, repl, flake
-
-; run `:l <nixpkgs>` to load nixpkgs
-# Open nix repl
-nix repl
-
-# run nix repl with nixpkgs
-nix repl -f '<nixpkgs>'

@@ -1,4 +1,0 @@
-% git
-
-# init bare repo
-git init --bare "<bare_repo_path>"

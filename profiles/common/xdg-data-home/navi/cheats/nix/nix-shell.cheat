@@ -1,0 +1,5 @@
+% nix-shell
+
+; or you can use `nix shell`
+# Open nix-shell with a package
+nix-shell -p <package-name>

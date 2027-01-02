@@ -1,4 +1,0 @@
-% git, git-merge
-
-# Merge unrelated history, keep our files
-git merge -s ours --allow-unrelated-histories <branch>

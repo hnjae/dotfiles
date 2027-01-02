@@ -1,4 +1,4 @@
-% nix
+% nix-build
 
 # build default.nix
 nix-build
@@ -6,5 +6,6 @@ nix-build
 # Build default.nix without remote builders
 nix-build --builders ""
 
+; navi would read the form without `/.` as a variable.
 # build pkgs from nixpkgs
-nix-build "<nixpkgs>" -A hello
+nix-build "<nixpkgs/.>" -A hello

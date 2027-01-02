@@ -1,4 +1,7 @@
-% nix, nix-store
+% nix-store
 
 # Protect a store path from garbage collection
 nix-store --add-root <some_path_here_for_symlink> --indirect --realise /nix/store/<path>
+
+# Prints garbage collection-roots
+nix-store --gc --print-roots

@@ -1,0 +1,146 @@
+% nix, flake
+
+;#############################################################################
+; nix flake
+;#############################################################################
+
+# help (no man nix-flake)
+nix flake --help
+
+# init
+nix flake init
+
+# create a flake from a specific template
+nix flake init -t 'templates#<templateName>'
+
+# list flake
+nix flake show
+
+# list templates
+nix flake show templates
+
+# Update one flake input
+nix flake update <input>
+
+# update inputs
+nix flake update
+
+# pin nixpkgs to specific commit
+nix flake lock --override-input nixpkgs github:NixOS/nixpkgs/<commit-hash>
+
+;#############################################################################
+; nix build
+;#############################################################################
+
+; packages.${system}.default
+# Build the default package of a flake
+nix build
+
+# build without link
+nix build --no-link
+
+# build flake's output
+nix build ".#<package>"
+
+# build pkgs's package
+nix build "nixpkgs#<nixpkgs_package>"
+
+# print out paths of packages
+nix build "nixpkgs#<nixpkgs_package>" --print-out-paths
+
+;#############################################################################
+; nix run
+;#############################################################################
+
+; https://nixos.org/manual/nix/stable/command-ref/new-cli/nix3-run
+
+# run apps.<system>.default from flake
+nix run
+
+# run flake's app
+nix run ".#<app>"
+
+# run package from nixpkgs
+nix run "nixpkgs#vim"
+
+;#############################################################################
+; nix shell
+;#############################################################################
+
+# Use package in your shell
+nix shell 'nixpkgs#<package-name>'
+
+;#############################################################################
+; nix develop
+;#############################################################################
+
+# run devShells.${system}.default
+nix develop
+
+;#############################################################################
+; nix repl
+;#############################################################################
+
+; run `:l <nixpkgs>` to load nixpkgs
+# Open nix repl
+nix repl
+
+; navi would read the form without `/.` as a variable.
+# run nix repl with nixpkgs
+nix repl -f '<nixpkgs/.>'
+
+;#############################################################################
+; nix eval
+;#############################################################################
+
+# locate specific packages path
+nix eval --raw "nixpkgs-stable#<package-name>"
+
+# cd to specific packages path
+nix copy --from 'https://cache.nixos.org' "$(nix eval --impure --raw 'nixpkgs#<package-name>')" && cd -- "$(nix eval --impure --raw 'nixpkgs#<package-name>')" || echo 'download failed'
+
+# apply
+nix eval --no-warn-dirty --json ".#homeConfigurations" --apply builtins.attrNames
+
+;#############################################################################
+; nix search
+;#############################################################################
+
+# nix search by package
+nix search nixpkgs <term>
+
+;#############################################################################
+; nix profile
+;#############################################################################
+
+# list nix profile
+nix profile list
+
+# install nix profile
+nix profile add --refresh '<flake_ref>#<flake_package>'
+
+# install nix package from private repo
+nix profile add --refresh 'git+https://github.com/hnjae/utils.git?shallow=1#cwebp-lossless'
+
+# remove nix profile
+nix profile remove <profile>
+
+# [!] gc nix profile
+nix profile wipe-history --older-than 30d
+
+# Upgrade all packages
+env -i NIX_PROFILES="$NIX_PROFILES" NIX_PATH="$NIX_PATH" NIXPKGS_CONFIG="$NIXPKGS_CONFIG" HOME="$HOME" USER="$USER" NIXPKGS_ALLOW_UNFREE=1 nix profile upgrade --impure --all
+
+;#############################################################################
+; nix registry
+;#############################################################################
+
+; manage the flake registry
+
+# list flake registry
+nix registry list
+
+$ input: nix flake metadata --json 2>/dev/null | jq '.locks.nodes.root.inputs | keys[]' --- --header "flake inputs"
+$ package: nix flake show --json 2>/dev/null | jq '.packages | to_entries[] | .value | to_entries[] | select(.value.name != null) | .key' | sed 's/"//g'
+$ app: nix flake show --json 2>/dev/null | jq '[.apps | to_entries[] | .value | to_entries[] | .key] | unique[]' | sed 's/"//g'
+$ profile: nix profile list --json 2>/dev/null | jq -r '(["elementName","attrPath","storePaths"] | join("␟")), (.elements | to_entries[] | [ .key, (.value.attrPath // ""), (.value.storePaths | join(",")) ] | join("␟"))' | column --table --separator='␟' --- --column 1 --header-lines 1 --nth 1

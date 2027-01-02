@@ -1,0 +1,4 @@
+% nix-collect-garbage
+
+# [!] Remove all other NixOS Generations
+sudo nix-collect-garbage -d

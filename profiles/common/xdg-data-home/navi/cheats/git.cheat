@@ -72,6 +72,9 @@ git merge autoaspm/main --allow-unrelated-histories --no-commit -s ours
 # cancel merge
 git merge --abort
 
+# Merge unrelated history, keep our files
+git merge -s ours --allow-unrelated-histories <branch>
+
 # merge with strategy
 git merge -X <merge_side> <commit>
 
@@ -175,11 +178,17 @@ git remote remove <origin>
 # change remote
 git remote set-url <origin> git@github.com:<owner>/<repository>.git
 
-# change remote (push only)
+# Use SSH only for pushing to origin
 git remote set-url --push origin git@github.com:<owner>/<repository>.git
+
+# Undo the separate push URL of origin
+git config --unset remote.origin.pushurl
 
 # disable push on some remotes
 git remote set-url --push <origin> "DISABLE"
+
+# Push once over SSH without a remote
+git push git@github.com:hnjae/<repo>.git HEAD
 
 # [!] delete remote branch
 git push <origin> -d <branch>
@@ -194,8 +203,38 @@ git clone --recurse-submodules "git@<githubdotcom>:<owner>/<repo>"
 git clone --recurse-submodules --branch <branch-name> "git@<githubdotcom>:<owner>/<repo>"
 
 ;#############################################################################
+; git-tag
+;#############################################################################
+
+# create tag of current commit
+git tag <tag-name>
+
+# push tag
+git push origin tag <tag-name>
+
+;#############################################################################
+; git-submodule
+;#############################################################################
+
+# Sync submodule URLs from .gitmodules
+git submodule sync --quiet --recursive
+
+# Updates/initialize and fetch git submodules
+git submodule update --init --recursive
+
+# [!] Remove a git submodule
+git submodule deinit --force -- "<path>" && git rm -- "<path>"
+
+;#############################################################################
 ; misc
 ;#############################################################################
+
+# init bare repo
+git init --bare "<bare_repo_path>"
+
+# get git config
+git config get <name>
+
 # git-archive
 git archive --format=tar HEAD | zstd -12 -T0 -o HEAD.tar.zst
 
@@ -241,7 +280,6 @@ git worktree add <path> <branch>
 
 ; # Make HEAD to point something
 ; git checkout <commit-alike>
-
 
 # git fetch branch
 git fetch --all && git switch <branchname>
