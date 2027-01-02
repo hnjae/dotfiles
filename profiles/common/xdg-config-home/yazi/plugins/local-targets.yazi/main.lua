@@ -30,12 +30,11 @@ local snapshot = ya.sync(function(state)
     cwd = tostring(current.cwd),
     cursor = current.cursor,
     files = files,
-    hovered = hovered
-      and {
-        path = tostring(hovered.url),
-        name = hovered.name,
-        is_dir = hovered.cha and hovered.cha.is_dir,
-      } or nil,
+    hovered = hovered and {
+      path = tostring(hovered.url),
+      name = hovered.name,
+      is_dir = hovered.cha and hovered.cha.is_dir,
+    } or nil,
     selected_count = #selected,
     selected_items = selected_items,
     selected_paths = selected_paths,

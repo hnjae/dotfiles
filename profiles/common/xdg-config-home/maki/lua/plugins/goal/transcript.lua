@@ -85,7 +85,9 @@ local function render_block(block, options)
     return escape(block.text)
   end
   if block.type == "tool_use" then
-    return "[tool_use " .. escape(block.name or "?") .. "] "
+    return "[tool_use "
+      .. escape(block.name or "?")
+      .. "] "
       .. escape(cut(encode_input(options.encode, block.input), options.max_tool_chars))
   end
   if block.type == "tool_result" then
@@ -137,7 +139,9 @@ function M.render(messages, options)
     local message = messages[index]
     -- Messages appended before the goal cannot be evidence for it. A message
     -- without a timestamp predates the field, so it predates the goal too.
-    if since_ms == nil or (type(message.created_at) == "number" and message.created_at >= since_ms) then
+    if
+      since_ms == nil or (type(message.created_at) == "number" and message.created_at >= since_ms)
+    then
       local rendered = render_message(message, render_options)
       if rendered ~= "" then
         rendered = cut(rendered, max_chars - used)

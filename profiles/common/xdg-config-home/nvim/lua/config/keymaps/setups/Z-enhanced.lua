@@ -67,12 +67,10 @@ end
 M.setup = function()
   vim.keymap.set("n", "ZZ", function()
     zz_enhanced("ZZ")
-  end, { desc = "ZZ-enhanced" }
-  )
+  end, { desc = "ZZ-enhanced" })
   vim.keymap.set("n", "ZQ", function()
     zz_enhanced("ZQ")
-  end, { desc = "ZQ-enhanced" }
-  )
+  end, { desc = "ZQ-enhanced" })
 end
 
 return M

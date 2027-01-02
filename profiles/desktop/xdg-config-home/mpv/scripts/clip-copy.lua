@@ -158,12 +158,8 @@ local function make_output_path(source_path, start_time, end_time)
   end
 
   local base = sanitize_filename(media_name(source_path))
-  local stem = string.format(
-    "%s_%s-%s",
-    base,
-    filename_timestamp(start_time),
-    filename_timestamp(end_time)
-  )
+  local stem =
+    string.format("%s_%s-%s", base, filename_timestamp(start_time), filename_timestamp(end_time))
   local output = utils.join_path(output_dir, stem .. "." .. opts.container)
 
   local suffix = 1
@@ -212,18 +208,17 @@ local function run_ffmpeg(source_path, output_path, start_time, end_time)
     args = args,
     capture_stdout = true,
     capture_stderr = true,
-  },
-    function(result)
-      busy = false
-      if result.status == 0 then
-        osd("clip saved: " .. output_path)
-        msg.info("clip saved: " .. output_path)
-      else
-        local stderr = (result.stderr or ""):gsub("%s+$", "")
-        osd("clip failed; see console")
-        msg.error("ffmpeg failed: " .. stderr)
-      end
-    end)
+  }, function(result)
+    busy = false
+    if result.status == 0 then
+      osd("clip saved: " .. output_path)
+      msg.info("clip saved: " .. output_path)
+    else
+      local stderr = (result.stderr or ""):gsub("%s+$", "")
+      osd("clip failed; see console")
+      msg.error("ffmpeg failed: " .. stderr)
+    end
+  end)
 end
 
 local function export_with_bounds(source_path, start_time, end_time)
@@ -261,28 +256,27 @@ local function probe_keyframes(source_path, start_time, end_time)
     args = args,
     capture_stdout = true,
     capture_stderr = true,
-  },
-    function(result)
-      if result.status ~= 0 then
-        local stderr = (result.stderr or ""):gsub("%s+$", "")
-        msg.warn("ffprobe failed; using original marks: " .. stderr)
-        export_with_bounds(source_path, start_time, end_time)
-        return
-      end
+  }, function(result)
+    if result.status ~= 0 then
+      local stderr = (result.stderr or ""):gsub("%s+$", "")
+      msg.warn("ffprobe failed; using original marks: " .. stderr)
+      export_with_bounds(source_path, start_time, end_time)
+      return
+    end
 
-      local frames = parse_keyframes(result.stdout)
-      local aligned_start, aligned_end = containing_keyframe_bounds(frames, start_time, end_time)
-      msg.info(
-        string.format(
-          "clip bounds: requested %s-%s, aligned %s-%s",
-          timestamp(start_time),
-          timestamp(end_time),
-          timestamp(aligned_start),
-          timestamp(aligned_end)
-        )
+    local frames = parse_keyframes(result.stdout)
+    local aligned_start, aligned_end = containing_keyframe_bounds(frames, start_time, end_time)
+    msg.info(
+      string.format(
+        "clip bounds: requested %s-%s, aligned %s-%s",
+        timestamp(start_time),
+        timestamp(end_time),
+        timestamp(aligned_start),
+        timestamp(aligned_end)
       )
-      export_with_bounds(source_path, aligned_start, aligned_end)
-    end)
+    )
+    export_with_bounds(source_path, aligned_start, aligned_end)
+  end)
 end
 
 local function export_clip()

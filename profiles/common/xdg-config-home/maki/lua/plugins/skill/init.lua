@@ -94,9 +94,11 @@ local function resolve_builtin_content()
       _, err = maki.fs.write(path, reference.content)
     end
     if not err then
-      return (builtin.content:gsub(builtin.reference_placeholder, function()
-        return path
-      end))
+      return (
+        builtin.content:gsub(builtin.reference_placeholder, function()
+          return path
+        end)
+      )
     end
     maki.log.warn("failed to write lua api reference to " .. path .. ": " .. tostring(err))
   end

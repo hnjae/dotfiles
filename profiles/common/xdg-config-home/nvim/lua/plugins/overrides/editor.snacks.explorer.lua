@@ -28,41 +28,39 @@ return {
 
               Snacks.input({
                 prompt = "Add a new file",
-              },
-                function(value)
-                  if not value or value:find("^%s$") then
-                    return
-                  end
-                  local path = svim.fs.normalize(picker:dir() .. "/" .. value)
-                  local parent_dir = vim.fs.dirname(path)
-                  if uv.fs_stat(path) then
-                    Snacks.notify.warn("File already exists:\n- `" .. path .. "`")
-                    return
-                  end
+              }, function(value)
+                if not value or value:find("^%s$") then
+                  return
+                end
+                local path = svim.fs.normalize(picker:dir() .. "/" .. value)
+                local parent_dir = vim.fs.dirname(path)
+                if uv.fs_stat(path) then
+                  Snacks.notify.warn("File already exists:\n- `" .. path .. "`")
+                  return
+                end
 
-                  vim.fn.mkdir(parent_dir, "p")
-                  io.open(path, "w"):close()
-                  Tree:open(parent_dir)
-                  Tree:refresh(parent_dir)
-                  require("snacks.explorer.actions").update(picker, { target = path })
-                end)
+                vim.fn.mkdir(parent_dir, "p")
+                io.open(path, "w"):close()
+                Tree:open(parent_dir)
+                Tree:refresh(parent_dir)
+                require("snacks.explorer.actions").update(picker, { target = path })
+              end)
             end,
             explorer_mkdir = function(picker)
               local Tree = require("snacks.explorer.tree")
 
               Snacks.input({
                 prompt = "Add a new directory",
-              },
-                function(value)
-                  if not value or value:find("^%s$") then
-                    return
-                  end
-                  local dir = svim.fs.normalize(picker:dir() .. "/" .. value)
-                  vim.fn.mkdir(dir, "p")
-                  Tree:open(dir)
-                  Tree:refresh(dir)
-                  require("snacks.explorer.actions").update(picker, { target = dir })
-                end)
+              }, function(value)
+                if not value or value:find("^%s$") then
+                  return
+                end
+                local dir = svim.fs.normalize(picker:dir() .. "/" .. value)
+                vim.fn.mkdir(dir, "p")
+                Tree:open(dir)
+                Tree:refresh(dir)
+                require("snacks.explorer.actions").update(picker, { target = dir })
+              end)
             end,
           },
 
@@ -140,7 +138,7 @@ return {
 
           -- Use parent_dir if it's within root, otherwise use root
           local target_dir = (vim.startswith(parent_dir, root) and #parent_dir >= #root)
-            and parent_dir
+              and parent_dir
             or root
 
           Snacks.explorer({

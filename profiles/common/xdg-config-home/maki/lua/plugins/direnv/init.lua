@@ -171,7 +171,8 @@ local function export_env(dir)
   end
   if result.exit_code ~= 0 then
     return nil,
-      "direnv export exited " .. tostring(result.exit_code)
+      "direnv export exited "
+        .. tostring(result.exit_code)
         .. " (run /direnv-allow when the .envrc is new)"
   end
   if #lines == 0 then

@@ -23,7 +23,7 @@ return {
   terminal = "󰆍", -- nf-md
   cog = "󰢻",
   git = "󰊢 ", -- nf-md-git
-  branch = "󰘬", -- nf-md-source_branch
+  branch = "󰘬", --nf-md-source_branch
   file = "󰈤", -- nf-md-file_outline
   file_edit = "󱇨", -- nf-md-file_edit_outline
   directory = "󰉖", -- nf-md-folder_outline
@@ -57,9 +57,9 @@ return {
   -- code = "󰅴", -- nf-md-code_tags
 
   extension = "", -- nf-oct-rocket
-  workflow = "", -- nf-oct-workflow
+  workflow = "", --nf-oct-workflow
   message = "󰍡", -- nf-md-message
-  zap = "⚡", -- nf-oct-zap  (해치우다)
+  zap = "⚡", --nf-oct-zap  (해치우다)
   file_tree = "󰙅", -- nf-md-file_tree
   -- dashboard = "󰕮", -- nf-md-view_dashboard
   dashboard = "", -- nf-oct-home
@@ -69,11 +69,11 @@ return {
 
   -- insert_box = "󰑕", -- nf-md-rename-box
   textbox = "󰘎", -- nf-md-form_textbox
-  tag = "", -- nf-oct-tag
+  tag = "", --nf-oct-tag
 
-  tools = "", -- nf-oct-tools
+  tools = "", --nf-oct-tools
 
-  check = "", -- nf-oct-check
+  check = "", --nf-oct-check
   checklist = "", -- nf-oct-checklist
   empty_set = "∅", -- unicode
 

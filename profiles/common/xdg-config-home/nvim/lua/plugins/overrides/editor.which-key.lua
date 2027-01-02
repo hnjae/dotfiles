@@ -49,8 +49,10 @@ return {
           return false
         end
       elseif mode == "x" or mode == "o" then
-        if (key == "a" and (desc == "around" or desc == "Around textobject"))
-          or (key == "i" and (desc == "inside" or desc == "Inside textobject")) then
+        if
+          (key == "a" and (desc == "around" or desc == "Around textobject"))
+          or (key == "i" and (desc == "inside" or desc == "Inside textobject"))
+        then
           return false
         end
       end

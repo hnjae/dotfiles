@@ -140,8 +140,10 @@ Print a structural map of source files or directories with `ast-grep outline`: t
     if not result then
       maki.fn.jobstop(id)
       return {
-        llm_output = "error: ast-grep outline did not finish in " .. WAIT_MS
-          .. " ms (" .. tostring(wait_err)
+        llm_output = "error: ast-grep outline did not finish in "
+          .. WAIT_MS
+          .. " ms ("
+          .. tostring(wait_err)
           .. "); pass fewer paths",
         is_error = true,
       }

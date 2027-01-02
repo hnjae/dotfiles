@@ -5,7 +5,6 @@ pkgs: with pkgs; [
   biome
   cocogitto
   deadnix
-  emmylua-formatter
   fd
   git
   just
@@ -22,6 +21,7 @@ pkgs: with pkgs; [
   shellharden
   shfmt
   statix
+  stylua
   taplo
   treefmt
   typos

@@ -30,7 +30,6 @@ return {
       else
         vim.notify("No linters configured for filetype: " .. filetype)
       end
-    end, {}
-    )
+    end, {})
   end,
 }

@@ -14,8 +14,11 @@ local function last_assistant_text()
 
   for i = #messages, 1, -1 do
     local message = messages[i]
-    if message.role == "assistant" and (message.kind == nil or message.kind == "turn")
-      and message.display_text ~= "" then
+    if
+      message.role == "assistant"
+      and (message.kind == nil or message.kind == "turn")
+      and message.display_text ~= ""
+    then
       local parts = {}
       for _, block in ipairs(message.content or {}) do
         if block.type == "text" then

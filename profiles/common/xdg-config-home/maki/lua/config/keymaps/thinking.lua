@@ -52,9 +52,7 @@ end
 
 maki.keymap.set({ "n", "i" }, "<S-Up>", function()
   step(1)
-end, { desc = "More thinking" }
-)
+end, { desc = "More thinking" })
 maki.keymap.set({ "n", "i" }, "<S-Down>", function()
   step(-1)
-end, { desc = "Less thinking" }
-)
+end, { desc = "Less thinking" })

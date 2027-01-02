@@ -35,14 +35,8 @@ end
 
 -- JSON passes through as Lua tables, so a request body can be read back.
 local function load(probability, files)
-  local state = {
-    slots = {},
-    keys = {},
-    commands = {},
-    requests = {},
-    ui = true,
-    probability = probability,
-  }
+  local state =
+    { slots = {}, keys = {}, commands = {}, requests = {}, ui = true, probability = probability }
   local function identity(value)
     return value
   end
@@ -282,9 +276,7 @@ case("reviews an edit only outside the project's ordinary files", function()
   for _, path in ipairs({ "src/a.lua", CWD .. "/a.lua" }) do
     eq(call(state, "write", { path = path, content = "x" }), "ran", path)
   end
-  for _, path in ipairs(
-    { ".envrc", ".git/hooks/pre-commit", "/etc/hosts", "~/a", "/workspace/a" }
-  ) do
+  for _, path in ipairs({ ".envrc", ".git/hooks/pre-commit", "/etc/hosts", "~/a", "/workspace/a" }) do
     eq(call(state, "write", { path = path, content = "x" }), "asked", path)
   end
   state.cwd = HOME

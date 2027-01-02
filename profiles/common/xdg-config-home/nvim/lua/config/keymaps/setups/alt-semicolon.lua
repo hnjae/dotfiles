@@ -16,8 +16,7 @@ M.setup = function()
     if line_len == cursor_loc[2] then
       vim.api.nvim_win_set_cursor(0, { cursor_loc[1], line_len + 1 })
     end
-  end, { desc = description }
-  )
+  end, { desc = description })
 
   vim.keymap.set("i", "<A-,>", function()
     local line_len = vim.fn.getline("."):len()
@@ -28,8 +27,7 @@ M.setup = function()
     if line_len == cursor_loc[2] then
       vim.api.nvim_win_set_cursor(0, { cursor_loc[1], line_len + 1 })
     end
-  end, { desc = description }
-  )
+  end, { desc = description })
 end
 
 return M

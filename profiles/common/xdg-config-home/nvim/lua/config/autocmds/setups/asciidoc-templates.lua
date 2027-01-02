@@ -11,13 +11,11 @@ local last_modified = function()
   if vim.opt_local.modified:get() then
     local save_cur = vim.fn.getpos(".")
     -- local n = math.min(6, vim.fn.line("$"))
-    vim.cmd(
-      [[
+    vim.cmd([[
       let n = min([10, line("$")])
       keepjumps exe '1,' . n . 's#^\(.\{,10}lastmod\s*: \).*#\1' .
                   \ strftime('%Y-%m-%dT%H:%M:%S%z') . '#e'
-    ]]
-    )
+    ]])
     vim.fn.histdel("search", -1)
     vim.fn.setpos(".", save_cur)
     -- vim.fn.keepjumps(exe, keepjumps_exe)
@@ -70,23 +68,21 @@ function M.setup()
   vim.api.nvim_create_autocmd({
     "BufRead",
     "BufNewFile",
-  },
-    {
-      group = asciidoc_auto_id,
-      pattern = { "*.adoc" },
-      callback = function()
-        new_template()
-        change_commentstring()
-      end,
-    })
+  }, {
+    group = asciidoc_auto_id,
+    pattern = { "*.adoc" },
+    callback = function()
+      new_template()
+      change_commentstring()
+    end,
+  })
   vim.api.nvim_create_autocmd({
     "BufWritePre",
-  },
-    {
-      group = asciidoc_auto_id,
-      pattern = { "*.adoc" },
-      callback = last_modified,
-    })
+  }, {
+    group = asciidoc_auto_id,
+    pattern = { "*.adoc" },
+    callback = last_modified,
+  })
 end
 
 return M

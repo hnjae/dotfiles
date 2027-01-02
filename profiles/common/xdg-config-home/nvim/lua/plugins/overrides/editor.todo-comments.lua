@@ -38,14 +38,14 @@ return {
       },
       -- @comment.error
       FIX = {
-        icon = "󰃤 ", -- nf-md
+        icon = "󰃤 ", --nf-md
         alt = { "FIXME", "BUG", "ERROR", "DEPRECATED" },
       },
       HACK = {
         icon = "󰶯 ", -- nf-md
       },
       TEST = {
-        icon = "󰂕 ", -- nf-md
+        icon = "󰂕 ", --nf-md
       },
       PERF = {
         icon = "󰅐 ", -- nf-md

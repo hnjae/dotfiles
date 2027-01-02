@@ -38,8 +38,7 @@ return {
           vim.defer_fn(function()
             vim.api.nvim_create_user_command("YankyRingHistory", function()
               Snacks.picker.yanky()
-            end, {}
-            )
+            end, {})
           end, 1)
         end)
       end,

@@ -80,8 +80,7 @@ return {
           return vim.fn.fnamemodify(file, ":t")
         end,
       })
-    end, {}
-    )
+    end, {})
 
     require("luasnip.loaders.from_vscode").lazy_load({
       paths = { vim.fs.joinpath(vim.fn.stdpath("config"), "snippets") },

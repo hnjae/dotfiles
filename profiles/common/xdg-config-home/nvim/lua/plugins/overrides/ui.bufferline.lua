@@ -22,7 +22,7 @@ return {
         -- single buffer with multiple tabs won't show bufferline by default (2025-04-08)
         always_show_bufferline = true,
 
-        modified_icon = "", -- nf-cod-circle_filled
+        modified_icon = "", --nf-cod-circle_filled
         buffer_close_icon = "×", -- unicode (multiplication sign)
         close_icon = "󰅖", -- nf-md-close
 

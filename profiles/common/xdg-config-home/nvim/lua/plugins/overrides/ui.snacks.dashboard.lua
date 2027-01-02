@@ -14,43 +14,19 @@ return {
         -- override LazyVim's default
         header = "Hello world!",
 
+        --stylua: ignore
         keys = {
-          {
-            icon = icons.search,
-            key = "f",
-            desc = "Find File",
-            action = ":lua Snacks.dashboard.pick('files')",
-          },
-          { icon = icons.file, key = "n", desc = "New File", action = ":ene | startinsert" },
-          {
-            icon = icons.filter,
-            key = "g",
-            desc = "Find Text",
-            action = ":lua Snacks.dashboard.pick('live_grep')",
-          },
-          {
-            icon = "󰆏 ",
-            key = "r",
-            desc = "Recent Files",
-            action = ":lua Snacks.dashboard.pick('oldfiles')",
-          }, -- nf-md
-          { icon = "󱀥 ", key = "p", desc = "Projects", action = ":lua Snacks.picker.projects()" }, -- nf-md
-          {
-            icon = icons.cog,
-            key = "c",
-            desc = "Config",
-            action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})",
-          }, -- nf-md
-          { icon = "󰦛 ", key = "s", desc = "Restore Session", section = "session" }, -- nf-md-restore
-          {
-            icon = "󰒲 ",
-            key = "L",
-            desc = "Lazy",
-            action = ":Lazy",
-            enabled = package.loaded.lazy ~= nil,
-          }, -- nf-md-sleep
-          { icon = "󰗽 ", key = "q", desc = "Quit", action = ":qa" }, -- nf-md-logout
-        },
+          { icon = icons.search, key = "f", desc = "Find File", action = ":lua Snacks.dashboard.pick('files')" },
+          { icon = icons.file,   key = "n", desc = "New File", action = ":ene | startinsert" },
+          { icon = icons.filter, key = "g", desc = "Find Text", action = ":lua Snacks.dashboard.pick('live_grep')" },
+          { icon = "󰆏 ",         key = "r", desc = "Recent Files", action = ":lua Snacks.dashboard.pick('oldfiles')" }, -- nf-md
+          { icon = "󱀥 ",         key = "p", desc = "Projects", action = ":lua Snacks.picker.projects()" }, -- nf-md
+          { icon = icons.cog,    key = "c", desc = "Config", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" }, -- nf-md
+          { icon = "󰦛 ",         key = "s", desc = "Restore Session", section = "session" }, -- nf-md-restore
+          { icon = "󰒲 ",         key = "L", desc = "Lazy", action = ":Lazy", enabled = package.loaded.lazy ~= nil }, -- nf-md-sleep
+          { icon = "󰗽 ",         key = "q", desc = "Quit", action = ":qa" }, -- nf-md-logout
+        }
+,
       },
 
       formats = {

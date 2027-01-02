@@ -12,14 +12,12 @@ local update_lastmod = function()
     -- Temporarily disable undo for this buffer
     vim.opt_local.undolevels = -1
 
-    vim.cmd(
-      string.format(
-        [[silent! keepjumps %d,%ds#^\(.\{,10}lastmod\s*: \).*#\1%s#e]],
-        1, -- Start line
-        math.min(10, vim.fn.line("$")), -- End line
-        vim.fn.strftime("%Y-%m-%dT%H:%M:%S%z") -- Replacement string
-      )
-    )
+    vim.cmd(string.format(
+      [[silent! keepjumps %d,%ds#^\(.\{,10}lastmod\s*: \).*#\1%s#e]],
+      1, -- Start line
+      math.min(10, vim.fn.line("$")), -- End line
+      vim.fn.strftime("%Y-%m-%dT%H:%M:%S%z") -- Replacement string
+    ))
 
     vim.fn.histdel("search", -1)
     vim.fn.setpos(".", save_cur)
@@ -59,38 +57,36 @@ function M.setup()
   vim.api.nvim_create_autocmd({
     "BufRead",
     "BufNewFile",
-  },
-    {
-      group = markdown_auto_id,
-      pattern = { "*.md" },
-      callback = function(ev)
-        local skip_dirs = {
-          "/tmp",
-          vim.env.CLAUDE_CODE_TMPDIR or nil,
-          vim.env.XDG_CACHE_HOME or (vim.env.HOME and (vim.env.HOME .. "/.cache")) or nil,
-        }
-        for _, dir in ipairs(skip_dirs) do
-          if dir ~= nil and vim.fs.relpath(dir, ev.match) then
-            return
-          end
-        end
-
-        if string.find(ev.match, "/obsidian/home/dailies") ~= nil then
+  }, {
+    group = markdown_auto_id,
+    pattern = { "*.md" },
+    callback = function(ev)
+      local skip_dirs = {
+        "/tmp",
+        vim.env.CLAUDE_CODE_TMPDIR or nil,
+        vim.env.XDG_CACHE_HOME or (vim.env.HOME and (vim.env.HOME .. "/.cache")) or nil,
+      }
+      for _, dir in ipairs(skip_dirs) do
+        if dir ~= nil and vim.fs.relpath(dir, ev.match) then
           return
         end
+      end
 
-        new_template()
-      end,
-    })
+      if string.find(ev.match, "/obsidian/home/dailies") ~= nil then
+        return
+      end
+
+      new_template()
+    end,
+  })
 
   vim.api.nvim_create_autocmd({
     "BufWritePre",
-  },
-    {
-      group = markdown_auto_id,
-      pattern = { "*.md" },
-      callback = update_lastmod,
-    })
+  }, {
+    group = markdown_auto_id,
+    pattern = { "*.md" },
+    callback = update_lastmod,
+  })
 end
 
 return M

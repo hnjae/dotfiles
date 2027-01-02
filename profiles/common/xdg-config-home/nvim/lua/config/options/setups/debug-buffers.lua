@@ -6,11 +6,13 @@
 vim.api.nvim_create_user_command("DebugBuffers", function()
   local msg = {}
   for _, bufid in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.tbl_contains({
-      "noice",
-      "blink-cmp-menu",
-      "blink-cmp-documentation",
-    }, vim.api.nvim_get_option_value("filetype", { buf = bufid })) then
+    if
+      vim.tbl_contains({
+        "noice",
+        "blink-cmp-menu",
+        "blink-cmp-documentation",
+      }, vim.api.nvim_get_option_value("filetype", { buf = bufid }))
+    then
       goto continue
     end
 
@@ -39,5 +41,4 @@ vim.api.nvim_create_user_command("DebugBuffers", function()
 
   -- require("messages.api").capture_thing(msg)
   print(vim.inspect(msg))
-end, {}
-)
+end, {})

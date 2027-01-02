@@ -18,7 +18,8 @@ local MAX_TRANSCRIPT_CHARS = 40000
 local MAX_TOOL_RESULT_CHARS = 2000
 
 local LIMITS = { rounds = MAX_ROUNDS, stalls = MAX_STALLS }
-local JUDGE_RETRY = 'Your previous reply was not valid JSON. Reply with exactly one line: {"approved":true|false,"reason":"..."}'
+local JUDGE_RETRY =
+  'Your previous reply was not valid JSON. Reply with exactly one line: {"approved":true|false,"reason":"..."}'
 
 local pending = {}
 local running = {}
@@ -74,10 +75,8 @@ local function read_document(session_id)
   if not content then
     return nil, "cannot read goal state: " .. tostring(read_err)
   end
-  local document, decode_err = maki.json.decode(
-    content,
-    { luanil = { object = true, array = true } }
-  )
+  local document, decode_err =
+    maki.json.decode(content, { luanil = { object = true, array = true } })
   if not document then
     return nil, "cannot decode goal state: " .. tostring(decode_err)
   end
@@ -139,11 +138,8 @@ local function reload_goal(session_id)
   if record.status ~= "auditing" then
     return record, nil, path
   end
-  local paused, pause_err = State.force_pause(
-    record,
-    "completion audit was interrupted; /goal resume",
-    os.time()
-  )
+  local paused, pause_err =
+    State.force_pause(record, "completion audit was interrupted; /goal resume", os.time())
   if not paused then
     return nil, pause_err, path
   end
@@ -165,8 +161,10 @@ local function load_goal(session_id)
 end
 
 local function interrupted(session_id, record)
-  return record ~= nil and record.status == "active"
-    and pending[session_id] == nil and running[session_id] == nil
+  return record ~= nil
+    and record.status == "active"
+    and pending[session_id] == nil
+    and running[session_id] == nil
 end
 
 local function refresh_hint(session_id)
@@ -477,13 +475,8 @@ maki.api.register_tool({
           os.time()
         )
       else
-        next_record, err = State.request_blocked(
-          record,
-          input.goal_id,
-          input.execution_id,
-          input.summary,
-          os.time()
-        )
+        next_record, err =
+          State.request_blocked(record, input.goal_id, input.execution_id, input.summary, os.time())
       end
       if not next_record then
         return nil, err
@@ -516,8 +509,12 @@ local function parse_verdict(text)
   for _, candidate in ipairs(candidates) do
     if candidate and candidate ~= "" then
       local decoded = maki.json.decode(candidate)
-      if type(decoded) == "table" and type(decoded.approved) == "boolean"
-        and type(decoded.reason) == "string" and decoded.reason:match("%S") then
+      if
+        type(decoded) == "table"
+        and type(decoded.approved) == "boolean"
+        and type(decoded.reason) == "string"
+        and decoded.reason:match("%S")
+      then
         return decoded
       end
     end
@@ -531,7 +528,9 @@ local function audit_error(session_id, expected, message)
     if not record then
       return nil, read_err
     end
-    if record.status ~= "auditing" or not State.matches(record, expected.id, expected.execution_id) then
+    if
+      record.status ~= "auditing" or not State.matches(record, expected.id, expected.execution_id)
+    then
       return nil
     end
     local next_record, err = State.force_pause(record, message, os.time())
@@ -651,21 +650,19 @@ local function run_audit(session_id, record)
       if not latest then
         return nil, latest_err
       end
-      if latest.id ~= record.id or latest.execution_id ~= record.execution_id
-        or latest.status ~= "auditing" then
+      if
+        latest.id ~= record.id
+        or latest.execution_id ~= record.execution_id
+        or latest.status ~= "auditing"
+      then
         return nil
       end
       local next_record, err
       if verdict.approved then
         next_record, err = State.audit_approved(latest, latest.id, latest.execution_id, os.time())
       else
-        next_record, err = State.audit_rejected(
-          latest,
-          latest.id,
-          latest.execution_id,
-          verdict.reason,
-          os.time()
-        )
+        next_record, err =
+          State.audit_rejected(latest, latest.id, latest.execution_id, verdict.reason, os.time())
       end
       if not next_record then
         return nil, err
@@ -689,11 +686,8 @@ local function run_audit(session_id, record)
     if verdict.approved then
       maki.notify("goal complete: " .. verdict.reason, "info", { title = "goal" })
     else
-      local delivered, delivery_err = deliver(
-        session_id,
-        updated,
-        Prompt.continuation(updated, verdict.reason)
-      )
+      local delivered, delivery_err =
+        deliver(session_id, updated, Prompt.continuation(updated, verdict.reason))
       if not delivered then
         error("audit feedback delivery failed: " .. tostring(delivery_err), 0)
       end
@@ -771,13 +765,8 @@ maki.api.create_autocmd("TurnEnd", {
           if not current then
             return nil, nil, current_err
           end
-          local next, turn_decision = State.after_turn(
-            current,
-            fence.execution_id,
-            tools_used,
-            LIMITS,
-            os.time()
-          )
+          local next, turn_decision =
+            State.after_turn(current, fence.execution_id, tools_used, LIMITS, os.time())
           if not next then
             return nil, nil, nil
           end
@@ -842,7 +831,11 @@ local function on_turn_error(event)
             "turn failed during the completion audit: " .. tostring(event.data.message),
             os.time()
           )
-        elseif fence and current.status == "active" and current.execution_id == fence.execution_id then
+        elseif
+          fence
+          and current.status == "active"
+          and current.execution_id == fence.execution_id
+        then
           next_record, err = State.request_blocked(
             current,
             current.id,

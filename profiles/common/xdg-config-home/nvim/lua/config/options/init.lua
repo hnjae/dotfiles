@@ -9,9 +9,8 @@ local package_path = (...)
 
 local path = package_path .. ".setups"
 local fpath = string.format("lua/%s/*.lua", string.gsub(path, "%.", "/"))
-local paths = vim.fn.uniq(
-  vim.fn.sort(vim.fn.globpath(vim.fn.stdpath("config"), fpath, false, true))
-)
+local paths =
+  vim.fn.uniq(vim.fn.sort(vim.fn.globpath(vim.fn.stdpath("config"), fpath, false, true)))
 
 if type(paths) == "table" then
   for _, path_ in pairs(paths) do

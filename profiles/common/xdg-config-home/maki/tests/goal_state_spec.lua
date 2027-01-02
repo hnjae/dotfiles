@@ -113,13 +113,8 @@ case("a turn with tools counts a round and resets stalls", function()
 end)
 
 case("three tool-less turns pause without counting the last round", function()
-  local next_record, decision = S.after_turn(
-    record({ stalls = 2, rounds = 5 }),
-    "exec-1",
-    false,
-    LIMITS,
-    200
-  )
+  local next_record, decision =
+    S.after_turn(record({ stalls = 2, rounds = 5 }), "exec-1", false, LIMITS, 200)
   eq(decision, "paused")
   eq(next_record.status, "paused")
   eq(next_record.stalls, 3)
@@ -131,13 +126,8 @@ case("the round cap pauses on the 50th turn", function()
   local paused, decision = S.after_turn(record({ rounds = 49 }), "exec-1", true, LIMITS, 200)
   eq(decision, "paused")
   eq(paused.rounds, 50)
-  local continued, next_decision = S.after_turn(
-    record({ rounds = 48 }),
-    "exec-1",
-    true,
-    LIMITS,
-    200
-  )
+  local continued, next_decision =
+    S.after_turn(record({ rounds = 48 }), "exec-1", true, LIMITS, 200)
   eq(next_decision, "continue")
   eq(continued.rounds, 49)
 end)

@@ -81,12 +81,16 @@ return {
         vim.api.nvim_create_autocmd("FileType", {
           pattern = plugin.ft,
           callback = function(ev)
-            if vim.api.nvim_buf_line_count(ev.buf) > 80
-              and (vim.fn.winwidth(0)
+            if
+              vim.api.nvim_buf_line_count(ev.buf) > 80
+              and (
+                vim.fn.winwidth(0)
                   - (vim.bo.textwidth ~= 0 and vim.bo.textwidth or 80) -- textwidth
                   - 8 -- statuscolumn
                   - 30 -- min aerial width
-                >= 0) then
+                >= 0
+              )
+            then
               vim.cmd("TagbarOpen")
             end
           end,

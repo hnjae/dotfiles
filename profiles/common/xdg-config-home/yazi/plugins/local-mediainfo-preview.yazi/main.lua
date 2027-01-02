@@ -183,7 +183,8 @@ local function video_rows(tracks)
     local kind = track["@type"]
     if kind == "Video" then
       add(
-        "video", "Video",
+        "video",
+        "Video",
         list(
           format_codec(track),
           format_resolution(track),

@@ -100,12 +100,10 @@ return {
     opts = function()
       -- disable transparency
       vim.opt.pumblend = 0
-      vim.cmd(
-        [[
+      vim.cmd([[
         hi Pmenu blend=0
         hi PmenuSel blend=0
-      ]]
-      )
+      ]])
     end,
   },
 }

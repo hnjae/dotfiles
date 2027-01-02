@@ -32,13 +32,17 @@ return {
       open_automatic = function(bufnr)
         local aerial = require("aerial")
 
-        return vim.api.nvim_buf_line_count(bufnr) > 80 and aerial.num_symbols(bufnr) > 4
-          and not aerial.was_closed() and (vim.fn.winwidth(0)
+        return vim.api.nvim_buf_line_count(bufnr) > 80
+          and aerial.num_symbols(bufnr) > 4
+          and not aerial.was_closed()
+          and (
+            vim.fn.winwidth(0)
               - (vim.bo.textwidth ~= 0 and vim.bo.textwidth or 80) -- textwidth
               - 8 -- statuscolumn
               - 10 -- min aerial width
             -- - math.min(20, math.floor(vim.o.columns * 0.2))
-            >= 0)
+            >= 0
+          )
       end,
     },
     keys = {
