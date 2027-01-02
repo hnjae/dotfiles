@@ -25,7 +25,7 @@ Take the style from this file, not from the existing sheets: many predate these 
 
 One file per command, named after the command the user types, not its package: `MP4Box.cheat` rather than `gpac.cheat`. Put the package name second in the tags. A pipeline goes in the file of the tool that does the main work.
 
-- Folders group the sheets by purpose, such as `video-container/`, and for the user's eye only; navi neither shows nor searches them. Look for the tool's sheet in every folder before you create one, and put a new sheet next to related tools.
+- Folders are for the user's eye only; navi neither shows nor searches them. Look for the tool's sheet in every folder before you create one, then place a new sheet as described under Folders.
 - Subcommands go in the tool's file, so that they share its variables. Split one off as `<tool>-<subcommand>.cheat` only when it has several entries and a suggestion list of its own, as in `git-stash.cheat`, and make `git-stash` its first tag.
 - Programs from one package that are used on their own get separate files: `mkvmerge.cheat` and `mkvpropedit.cheat`. Keep a suite whose programs are used one after another for one job in a single file with the suite's name, such as `lvm.cheat` for `pvcreate`, `vgcreate`, and `lvcreate`. A wrapped command belongs to the program it is run for: `direnv exec . codex` goes in `codex.cheat`.
 - Name a sheet `_<task>.cheat` only when no command stands for it: a recipe that chains several programs (`_copy.cheat`), or one that nobody would look up by its command (`_users.cheat`, which reads `/etc/passwd` with `cut`). Make the task, without the underscore, the first tag. A suite name such as `lvm` takes no underscore.
@@ -49,6 +49,14 @@ $ user_unit: systemctl --user list-units --all --plain --no-legend --- --column 
 - Put all `$` lines at the end of the file, after the entries.
 - To reuse another sheet's variables, write `@` followed by that sheet's complete tag string.
 - Use `;` for a note to whoever edits the sheet.
+
+### Folders
+
+- Group tools that make sense only inside one ecosystem under its name: `zfs/`, `nix/`, `systemd/`. Group all others by what they handle: `storage/`, `video-container/`, `network/`.
+- When two folders fit, use the narrower one: `mkfs.btrfs` goes in `btrfs/`, not `storage/`.
+- Create a folder when three sheets belong in it, and keep folders one level deep. Until then, leave the sheet at the top level; a sheet without related sheets stays there.
+- Name a folder with a lowercase English noun, joined by `-`, that tells which sheets belong in it. Avoid names that accept anything, such as `utilities`, `tools`, or `misc`: such a folder grows until it groups nothing. Use a platform name such as `linux/` only for tools of the system itself that fit nowhere narrower.
+- The user arranges the folders. Propose a move of existing sheets instead of making it while you work on something else.
 
 ## Descriptions
 
