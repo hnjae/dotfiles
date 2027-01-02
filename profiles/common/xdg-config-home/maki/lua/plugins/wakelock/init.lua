@@ -63,14 +63,15 @@ local function acquire()
     "--mode=block",
     "sleep",
     "infinity",
-  }, {
-    scope = "plugin",
-    stdout = false,
-    stderr = false,
-    on_exit = function()
-      job_id = nil
-    end,
-  })
+  },
+    {
+      scope = "plugin",
+      stdout = false,
+      stderr = false,
+      on_exit = function()
+        job_id = nil
+      end,
+    })
   if not id then
     local reason = tostring(err)
     maki.log.warn("wakelock: systemd-inhibit failed to start: " .. reason)

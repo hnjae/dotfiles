@@ -7,11 +7,7 @@ local filter_win = function(window_id, filters)
   local win_bo = vim.bo[bufnr]
 
   -- Check filetype against filter
-  if
-    filters.bo
-    and filters.bo.filetype
-    and vim.tbl_contains(filters.bo.filetype, win_bo.filetype)
-  then
+  if filters.bo and filters.bo.filetype and vim.tbl_contains(filters.bo.filetype, win_bo.filetype) then
     return true
   end
 

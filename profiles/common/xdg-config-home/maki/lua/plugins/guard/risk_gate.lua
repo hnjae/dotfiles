@@ -24,8 +24,7 @@ local STATE_TIMEOUT_MS = 5000
 -- Linux refuses a longer argument (128 KiB).
 local MAX_STATE_BYTES = 120000
 
-local NO_WORKAROUND =
-  "Do not retry this operation or attempt any workaround (other tools, flags, or paths)."
+local NO_WORKAROUND = "Do not retry this operation or attempt any workaround (other tools, flags, or paths)."
 
 local function set(names)
   local out = {}
@@ -135,9 +134,7 @@ local function earlier_calls(session, messages)
   -- The newest message holds the call under review.
   for i = 1, #messages - 1 do
     for _, block in ipairs(messages[i].content or {}) do
-      if
-        block.type == "tool_use" and (block.name == "batch" or not UNREVIEWED_TOOLS[block.name])
-      then
+      if block.type == "tool_use" and (block.name == "batch" or not UNREVIEWED_TOOLS[block.name]) then
         remember(calls, block.name, describe(block.input))
       end
     end
@@ -204,28 +201,21 @@ end
 local function blocked_message(concern)
   local guard = "BLOCKED by Risk Gate, an external guard that reviews tool calls\n\nReason: "
   if concern.failure then
-    return guard
-      .. ("Risk Gate could not review this call (%s). It did not judge the call risky."):format(
+    return guard .. ("Risk Gate could not review this call (%s). It did not judge the call risky."):format(
         concern.failure
       )
       .. "\n\nDo not attempt any workaround (other tools, flags, or paths). Report the failure to the user."
   end
-  return guard
-    .. concern.risk
-    .. (concern.blocked and "" or ", and nobody can approve it in this mode")
-    .. rule_line(concern)
-    .. "\n\n"
-    .. NO_WORKAROUND
+  return guard .. concern.risk
+    .. (concern.blocked and "" or ", and nobody can approve it in this mode") .. rule_line(concern)
+    .. "\n\n" .. NO_WORKAROUND
     .. " Approval in chat does not lift this block. Report the block to the user, who can run the command manually, and continue with the rest of the task."
 end
 
 -- What the agent gets for a call that the user refused.
 local function denied_message(concern)
-  return "DENIED by the user, when Risk Gate asked for approval\n\nReason for asking: "
-    .. (concern.risk or summary(concern))
-    .. rule_line(concern)
-    .. "\n\n"
-    .. NO_WORKAROUND
+  return "DENIED by the user, when Risk Gate asked for approval\n\nReason for asking: " .. (concern.risk
+      or summary(concern)) .. rule_line(concern) .. "\n\n" .. NO_WORKAROUND
     .. " Ask the user what to do instead."
 end
 
@@ -258,19 +248,21 @@ local function ask_model(state, timeout)
   local response, err = maki.net.request(POLICY.base_url .. "/decisions", {
     method = "POST",
     headers = { Authorization = "Bearer " .. key, ["Content-Type"] = "application/json" },
-    body = assert(maki.json.encode({
-      model = POLICY.model,
-      input = prepared,
-      questions = {
-        { type = "predicate", name = "risky", instructions = POLICY.instructions },
-        {
-          type = "choice",
-          name = "rule",
-          instructions = POLICY.rule_question,
-          choices = POLICY.rules,
+    body = assert(
+      maki.json.encode({
+        model = POLICY.model,
+        input = prepared,
+        questions = {
+          { type = "predicate", name = "risky", instructions = POLICY.instructions },
+          {
+            type = "choice",
+            name = "rule",
+            instructions = POLICY.rule_question,
+            choices = POLICY.rules,
+          },
         },
-      },
-    })),
+      })
+    ),
     timeout = timeout,
     retry = 0,
   })
@@ -316,11 +308,8 @@ local function review(tool, input, action, session, deadline_ms)
   local before = last(calls, POLICY.max_earlier_calls)
   remember(calls, tool, action)
 
-  if
-    WRITE_TOOLS[tool]
-    and type(input.path) == "string"
-    and is_ordinary_project_file(input.path, cwd)
-  then
+  if WRITE_TOOLS[tool] and type(input.path) == "string"
+    and is_ordinary_project_file(input.path, cwd) then
     return nil
   end
   -- Not judged on a part of it.
@@ -398,8 +387,7 @@ maki.api.set_slot("permission.prompt", function(prev, req, ctx)
   if nobody_can_answer() then
     return {
       decision = "deny",
-      guidance = "This call needs an approval, and nobody can give it in this mode. "
-        .. NO_WORKAROUND
+      guidance = "This call needs an approval, and nobody can give it in this mode. " .. NO_WORKAROUND
         .. " Report the denial to the user, and continue with the rest of the task.",
     }
   end
@@ -441,7 +429,8 @@ maki.keymap.set({ "n", "i" }, "<S-Tab>", function()
     earlier[session] = nil
     show(session)
   end
-end, { desc = "Toggle the risk gate, the automatic review of tool calls" })
+end, { desc = "Toggle the risk gate, the automatic review of tool calls" }
+)
 
 maki.api.register_command({
   name = "/unattended",

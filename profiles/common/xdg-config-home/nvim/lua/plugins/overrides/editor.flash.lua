@@ -6,7 +6,6 @@ return {
   [1] = "flash.nvim",
   optional = true,
 
-  -- stylua: ignore
   keys = {
     -- disable lazyvim's default:
     -- { "s", mode = { "n", "x", "o" }, "<Nop>", },

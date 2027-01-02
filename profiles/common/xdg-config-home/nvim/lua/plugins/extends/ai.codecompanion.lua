@@ -8,8 +8,7 @@ return {
   lazy = true,
   event = "VeryLazy", -- maybe something else
   opts = function(_, opts)
-    local code_prompt =
-      [[You are a code editor AI that modifies, optimizes, or fixes code snippets. When given code, respond with only the edited version without explanations, comments, or additional text.]]
+    local code_prompt = [[You are a code editor AI that modifies, optimizes, or fixes code snippets. When given code, respond with only the edited version without explanations, comments, or additional text.]]
 
     local function litellm_adapter(model, extra)
       return function()
@@ -158,7 +157,8 @@ Return only the commit message.]],
               content = function()
                 local diff = vim
                   .system({ "git", "diff", "--no-ext-diff", "--staged" }, { text = true })
-                  :wait().stdout
+                  :wait()
+                  .stdout
                 return string.format("```diff\n%s\n```", diff)
               end,
             },
@@ -253,14 +253,44 @@ Please respond by writing table driven unit tests for the code above.]],
       },
     })
   end,
-  -- stylua: ignore
   keys = {
-    { [1] = "<Leader>itp", mode = "v", [2] = ":<C-u>'<,'>CodeCompanion /proofread<CR>", desc = "proofread" },
-    { [1] = "<Leader>itg", mode = "v", [2] = ":<C-u>'<,'>CodeCompanion /grammar_check<CR>", desc = "grammar-check" },
-    { [1] = "<Leader>itt", mode = "v", [2] = ":<C-u>'<,'>CodeCompanion /english_translate<CR>", desc = "english-translate" },
-    { [1] = "<Leader>ite", mode = "v", [2] = ":<C-u>'<,'>CodeCompanion /edit_commit_msg<CR>", desc = "edit-commit-message" },
-    { [1] = "<Leader>itu", mode = "v", [2] = ":<C-u>'<,'>CodeCompanion /unit_tests<CR>", desc = "unit-tests" },
-    { [1] = "<Leader>itg", mode = "n", ft = "gitcommit", [2] = "<cmd>CodeCompanion /generate_commit<CR>", desc = "generate-commit" },
+    {
+      [1] = "<Leader>itp",
+      mode = "v",
+      [2] = ":<C-u>'<,'>CodeCompanion /proofread<CR>",
+      desc = "proofread",
+    },
+    {
+      [1] = "<Leader>itg",
+      mode = "v",
+      [2] = ":<C-u>'<,'>CodeCompanion /grammar_check<CR>",
+      desc = "grammar-check",
+    },
+    {
+      [1] = "<Leader>itt",
+      mode = "v",
+      [2] = ":<C-u>'<,'>CodeCompanion /english_translate<CR>",
+      desc = "english-translate",
+    },
+    {
+      [1] = "<Leader>ite",
+      mode = "v",
+      [2] = ":<C-u>'<,'>CodeCompanion /edit_commit_msg<CR>",
+      desc = "edit-commit-message",
+    },
+    {
+      [1] = "<Leader>itu",
+      mode = "v",
+      [2] = ":<C-u>'<,'>CodeCompanion /unit_tests<CR>",
+      desc = "unit-tests",
+    },
+    {
+      [1] = "<Leader>itg",
+      mode = "n",
+      ft = "gitcommit",
+      [2] = "<cmd>CodeCompanion /generate_commit<CR>",
+      desc = "generate-commit",
+    },
   },
   dependencies = {
     { "nvim-treesitter/nvim-treesitter" },

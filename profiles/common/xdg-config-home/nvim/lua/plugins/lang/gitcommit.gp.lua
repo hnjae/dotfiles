@@ -86,8 +86,7 @@ Return only the commit message.
 {{selection}}
 ```]]
       local agent = gp.get_command_agent("light")
-      agent.system_prompt =
-        [[Transform my rough commit text into a conventional commit message. Follow the format type(optional scope): description where type is one of: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
+      agent.system_prompt = [[Transform my rough commit text into a conventional commit message. Follow the format type(optional scope): description where type is one of: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
 
 If my text doesn't clearly indicate the type, infer it from context. Use clear, simple English accessible to non-native speakers. Keep the message concise (under 72 characters if possible).
 

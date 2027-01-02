@@ -4,6 +4,7 @@
 -- default: `<C-l>`, which redraws the screen in Claude Code and Antigravity.
 maki.keymap.set({ "n", "i" }, "<M-p>", function()
   maki.ui.action("model_picker")
-end, { desc = "Model picker" })
+end, { desc = "Model picker" }
+)
 
 maki.keymap.set({ "n", "i" }, "<C-l>", function() end, { desc = "Disabled" })

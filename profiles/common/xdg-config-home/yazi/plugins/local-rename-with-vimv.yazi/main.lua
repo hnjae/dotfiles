@@ -66,7 +66,8 @@ return {
     end
 
     local permit = ui.hide()
-    local cmd = Command("vimv")
+    local cmd = Command
+      ("vimv")
       :cwd(data.cwd)
       :stdin(Command.INHERIT)
       :stdout(Command.INHERIT)

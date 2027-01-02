@@ -88,9 +88,7 @@ function M.relative(file, root)
     return file:sub(#base + 2)
   end
   return nil,
-    file
-      .. " is not a file under "
-      .. base
+    file .. " is not a file under " .. base
       .. "; pass in path the directory to search, which must contain it"
 end
 

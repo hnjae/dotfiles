@@ -43,15 +43,13 @@ function M.continuation(record, feedback)
   }
   if feedback and feedback:match("%S") then
     lines[#lines + 1] = ""
-    lines[#lines + 1] =
-      "The completion audit rejected the previous claim. Address this reason with new evidence:"
+    lines[#lines + 1] = "The completion audit rejected the previous claim. Address this reason with new evidence:"
     lines[#lines + 1] = "<audit_reason>"
     lines[#lines + 1] = escape(feedback)
     lines[#lines + 1] = "</audit_reason>"
   end
   lines[#lines + 1] = ""
-  lines[#lines + 1] =
-    "Call goal_update only when the goal is complete or blocked. Keep the goal active while work remains."
+  lines[#lines + 1] = "Call goal_update only when the goal is complete or blocked. Keep the goal active while work remains."
   return table.concat(lines, "\n")
 end
 

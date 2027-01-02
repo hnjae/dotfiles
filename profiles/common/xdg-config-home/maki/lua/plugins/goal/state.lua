@@ -153,11 +153,7 @@ function M.validate_record(record)
     if record.summary ~= nil then
       return nil, "active goal cannot have a summary"
     end
-  elseif
-    record.status == "auditing"
-    or record.status == "blocked"
-    or record.status == "complete"
-  then
+  elseif record.status == "auditing" or record.status == "blocked" or record.status == "complete" then
     if not non_empty(record.summary) then
       return nil, record.status .. " goal must have a non-empty summary"
     end
@@ -328,8 +324,10 @@ function M.after_turn(record, execution_id, tools_used, limits, now)
   if next_record.rounds >= limits.rounds then
     next_record.status = "paused"
     next_record.summary = nil
-    next_record.audit_reason =
-      string.format("reached the limit of %d rounds; /goal resume to continue", limits.rounds)
+    next_record.audit_reason = string.format(
+      "reached the limit of %d rounds; /goal resume to continue",
+      limits.rounds
+    )
     next_record.updated_at = now
     return next_record, "paused"
   end

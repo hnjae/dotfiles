@@ -98,10 +98,8 @@ function M.render(job)
   local stdout = job.stdout or ""
   local stderr = (job.stderr or ""):gsub("%s+$", "")
   if job.exit_code ~= 0 then
-    return "error: ast-grep outline exited with status "
-      .. tostring(job.exit_code)
-      .. (stderr ~= "" and (": " .. stderr) or ""),
-      true
+    return "error: ast-grep outline exited with status " .. tostring(job.exit_code)
+        .. (stderr ~= "" and (": " .. stderr) or ""), true
   end
   if stderr ~= "" then
     return "error: " .. stderr, true

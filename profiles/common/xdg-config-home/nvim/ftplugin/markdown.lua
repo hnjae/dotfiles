@@ -46,7 +46,9 @@ end
 
 vim.keymap.set("n", "<LocalLeader>=", function()
   shift_heading(1)
-end, { buffer = true, desc = "Markdown: Increase Heading Level" })
+end, { buffer = true, desc = "Markdown: Increase Heading Level" }
+)
 vim.keymap.set("n", "<LocalLeader>-", function()
   shift_heading(-1)
-end, { buffer = true, desc = "Markdown: Decrease Heading Level" })
+end, { buffer = true, desc = "Markdown: Decrease Heading Level" }
+)

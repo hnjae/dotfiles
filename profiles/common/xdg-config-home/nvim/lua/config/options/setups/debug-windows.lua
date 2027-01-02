@@ -31,4 +31,5 @@ vim.api.nvim_create_user_command("DebugWindows", function()
 
   print(vim.inspect(msg))
   -- require("messages.api").capture_thing(msg)
-end, {})
+end, {}
+)

@@ -11,7 +11,7 @@ return {
   opts = {
     ---@type wk.Spec[]
     spec = {},
-    ---@type wk.IconRule[]|false
+    ---@type wk.IconRule[] | false
 
     icons = {
       mappings = vim.o.termguicolors,

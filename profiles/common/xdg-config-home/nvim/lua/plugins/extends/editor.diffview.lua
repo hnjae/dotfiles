@@ -23,8 +23,8 @@ return {
   opts = {
     use_icons = vim.o.termguicolors,
     icons = { -- Only applies when use_icons is true.
-      folder_closed = " ", --nf-cod-folder
-      folder_open = " ", --nf-cod-folder_opened
+      folder_closed = " ", -- nf-cod-folder
+      folder_open = " ", -- nf-cod-folder_opened
     },
     signs = {
       -- fold_closed = "",
@@ -33,7 +33,7 @@ return {
       -- fold_open = "󰞖", -- nf-md-arrow-expand-down
       -- fold_closed = " ", -- nf-oct-fold
       -- fold_open = " ", -- nf-oct-fold_down
-      done = "", --nf-oct-check
+      done = "", -- nf-oct-check
     },
   },
   keys = {

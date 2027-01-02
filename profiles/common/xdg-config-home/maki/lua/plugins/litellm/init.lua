@@ -32,11 +32,8 @@ local function root_url(base)
 end
 
 local function listed_id(model)
-  if
-    type(model) == "table"
-    and type(model.id) == "string"
-    and string.sub(model.id, 1, #HIDDEN_PREFIX) ~= HIDDEN_PREFIX
-  then
+  if type(model) == "table" and type(model.id) == "string"
+    and string.sub(model.id, 1, #HIDDEN_PREFIX) ~= HIDDEN_PREFIX then
     return { id = model.id }
   end
   return nil
@@ -82,11 +79,7 @@ end
 local function join(listed, groups)
   local by_group = {}
   for _, group in ipairs(groups) do
-    if
-      type(group) == "table"
-      and group.mode == CHAT_MODE
-      and type(group.model_group) == "string"
-    then
+    if type(group) == "table" and group.mode == CHAT_MODE and type(group.model_group) == "string" then
       by_group[group.model_group] = group
     end
   end

@@ -23,11 +23,8 @@ local TIMEOUT_MS = 3000
 -- stop every command. Set this to true to block instead.
 local FAIL_CLOSED = false
 
-if
-  maki.fn.executable("cc-safety-net") ~= 1
-  or maki.fn.executable("node") ~= 1
-  or not maki.fs.metadata(WRAPPER)
-then
+if maki.fn.executable("cc-safety-net") ~= 1 or maki.fn.executable("node") ~= 1
+  or not maki.fs.metadata(WRAPPER) then
   maki.log.warn(
     "cc_safety_net: node, cc-safety-net, or check.mjs is missing; command guard disabled"
   )

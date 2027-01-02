@@ -17,8 +17,7 @@ return {
 
           local hidden_buffers = vim.tbl_filter(function(bufnr)
             local bufinfo = vim.fn.getbufinfo(bufnr)[1]
-            if
-              bufinfo.hidden == 1 -- buffer is no longer displayed in a window
+            if bufinfo.hidden == 1 -- buffer is no longer displayed in a window
               and bufinfo.loaded == 1 -- shown in a window or hidden
               and bufinfo.listed == 1 -- buffer shows up in the buffer list
               -- and bufinfo.changed == 0 -- 변경 사항이 있는 버퍼 제외 (snacks 가 저장할지 물어봄)

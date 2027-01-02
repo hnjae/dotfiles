@@ -44,12 +44,7 @@ local function load()
   for _, entry in ipairs(entries) do
     local name, kind = entry[1], entry[2]
     local stem, ext = name:match("^(.*)%.([^.]+)$")
-    if
-      stem
-      and seen[stem] == nil
-      and EXTENSIONS[ext:lower()]
-      and (kind == "file" or kind == "link")
-    then
+    if stem and seen[stem] == nil and EXTENSIONS[ext:lower()] and (kind == "file" or kind == "link") then
       local text = maki.fs.read(maki.fs.joinpath(dir, name))
       if text then
         text = text:gsub("%s+$", "")

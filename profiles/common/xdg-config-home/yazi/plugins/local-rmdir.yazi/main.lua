@@ -134,11 +134,15 @@ return {
 
     local content = {}
     if removed > 0 then
-      content[#content + 1] =
-        string.format("Removed %s.", count_label(removed, "empty directory", "empty directories"))
+      content[#content + 1] = string.format(
+        "Removed %s.",
+        count_label(removed, "empty directory", "empty directories")
+      )
     end
-    content[#content + 1] =
-      string.format("Failed to remove %s.", count_label(failed, "entry", "entries"))
+    content[#content + 1] = string.format(
+      "Failed to remove %s.",
+      count_label(failed, "entry", "entries")
+    )
     content[#content + 1] = "Only empty directories can be removed."
 
     notify("warn", table.concat(content, " "), 7)

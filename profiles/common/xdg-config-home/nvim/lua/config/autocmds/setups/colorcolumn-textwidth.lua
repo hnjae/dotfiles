@@ -131,17 +131,18 @@ M.setup = function()
 
   vim.api.nvim_create_autocmd({
     "WinResized",
-  }, {
-    group = au_id,
-    callback = function()
-      -- NOTE: WinResized 이벤트는 Size 가 변한 모든 윈도우에 대해서 발생하는게 아니라, 포커스된 윈도우에 대해서만 발생한다. <2025-04-22>
+  },
+    {
+      group = au_id,
+      callback = function()
+        -- NOTE: WinResized 이벤트는 Size 가 변한 모든 윈도우에 대해서 발생하는게 아니라, 포커스된 윈도우에 대해서만 발생한다. <2025-04-22>
 
-      -- 현재 윈도우 뿐만 아니라, 영향 받은 다른 모든 윈도우에 대해서 colorcolumn 을 설정.
-      for _, winid in ipairs(vim.v.event.windows) do
-        win_set_colorcolumn(winid, vim.api.nvim_win_get_buf(winid))
-      end
-    end,
-  })
+        -- 현재 윈도우 뿐만 아니라, 영향 받은 다른 모든 윈도우에 대해서 colorcolumn 을 설정.
+        for _, winid in ipairs(vim.v.event.windows) do
+          win_set_colorcolumn(winid, vim.api.nvim_win_get_buf(winid))
+        end
+      end,
+    })
 
   vim.api.nvim_create_autocmd({ "OptionSet" }, {
     pattern = { "textwidth" },

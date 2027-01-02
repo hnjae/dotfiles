@@ -34,8 +34,7 @@ local spec = {
       end
 
       sources = vim.tbl_map(function(source)
-        return rename_sources[source]
-          or (source:sub(-3, -1) == "_ls" and source:sub(1, -4) .. "-ls")
+        return rename_sources[source] or (source:sub(-3, -1) == "_ls" and source:sub(1, -4) .. "-ls")
           or source
       end, sources)
 
