@@ -94,7 +94,7 @@ command = "ruff"
 options = ["format"]
 includes = ["*.py", "*.pyi"]
 
-[formatter.stylua]
-command = "stylua"
-options = ["--search-parent-directories"]
+[formatter.luafmt]
+command = "luafmt"
+options = ["--write"]
 includes = ["*.lua"]

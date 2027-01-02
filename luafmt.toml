@@ -1,25 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2027 KIM Hyunjae
 
-# Kept as close to stylua.toml as luafmt allows: the commit hook still formats with stylua.
-
-[syntax]
-level = "LuaJIT"
-
 [indent]
 kind = "Space"
 width = 2
 
 [layout]
 max_line_width = 100
+# Keep the line breaks the author chose for call arguments and tables.
 prefer_call_args_layout_from_source = true
 prefer_table_layout_from_source = true
 
 [output]
 # luafmt 0.25.1 otherwise drops a `;` that keeps the next `(...)` line from being parsed as a call.
 preserve_statement_semicolon = true
-trailing_table_separator = "Multiline"
 quote_style = "Double"
+trailing_table_separator = "Multiline"
 
 [spacing]
 space_before_lambda_func_paren = false
