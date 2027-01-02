@@ -10,7 +10,7 @@ local sigfile="${initfile}.sig"
 local sig="${commands[navi]:A}"
 
 alias -- ne="navi-edit"
-alias -- nt="navi-show"
+alias -- ns="navi-show"
 
 # Cache invalidation policy:
 # - `-ot` catches ordinary in-place navi updates.

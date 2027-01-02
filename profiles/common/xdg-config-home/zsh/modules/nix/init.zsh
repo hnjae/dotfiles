@@ -9,7 +9,6 @@ fi
 alias nf="nix flake"
 alias nfh="nix flake show"
 alias nsp="nix search nixpkgs"
-alias ns="nix shell --impure 'nixpkgs#"
 alias nx="nix run --impure 'nixpkgs#"
 
 # HACK: shfmt 가 현재 `$commands[oh-my-posh]` 를 `$commands[oh - my - - posh]` 로 포맷팅해서 별도 변수 사용. <shfmt 3.13.1; 2026-05-09>
