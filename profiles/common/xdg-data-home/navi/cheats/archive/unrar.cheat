@@ -1,4 +1,4 @@
-% unrar, rar
+% unrar, rar, archive
 
 # list rar archive
 unrar l <archive>
