@@ -54,7 +54,7 @@ bindkey "\E[4~" end-of-line
 ZSH_AUTOSUGGEST_STRATEGY=(match_prev_cmd completion)
 
 ################################################################################
-# Bootstrap zimfw (NOTE: zimfw 를 git-submodule 로 사용 중.)
+# Bootstrap zimfw (NOTE: zimfw.zsh 는 external.toml 이 고정한 버전.)
 ################################################################################
 zstyle ':zim:zmodule' use 'degit'
 typeset -g ZIM_HOME="${XDG_DATA_HOME}/zimfw"

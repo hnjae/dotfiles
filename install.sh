@@ -17,7 +17,4 @@ fi
 
 cd "$script_dir"
 
-git submodule sync --quiet --recursive
-git submodule update --init --recursive
-
 exec ./dots install "$@"

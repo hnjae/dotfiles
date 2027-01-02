@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
+    from externals.store import Store
+
     from .layout import Plan, Target
 
 DEFAULT_ROOTS = {
@@ -81,11 +83,13 @@ class Sync:
 
     repo: Path
     roots: Roots
+    store: Store
     write: bool
     changes: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
     opened: set[Path] = field(default_factory=set)
     supplied: set[str] = field(default_factory=set)
+    recorded: dict[str, str] = field(default_factory=dict)
 
     def run(self, plan: Plan) -> None:
         """Remove stale links, then create links and seeds."""
@@ -94,8 +98,11 @@ class Sync:
             self.roots.live(target): self.repo / source
             for target, source in plan.links.items()
         }
+        for target, (external, path) in plan.fetched.items():
+            live = self.roots.live(target)
+            wanted[live] = self.store.link(external) / path
         state_file = self.roots.state / "links.json"
-        recorded = self._read_record(state_file)
+        recorded = self.recorded = self._read_record(state_file)
         self._remove_stale(wanted, recorded)
         for live, source in sorted(wanted.items()):
             self._attempt(self._link, live, source)
@@ -213,13 +220,19 @@ class Sync:
         return path.is_relative_to(self.repo)
 
     def _is_ours(self, link: Path) -> bool:
-        """Return whether a symlink points into the repository.
+        """Return whether this program made a symlink.
 
         Returns:
-            Whether its target, read without following it, is inside.
+            Whether it is recorded, or its target, read without following it,
+            is inside the repository or the store.
         """
-        target = Path(os.path.normpath(link.parent / link.readlink()))
-        return self._into_repo(target)
+        text = str(link.readlink())
+        if self.recorded.get(str(link)) == text:
+            return True
+        target = Path(os.path.normpath(link.parent / text))
+        return self._into_repo(target) or target.is_relative_to(
+            self.store.root
+        )
 
     def _unlink_ours(self, link: Path) -> None:
         """Remove one of our links unless a program stored files behind it.
@@ -228,7 +241,11 @@ class Sync:
             ConflictError: If its target holds files that Git does not track.
         """
         directory = Path(os.path.normpath(link.parent / link.readlink()))
-        if directory.is_dir() and (files := self._untracked(directory)):
+        if (
+            self._into_repo(directory)
+            and directory.is_dir()
+            and (files := self._untracked(directory))
+        ):
             message = (
                 f"{link} links to {directory}, where a program stored "
                 f"{len(files)} files, such as {files[0]}; move them out first"
@@ -298,8 +315,12 @@ class Sync:
         """Link one path.
 
         Raises:
-            ConflictError: If the live path holds something else.
+            ConflictError: If the live path holds something else, or there is
+                nothing to link to because a fetch failed.
         """
+        if self.write and not source.exists():
+            message = f"{live} is not linked: {source} does not exist"
+            raise ConflictError(message)
         if self._open_parent(live) and os.path.lexists(live):
             if points_to(live, source):
                 return

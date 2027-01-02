@@ -15,6 +15,6 @@ alias ${pf}i="zimfw install -v && exec zsh"
 alias ${pf}r="zimfw reinstall -v && exec zsh"
 alias ${pf}u="zimfw update -v && exec zsh"
 
-# alias ${pf}ug="zimfw upgrade && exec zsh"; zimfw 는 git-submodule 로 관리되는 중
+# alias ${pf}ug="zimfw upgrade && exec zsh"; zimfw 버전은 external.toml 로 관리되는 중
 
 unset pf

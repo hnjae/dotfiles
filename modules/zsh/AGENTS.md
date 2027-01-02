@@ -8,7 +8,7 @@ Scope: everything under this module. The paths below are relative to `link/confi
 - Editing `.zimrc` makes the next `.zshrc` run `zimfw init -q` and rewrite `${ZIM_HOME}/init.zsh`.
 - `NOSYSZSHRC` and `no_global_rcs` keep distro `/etc/zshrc` and `/etc/profile` from overriding `PATH`; `EXTENDED_GLOB` stays off so `#`, `~`, and `^` are literal in globs.
 - `$ZDOTDIR` is a real directory that holds one symlink per file. Write generated caches next to the live file, never next to its target in the repo.
-- `fzf`, `fzf-tab`, and `zsh-vi-mode` vendor upstream code (their `NOTICE.md` stays); upstream sources are submodules under `module/`.
+- `fzf`, `fzf-tab`, and `zsh-vi-mode` vendor upstream code (their `NOTICE.md` stays); the upstream sources of `fzf-tab` and `zsh-vi-mode` are pinned in `external.toml` and appear under `module/` only in the live directory.
 
 ## Adding a module
 

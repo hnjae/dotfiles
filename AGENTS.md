@@ -11,6 +11,7 @@ This repo has one user, so make clean breaks: skip migrations, shims, and legacy
 | `link[@<tag>]/<root>/<path>` | Symlinked to the live path |
 | `seed[@<tag>]/<root>/<path>` | Copied to the live path once; the application owns the copy |
 | `setup[@<tag>]/<program>` | Run at the end of every install, in name order |
+| `external[@<tag>].toml` | Third-party code to fetch and link, see [Third-party code](#third-party-code) |
 | `module.toml` | Exceptions, see below |
 | anything else | Never live: tests, `justfile`, `README.md`, type-checking packages |
 
@@ -18,10 +19,27 @@ This repo has one user, so make clean breaks: skip migrations, shims, and legacy
 - `hosts.toml` gives each host its tags. A host gets every directory without a tag. Two sources must not supply one live path on the same host.
 - Name a module after its directory below `~/.config`, or after the dot-directory without its dot. Put the files of one topic in one module even when they are live in different places. The KDE desktop is one module, `kde`.
 - Each file is its own symlink inside a real directory, so a file that a program writes next to it stays out of the checkout. After you add, move, or delete a file, `./dots install` updates the links; edits need no step.
-- `link_dirs` in `module.toml` lists directories to link as a whole. Use it only for a directory into which no program writes, or for a program that rejects symlinked files. A submodule is always linked as a whole, so keep one that a program writes into outside `link/` and commit symlinks to the files it must supply, as `zsh` does with `zimfw/`.
+- `link_dirs` in `module.toml` lists directories to link as a whole. Use it only for a directory into which no program writes, or for a program that rejects symlinked files.
 - `default_paths` in `module.toml` lists files that name a default XDG path, such as `~/.config`, because their format has no variables. The linker warns about them when an XDG variable differs. `require_default_paths` stops the install instead; use it for a file that protects something by path.
 - To share a file between modules, keep one copy and commit relative symlinks to it.
 - `./dots check` verifies these rules and runs in `just ci`. `./dots status` shows how the home directory differs. The linker never removes a file, or a link that leads out of the repository: it reports the path and exits 1. It removes a directory that its last link leaves empty.
+
+## Third-party code
+
+Code from another repository that an application loads, such as a zsh plugin or an mpv shader, is pinned in the module's `external[@<tag>].toml` and never committed. Do not add a Git submodule; `./dots check` rejects a nested repository below `modules/`. Agent skills have their own manifest, see [Agent skills](#agent-skills).
+
+```toml
+[thumbfast]
+url = "https://github.com/po5/thumbfast.git"
+commit = "3b02f84d6f1fd2fd94110357e06b989883420a8c"
+branch = "master"  # optional; without it, `update` follows the newest version tag
+links = { "thumbfast.lua" = "config/mpv/scripts/thumbfast.lua" }
+```
+
+- `links` maps a path in that repository to `<root>/<path>`, as below `link/`. List single files where they are enough: only those are downloaded. The path `"."` links the whole tree; use it only when the program loads many files from it.
+- `./dots install` fetches what the host's tags select into `$XDG_DATA_HOME/dotfiles-externals/`, then links it. An item that is already there needs no network. One that cannot be fetched keeps its old version, and the install goes on and exits 1.
+- `just externals-update [<module>/<name>...]` pins the newest version and prints what changed. Review the upstream changes, run `./dots install`, and commit the manifest.
+- `tools/externals/` owns the manifests and the fetched trees, `tools/dots/` the links. Both are stdlib-only, because a new host runs them with its own `python3`.
 
 ## Helper programs
 

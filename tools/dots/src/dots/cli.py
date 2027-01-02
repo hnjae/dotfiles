@@ -12,6 +12,8 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 
+from externals.store import Store
+
 from .layout import Plan, build_plan, check_layout, read_hosts, read_modules
 from .live import Roots, Sync
 
@@ -81,6 +83,25 @@ def check_roots(repo: Path, roots: Roots) -> bool:
     return allowed
 
 
+def sync_externals(store: Store, plan: Plan, *, write: bool) -> bool:
+    """Fetch the third-party code of a host, or report what is not fetched.
+
+    Returns:
+        Whether every item is there now.
+    """
+    if not write:
+        outdated = store.outdated(plan.externals)
+        for external in outdated:
+            log("INFO", f"would fetch {external}")
+        return not outdated
+    fetched, failed = store.install(plan.externals)
+    for external in fetched:
+        log("INFO", f"fetch {external}")
+    for external, error in failed.items():
+        log("ERR", f"cannot fetch {external}: {error}")
+    return not failed
+
+
 def run_setup(repo: Path, plan: Plan) -> bool:
     """Run every setup program, going on after a failure.
 
@@ -104,7 +125,7 @@ def main(repo: Path, argv: list[str] | None = None) -> int:
 
     Returns:
         The process exit status: 1 for a problem, a conflict, a failed setup
-        program, or, with ``status``, any difference.
+        program or fetch, or, with ``status``, any difference.
     """
     args = build_parser().parse_args(argv)
     if args.command == "check":
@@ -121,7 +142,9 @@ def main(repo: Path, argv: list[str] | None = None) -> int:
         return 1
 
     write = args.command == "install"
-    sync = Sync(repo, roots, write)
+    store = Store(roots.paths["data"] / "dotfiles-externals")
+    complete = sync_externals(store, plan, write=write)
+    sync = Sync(repo, roots, store, write)
     sync.run(plan)
     for change in sync.changes:
         log("INFO", change if write else f"would {change}")
@@ -130,6 +153,6 @@ def main(repo: Path, argv: list[str] | None = None) -> int:
     if not sync.changes and not sync.conflicts:
         log("INFO", "links and seeds are up to date")
     if not write:
-        return 1 if sync.changes or sync.conflicts else 0
+        return 0 if complete and not sync.changes and not sync.conflicts else 1
     succeeded = args.skip_setup or run_setup(repo, plan)
-    return 0 if succeeded and not sync.conflicts else 1
+    return 0 if complete and succeeded and not sync.conflicts else 1

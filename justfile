@@ -27,11 +27,10 @@ lint:
     prek run --config prek.toml --all-files
     prek run --config prek.toml --all-files --hook-stage manual
 
-# Check that every file of modules/ has a valid place and every submodule a URL.
+# Check that every file of modules/ has a valid place and every external a valid pin.
 [group('ci')]
 layout-check:
     ./dots check
-    git submodule status >/dev/null
 
 # Show how this home directory differs from the repository.
 status:
@@ -74,22 +73,14 @@ subprojects-ci:
 [group('ci')]
 ci: layout-check lint subprojects-ci agent-skills-test navi-grammar-test
 
-update-submodules:
-    scripts/update-submodules.sh
-
-sync-submodules:
-    git submodule foreach --recursive 'git reset --hard && git clean -fd'
-    git submodule sync --quiet --recursive  # URL Update
-    git submodule update --init --recursive # 실제 코드 가져오기
+# Pin the newest version of the third-party code in modules/*/external*.toml.
+externals-update *names:
+    tools/externals/externals.py update {{ names }}
 
 update-dotfiles:
     git fetch --all --prune
     git reset --hard origin/main
-    git submodule sync --recursive
-    git submodule update --init --recursive --force
     git clean -ffd
-    git submodule foreach --recursive 'git reset --hard'
-    git submodule foreach --recursive 'git clean -ffd'
     ./install.sh
 
 commit:

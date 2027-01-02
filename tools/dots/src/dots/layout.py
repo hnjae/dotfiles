@@ -10,12 +10,17 @@ import os
 import re
 import subprocess
 import tomllib
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+
+from externals.manifest import is_plain_path, read_externals
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
+
+    from externals.manifest import External
 
 ROOTS = ("home", "config", "data", "bin")
 KINDS = ("link", "seed", "setup")
@@ -77,6 +82,9 @@ class Plan:
 
     links: dict[Target, str] = field(default_factory=dict)
     seeds: dict[Target, str] = field(default_factory=dict)
+    externals: list[External] = field(default_factory=list)
+    fetched: dict[Target, tuple[External, str]] = field(default_factory=dict)
+    """Links into the tree of an external, as the item and a path in it."""
     setup: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
@@ -137,7 +145,7 @@ def list_files(repo: Path) -> list[str]:
     """List the files below ``modules/`` that Git does not ignore.
 
     A file that is not staged yet counts, so that a new file can be linked
-    before its first commit. A submodule is listed as its directory.
+    before its first commit. A nested repository is listed as its directory.
 
     Returns:
         The sorted paths relative to the repository.
@@ -166,6 +174,12 @@ def build_plan(repo: Path, tags: tuple[str, ...]) -> Plan:
         _, module_name, *rest = name.split("/")
         if not rest or module_name not in modules:
             continue
+        if (repo / name).is_dir() and not (repo / name).is_symlink():
+            plan.errors.append(
+                f"{name}: a nested repository; pin it in external.toml, "
+                "or remove it with `git clean -ffd` if it was a submodule"
+            )
+            continue
         kind, _, tag = rest[0].partition("@")
         if kind not in KINDS or (tag and tag not in tags):
             continue
@@ -187,8 +201,33 @@ def build_plan(repo: Path, tags: tuple[str, ...]) -> Plan:
             _add(plan, plan.links, directory, source)
         elif not name.endswith(NEVER_LINKED):
             _add(plan, plan.links, target, name)
+    _add_externals(plan, repo, tags)
     plan.errors += _overlaps(plan)
     return plan
+
+
+def _add_externals(plan: Plan, repo: Path, tags: tuple[str, ...]) -> None:
+    """Collect the third-party code of a host and the links into it."""
+    externals, problems = read_externals(repo)
+    plan.errors += problems
+    for external in externals:
+        if external.tag and external.tag not in tags:
+            continue
+        plan.externals.append(external)
+        for path, live in external.links:
+            root, _, below = live.partition("/")
+            target = Target(root, below)
+            if root not in ROOTS or not is_plain_path(below):
+                plan.errors.append(
+                    f"{external}: {live!r} is not <{'|'.join(ROOTS)}>/<path>"
+                )
+            elif target in plan.fetched:
+                other = plan.fetched[target][0]
+                plan.errors.append(
+                    f"{target}: supplied by {other} and {external}"
+                )
+            else:
+                plan.fetched[target] = (external, path)
 
 
 def _add(
@@ -201,18 +240,19 @@ def _add(
 
 
 def _overlaps(plan: Plan) -> Iterator[str]:
-    """Find targets that are seeded and linked, or lie below another link.
+    """Find targets that have two kinds of source, or lie below another one.
 
     Yields:
         One message per overlap.
     """
-    for target in [*plan.links, *plan.seeds]:
-        if target in plan.links and target in plan.seeds:
-            yield f"{target}: both linked and seeded"
+    kinds = Counter([*plan.links, *plan.seeds, *plan.fetched])
+    for target, count in kinds.items():
+        if count > 1:
+            yield f"{target}: supplied by more than one of link, seed, external"
         parts = target.path.split("/")
         for end in range(1, len(parts)):
             parent = Target(target.root, "/".join(parts[:end]))
-            if parent in plan.links or parent in plan.seeds:
+            if parent in kinds:
                 yield f"{target}: lies inside {parent}, which is one file or link"
 
 
@@ -230,6 +270,10 @@ def check_layout(repo: Path) -> list[str]:
         problems.update(build_plan(repo, tags).errors)
     known_tags = {tag for tags in hosts.values() for tag in tags}
     problems.update(_check_names(repo, names, known_tags))
+    for external in read_externals(repo)[0]:
+        if external.tag and external.tag not in known_tags:
+            file = external.manifest.relative_to(repo)
+            problems.add(f"{file}: no host in hosts.toml has this tag")
     for module in modules.values():
         problems.update(_check_module(repo, module, names))
     return sorted(problems)

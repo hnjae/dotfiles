@@ -1,1 +1,0 @@
-../../../zimfw/zimfw.zsh

@@ -12,9 +12,10 @@ lastmod: 2026-12-31T16:52:15+0900
 
 설정은 `modules/<module>/` 에 모듈별로 둔다. 디렉토리 규칙은 [AGENTS](./AGENTS.md) 문서 참고.
 
-- `./install.sh`: submodule 을 받고, 링크를 만들고, 각 모듈의 `setup` 을 실행한다.
+- `./install.sh`: 외부 코드를 받고, 링크를 만들고, 각 모듈의 `setup` 을 실행한다.
 - `./dots status`: 저장소와 홈 디렉토리의 차이를 보여준다.
 - `./dots check`: 저장소의 배치가 규칙에 맞는지 검사한다.
+- `just externals-update`: 모듈의 `external.toml` 에 고정한 외부 코드(zimfw, mpv 셰이더 등)를 최신 버전으로 올린다. 받는 일은 `./dots install` 이 한다.
 
 링크가 아닌 파일이 링크 자리에 있으면 지우지 않고 오류로 알린다. 내용을 비교해 옮긴 뒤 그 파일을 지우고 다시 실행한다.
 
@@ -23,11 +24,11 @@ XDG 환경변수가 기본값과 달라도 그 경로에 설치한다. 단, `cc-
 ## Install
 
 ```sh
-dash -c 'git clone --recurse-submodules --shallow-submodules https://github.com/hnjae/dotfiles "$HOME/.local/share/dotfiles" && "$HOME/.local/share/dotfiles/install.sh"'
+dash -c 'git clone https://github.com/hnjae/dotfiles "$HOME/.local/share/dotfiles" && "$HOME/.local/share/dotfiles/install.sh"'
 
 # OR using SSH
 
-dash -c 'git clone --recurse-submodules --shallow-submodules git@github.com:hnjae/dotfiles "$HOME/.local/share/dotfiles" && "$HOME/.local/share/dotfiles/install.sh"'
+dash -c 'git clone git@github.com:hnjae/dotfiles "$HOME/.local/share/dotfiles" && "$HOME/.local/share/dotfiles/install.sh"'
 ```
 
 ## Claude 에서 skill 사용

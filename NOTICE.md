@@ -24,4 +24,4 @@ Note on the kept `20-no-embedded.conf` row:
 
 - The `20-no-embedded.conf` files are unmodified copies from <https://wiki.archlinux.org/title/font_configuration>, whose license is GFDL 1.3 (<https://wiki.archlinux.org/title/ArchWiki:Copyrights>). They are an aggregate with the rest of this repository and stay under GFDL-1.3-only.
 
-Git submodules (see `.gitmodules`) are independent projects under their own licenses.
+The projects pinned in `modules/*/external*.toml` are not part of this repository; each is fetched at install time under its own license.

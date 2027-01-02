@@ -226,22 +226,120 @@ def test_a_linked_directory_with_runtime_files_is_not_abandoned(world):
     assert (live / "conf").is_symlink()
 
 
-def test_a_submodule_is_linked_as_one_directory(world, tmp_path):
-    upstream = World(tmp_path / "upstream").repo
-    identity = ("-c", "user.name=t", "-c", "user.email=t@example.com")
-    for args in (["add", "."], [*identity, "commit", "--quiet", "-m", "x"]):
-        subprocess.run(["git", *args], cwd=upstream, check=True)
-    world.git(
-        "-c",
-        "protocol.file.allow=always",
-        "submodule",
-        "--quiet",
-        "add",
-        str(upstream),
-        "modules/app/link/config/app/vendor",
+@pytest.fixture
+def pin(world, tmp_path):
+    """Write a manifest whose item comes from a local upstream repository."""
+    upstream = tmp_path / "up.git"
+    upstream.mkdir()
+    (upstream / "file").write_text("upstream")
+    identity = ("-c", "user.name=t", "-c", "user.email=t@example.test")
+
+    def git(*args):
+        return subprocess.run(
+            ["git", *identity, *args],
+            cwd=upstream,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    git("init", "--quiet")
+    git("config", "uploadpack.allowFilter", "true")
+    git("add", ".")
+    git("commit", "--quiet", "--message=x")
+    (world.home / ".gitconfig").write_text(
+        f'[url "file://{tmp_path}/"]\n\tinsteadOf = https://example.test/\n'
     )
+
+    def write(live, name="external.toml", path="file", commit=""):
+        return world.put(
+            f"modules/app/{name}",
+            '[item]\nurl = "https://example.test/up.git"\n'
+            f'commit = "{commit or git("rev-parse", "HEAD")}"\n'
+            f'links = {{ "{path}" = "{live}" }}\n',
+        )
+
+    return write
+
+
+def test_an_external_is_fetched_and_linked_for_its_tag(world, pin):
+    manifest = pin("config/app/third", "external@desktop.toml")
+    live = world.home / ".config/app/third"
+    assert world.run("check") == 0
+    assert world.run("install", host="server") == 0
+    assert not live.is_symlink()
+    assert world.run("status") == 1
+    assert not live.is_symlink()
     assert world.run("install") == 0
-    assert (world.home / ".config/app/vendor").is_symlink()
+    assert live.read_text() == "upstream"
+    assert world.run("status") == 0
+    manifest.unlink()
+    assert world.run("install") == 0
+    assert not live.is_symlink()
+
+
+def test_a_whole_external_tree_is_linked_as_one_directory(world, pin):
+    pin("config/app/third", path=".")
+    assert world.run("install") == 0
+    live = world.home / ".config/app/third"
+    assert live.is_symlink()
+    assert (live / "file").read_text() == "upstream"
+    # A program may write into the tree; that must not block a removal.
+    (live / "cache").touch()
+    pin("config/app/moved", path=".")
+    assert world.run("install") == 0
+    assert not live.is_symlink()
+
+
+def test_a_failed_fetch_leaves_no_dead_link_and_links_the_rest(world, pin):
+    pin("config/app/third", commit="0" * 40)
+    assert world.run("install") == 1
+    assert not (world.home / ".config/app/third").is_symlink()
+    assert (world.home / ".config/app/conf").is_symlink()
+
+
+def test_a_failed_fetch_keeps_the_link_to_the_old_version(world, pin):
+    pin("config/app/third")
+    assert world.run("install") == 0
+    pin("config/app/third", commit="0" * 40)
+    assert world.run("install") == 1
+    assert (world.home / ".config/app/third").read_text() == "upstream"
+
+
+def test_moving_the_data_root_moves_the_externals(
+    world, pin, tmp_path, monkeypatch
+):
+    pin("config/app/third")
+    assert world.run("install") == 0
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    assert world.run("install") == 0
+    live = world.home / ".config/app/third"
+    assert live.resolve().is_relative_to(tmp_path / "data")
+
+
+@pytest.mark.parametrize(
+    ("live", "name"),
+    [
+        ("config/app/conf", "external.toml"),
+        ("config/app/conf/below", "external.toml"),
+        ("etc/app", "external.toml"),
+        ("config", "external.toml"),
+        ("config/../app", "external.toml"),
+        ("config/app/third", "external@unknown.toml"),
+    ],
+)
+def test_check_rejects_an_external_without_a_valid_place(
+    world, pin, live, name
+):
+    pin(live, name)
+    assert world.run("check") == 1
+
+
+def test_check_rejects_a_nested_repository(world):
+    nested = world.put("modules/app/link/config/app/vendor/file").parent
+    assert world.run("check") == 0
+    subprocess.run(["git", "init", "--quiet"], cwd=nested, check=True)
+    assert world.run("check") == 1
 
 
 def test_setup_runs_for_the_tag_in_order_and_goes_on_after_a_failure(world):

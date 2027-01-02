@@ -17,7 +17,7 @@ if sys.version_info < (3, 11):  # ruff: ignore[outdated-version-block]
 sys.dont_write_bytecode = True
 
 REPO = Path(__file__).resolve().parent
-sys.path.insert(0, str(REPO / "tools/dots/src"))
+sys.path[:0] = [str(REPO / "tools" / name / "src") for name in ("dots", "externals")]
 
 from dots.cli import main  # ruff: ignore[module-import-not-at-top-of-file]
 

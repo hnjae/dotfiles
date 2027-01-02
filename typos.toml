@@ -15,11 +15,6 @@ Ratatui = "Ratatui"
 [files]
 ignore-dot = false
 extend-exclude = [
-  # Submodules
-  "modules/zsh/zimfw",
-  "**/mpv/script-repos",
-  "**/mpv/shaders-repo",
-  "**/zsh/modules/**/module",
   "**/_agents/jailbreaks@togg53192-cmd/",
 
   # Managed by own typos.toml
