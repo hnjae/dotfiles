@@ -1,0 +1,7 @@
+# The tags of each host. A host gets every untagged directory of modules/ and
+# the directories of its tags, such as link@desktop/.
+ares = ["desktop"]
+hebe = []
+hephaestus = ["wsl"]
+iris = []
+nyx = ["desktop"]

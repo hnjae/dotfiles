@@ -9,3 +9,9 @@ node_modules/
 *.bak.*
 **/__pycache__/
 **/.pytest_cache/
+
+# Runtime files that programs wrote into the checkout through the former
+# profiles/ layout, credentials included. Ignoring them keeps `git add` from
+# staging them and `git clean -ffd` from deleting them. Remove this entry when
+# no host has a profiles/ directory left.
+/profiles/

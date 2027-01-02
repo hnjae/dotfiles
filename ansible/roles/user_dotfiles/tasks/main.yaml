@@ -51,7 +51,6 @@
     repo: "{{ user_dotfiles_repo_url }}"
     dest: "{{ user_dotfiles_repo_path }}"
     version: "{{ user_dotfiles_repo_branch }}"
-    recursive: true
     update: false
 - name: Check for dotfiles bootstrap marker
   ansible.builtin.stat:

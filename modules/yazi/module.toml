@@ -1,0 +1,2 @@
+default_paths = ["config/yazi/.luarc.json"]
+link_dirs = ["config/yazi/flavors/*", "config/yazi/plugins/*"]

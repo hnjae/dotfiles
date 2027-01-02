@@ -1,11 +1,5 @@
 line-length = 79
 
-extend-exclude = [
-  # Submodules: vendored, not ours to lint.
-  "lib/dotbot",
-  "profiles/common/xdg-data-home/zimfw",
-]
-
 [format]
 docstring-code-format = true
 
@@ -99,7 +93,7 @@ ignore = [
 ]
 
 # kitty loads this file directly; it is not a package.
-"profiles/desktop/xdg-config-home/kitty/tab_bar.py" = [
+"modules/kitty/link@desktop/config/kitty/tab_bar.py" = [
   "implicit-namespace-package", # INP001
 ]
 

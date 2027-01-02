@@ -1,5 +1,5 @@
 [environment]
-root = ["./lib/agent-skills/src"]
+root = ["./tools/agent-skills/src", "./tools/dotloom/src"]
 
 [src]
-include = ["lib/agent-skills/src", "lib/agent-skills/tests"]
+include = ["tools"]

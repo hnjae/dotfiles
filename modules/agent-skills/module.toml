@@ -1,0 +1,2 @@
+# `agent-skills restore` removes a real directory at the top of the store, and reads a symlink there as an authored skill.
+link_dirs = ["data/agent-skills/store/*"]

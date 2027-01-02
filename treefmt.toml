@@ -4,7 +4,7 @@ excludes = [
   "*.lock",
   "**/lazy-lock.json",
   "**/zed/*.json",
-  "lib/tree-sitter-navi/src/**",
+  "modules/navi/tree-sitter/src/**",
 ]
 
 [formatter.nixfmt]

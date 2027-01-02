@@ -1,4 +1,4 @@
-This Ansible project manages the user environment (userland) of the Linux hosts in `inventory/hosts.yaml`. Run it from a control node; `../install.sh` (dotbot) stays independent of it.
+This Ansible project manages the user environment (userland) of the Linux hosts in `inventory/hosts.yaml`. Run it from a control node; `../install.sh` stays independent of it.
 
 ## Prerequisite
 

@@ -1,0 +1,5 @@
+default_paths = [
+  "config/cheat/cheatsheets/personal/codex",
+  "config/cheat/conf.yml",
+]
+link_dirs = ["config/cheat/cheatsheets/personal"]

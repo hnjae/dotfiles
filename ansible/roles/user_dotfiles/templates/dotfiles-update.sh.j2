@@ -17,9 +17,5 @@ cd "{{ user_dotfiles_repo_path }}"
 
 git fetch --all --prune
 git reset --hard "origin/{{ user_dotfiles_repo_branch }}"
-git submodule sync --recursive
-git submodule update --init --recursive --force
 git clean --force --force -d
-git submodule foreach --recursive 'git reset --hard'
-git submodule foreach --recursive 'git clean --force --force -d'
 ./install.sh

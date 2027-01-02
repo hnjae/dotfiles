@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2027 KIM Hyunjae
+
+[zimfw]
+url = "https://github.com/zimfw/zimfw.git"
+commit = "b892020d091f0a6ccb5cc91cff870169063bf975"
+links = { "zimfw.zsh" = "data/zimfw/zimfw.zsh" }
+
+[zsh-vi-mode]
+url = "https://github.com/jeffreytse/zsh-vi-mode.git"
+commit = "80f78d9a3cc06843c776f60e4535b20bb857b1d4"
+links = { "." = "config/zsh/modules/zsh-vi-mode/module" }
+
+[fzf-tab]
+url = "https://github.com/Aloxaf/fzf-tab.git"
+commit = "d7e0234614dbe5369fdd760907d12c0e05a4dccc"
+links = { "." = "config/zsh/modules/fzf-tab/module" }
