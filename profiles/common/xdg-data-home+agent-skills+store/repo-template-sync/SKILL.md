@@ -20,7 +20,7 @@ REUSE licensing (`REUSE.toml`, SPDX headers, license texts) is out of scope: fol
 | `biome` | module `biome` | `biome.json` |
 | `yamlfmt` | module `yamlfmt` | `yamlfmt.yaml` |
 | `python` | module `python` | `ruff.toml` |
-| `lua` | module `lua` | `stylua.toml` |
+| `lua` | module `lua` | `luafmt.toml` |
 | `rust` | module `rust` | `clippy.toml`, `rustfmt.toml` |
 | `go` | module `go` | `.golangci.toml` |
 
@@ -165,6 +165,15 @@ undocumented_unsafe_blocks = "warn"
 - `clippy.toml`, `rustfmt.toml`, and the clippy hook belong at the repository root; clippy and rustfmt find the config in a parent directory of a nested crate. The hook assumes a root `Cargo.toml` (one crate or a workspace). A repository whose crates sit in subdirectories without a root workspace runs the same `cargo clippy` command in each crate from its own hook or `lint` step instead; that replacement is not a difference.
 - The `edition` in `rustfmt.toml` must equal the one in `Cargo.toml`; a repository on an older edition keeps its own value.
 
+## Lua formatting
+
+`luafmt` comes from `emmylua-formatter`. Findings below are for 0.25.1 (measured 2027-01-02).
+
+- The template leaves `[syntax] level` at luafmt's default, Lua 5.5, which rejects LuaJIT literals such as `1LL`. A repository whose Lua all runs on LuaJIT (Neovim, mpv) sets `level = "LuaJIT"`; that is local customization. LuaJIT mode rejects `//`, so a repository that mixes runtimes keeps the default.
+- Before proposing the switch, format a copy until `luafmt --list-different` prints nothing. Some files need two or three passes, and a file that never settles fails the `treefmt` hook on every commit: report it in the Sync review with a source change or an exclude.
+- Load LuaJIT code with its own runtime after formatting. luafmt can break `f("x"):a():b()` between `f` and `("x")`, which Lua 5.1 and LuaJIT reject as ambiguous syntax.
+- `-- stylua: ignore` has no luafmt equivalent: list the regions it protects in the Sync review, because they lose their hand alignment.
+
 ## Hook stages
 
 The `pre-commit` hook runs on every commit, so it holds only checks that are fast on staged files: formatting, whitespace, typos, secrets, and the quick linters the template ships. A repository's slow checks (type checkers, whole-project analysis) get `stages = ["manual"]`, so a commit never waits for them and `lint` still runs them. `reuse lint` is the exception among whole-project checks: it reads file headers and owns no cache, so it stays in `pre-commit` and catches an unlicensed file in the commit that adds it.
@@ -200,7 +209,7 @@ A difference the user has declined will come up again on the next run: that is e
 - A path the repository keeps out of one tool (test fixtures, vendored code) must stay out of every hook and formatter the template adds: put it in prek's top-level `exclude` as well as in the formatter's `excludes`.
 - Keep existing license information as it is: an SPDX header goes below a shebang or first-line directive, and JSON takes a `<file>.license` sidecar. In a repository that uses REUSE, give every new file license information the same way, following `reuse-compliance`, and add the `reuse` template block to `prek.toml` and its package to the dev shell; elsewhere add neither, and keep an existing `reuse` hook only if the repository wants it.
 - Legacy names move without leaving a shim: `.pre-commit-config.yaml` to `prek.toml` (translated to TOML), `.rumdl.toml` to `rumdl.toml`, `biome.jsonc` to `biome.json`, `.clippy.toml` to `clippy.toml`, `.rustfmt.toml` to `rustfmt.toml`. Commit-msg checking moves into the `cog-verify` prek hook and any `[git_hooks]` table leaves `cog.toml`. Once a legacy file's content is in its new file, delete the legacy file, and remove obsolete installers (a justfile `hooks-install` recipe, `cog install-hook`) along with references to them.
-- Retired tools are never removed on their own: report each place one appears as a difference and remove only what the user approves. `editorconfig-checker` is retired (its prek hook, justfile steps, dev-shell package, and `.editorconfig-checker.json`); the `end-of-file-fixer` hook replaces it.
+- Retired tools are never removed on their own: report each place one appears as a difference and remove only what the user approves. `editorconfig-checker` is retired (its prek hook, justfile steps, dev-shell package, and `.editorconfig-checker.json`); the `end-of-file-fixer` hook replaces it. `stylua` is retired (its treefmt formatter, dev-shell package, `stylua.toml`, and `-- stylua: ignore` comments); `luafmt` replaces it.
 - `git-hooks.nix` and `treefmt-nix` migrate to `prek.toml` and `treefmt.toml`. The migration covers the flake modules (including a `git-hooks.nix` or `treefmt.nix` file under `nix/`), their flake inputs, a `shellHook` taken from them, and a `formatter` output built from them. This rewrites the flake, so propose it as a difference of its own and apply it only on approval. Once approved:
     1. Translate every enabled hook and formatter into the template's hooks and formatters; what the template lacks becomes a local entry.
     2. Remove the modules and inputs.
@@ -213,7 +222,7 @@ A difference the user has declined will come up again on the next run: that is e
 
 Run each check and report its result. A check that failed to start does not count as passing; when one cannot run, say which and why.
 
-1. In a `flake` repository, check the dev shell: `git add` new files (flakes ignore untracked ones), then run `nix develop --command sh -c 'for c in <executables>; do command -v "$c" >/dev/null || echo "missing: $c"; done'` with the executable of every package in the rendered list (`cocogitto` provides `cog`, `clippy` provides `cargo-clippy`, `gotools` provides `goimports`, `stdenv.cc` provides `cc`). It must print nothing. In a `devenv` repository, run the same loop with `devenv shell -- sh -c '...'`.
+1. In a `flake` repository, check the dev shell: `git add` new files (flakes ignore untracked ones), then run `nix develop --command sh -c 'for c in <executables>; do command -v "$c" >/dev/null || echo "missing: $c"; done'` with the executable of every package in the rendered list (`cocogitto` provides `cog`, `clippy` provides `cargo-clippy`, `emmylua-formatter` provides `luafmt`, `gotools` provides `goimports`, `stdenv.cc` provides `cc`). It must print nothing. In a `devenv` repository, run the same loop with `devenv shell -- sh -c '...'`.
 2. Run `prek validate-config prek.toml`, `prek run --all-files`, and `prek run --all-files --hook-stage manual`, inside `nix develop` for a flake repository and `devenv shell` for a devenv repository. Report failures that existing repository content causes (for example formatting the new treefmt config would change) instead of fixing unrelated files.
 3. Repeat Sync steps 1–4. Only the differences the user declined may remain.
 
