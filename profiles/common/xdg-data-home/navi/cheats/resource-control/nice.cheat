@@ -1,0 +1,4 @@
+% nice
+
+# launch command with specific nice value
+nice -n <value> <cmd>

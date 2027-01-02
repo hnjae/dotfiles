@@ -1,0 +1,5 @@
+% ionice
+
+; class: 1 realtime, 2 best-effort, 3 idle; priority: 0..7, only for realtime and best-effort
+# launch command with specific ionice value
+ionice -c <class> -n <priority> <cmd>

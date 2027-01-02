@@ -1,0 +1,10 @@
+% chrt
+
+# Set a running process to idle scheduling
+chrt --idle --pid 0 <pid>
+
+# run process with idle
+chrt --idle <cmd>
+
+# run process with batch (SCHED_BATCH)
+chrt --batch <cmd>
