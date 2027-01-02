@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
+set unstable
 set lazy
 
 alias fmt := format
@@ -50,9 +51,9 @@ verify:
         done <<<"$recipes"
     done < <(git ls-files '*justfile')
 
-# Run the repo-wide checks and then each profile's own checks.
+# Run the repo-wide checks, each profile's own checks, and the tests.
 [group('ci')]
-ci: lint verify
+ci: lint verify agent-skills-test navi-grammar-test
 
 update-submodules:
     lib/update-submodules.sh

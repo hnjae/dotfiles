@@ -7,6 +7,7 @@ pkgs: with pkgs; [
   deadnix
   fd
   git
+  jq
   just
   nixf-diagnose
   nixfmt
@@ -23,6 +24,7 @@ pkgs: with pkgs; [
   statix
   stylua
   taplo
+  tree-sitter
   treefmt
   typos
   yamlfmt

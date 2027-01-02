@@ -4,7 +4,8 @@
 let
   pkgs = import ./nix/pkgs.nix;
 in
-pkgs.mkShellNoCC {
+# mkShell, not mkShellNoCC: `tree-sitter test` compiles the grammar with cc.
+pkgs.mkShell {
   packages = import ./nix/dev-tools.nix pkgs;
   shellHook = # sh
     ''
