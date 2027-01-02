@@ -110,9 +110,9 @@ includes = ["*.rs"]
 # <<< rust
 # >>> lua
 
-[formatter.luafmt]
-command = "luafmt"
-options = ["--write"]
+[formatter.stylua]
+command = "stylua"
+options = ["--search-parent-directories"]
 includes = ["*.lua"]
 # <<< lua
 # >>> go
