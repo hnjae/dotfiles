@@ -18,3 +18,8 @@
 ; spans the placeholder.
 ((placeholder) @character.special
  (#set! priority 105))
+
+; Commenting inside injected bash would otherwise use the bash `#`, which starts
+; a new entry in navi.
+((source_file) @_root
+ (#set! bo.commentstring "; %s"))
