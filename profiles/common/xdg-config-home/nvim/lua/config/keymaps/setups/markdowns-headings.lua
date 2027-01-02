@@ -3,27 +3,7 @@
 
 -- WIP
 
--- local A = {}
---
--- A.adjust = function()
---   local bufid = vim.api.nvim_get_current_buf()
---   local parser = vim.treesitter.get_parser(bufid, "markdown", {})
---   local ts_utils = require("nvim-treesitter.ts_utils")
---   local node = ts_utils.get_node_at_cursor()
---
---   if node == nil then
---     vim.notify("No Treesitter node found at cursor.", "warn")
---     return
---   end
---
---   -- local a = parser:parse(range)
---   -- vim.notify(vim.inspect(a))
--- end
-
--- Place this function definition in your Neovim configuration
--- e.g., in init.lua or a separate lua file that gets required.
-
-local M = {} -- Create a module table (good practice)
+local M = {}
 
 --- Adjusts the level of the Markdown ATX heading the cursor is currently within.
 ---
@@ -155,11 +135,6 @@ B.setup = function()
   vim.keymap.set("n", "<LocalLeader>-", function()
     M.adjust_markdown_heading(-1)
   end, { noremap = true, silent = true, desc = "Markdown: Decrease Heading Level" })
-
-  -- Example of requiring if you put the function in lua/utils/markdown.lua
-  -- local markdown_utils = require("utils.markdown")
-  -- vim.keymap.set('n', 'gih', function() markdown_utils.adjust_markdown_heading(1) end, { noremap = true, silent = true, desc = "Markdown: Increase Heading Level" })
-  -- vim.keymap.set('n', 'gdh', function() markdown_utils.adjust_markdown_heading(-1) end, { noremap = true, silent = true, desc = "Markdown: Decrease Heading Level" })
 end
 
 return B

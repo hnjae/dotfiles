@@ -47,7 +47,9 @@ return {
           { "grc", vim.lsp.codelens.run, desc = "Run Codelens", mode = { "n", "v" } },
           {
             "grC",
-            vim.lsp.codelens.refresh,
+            function()
+              vim.lsp.codelens.enable(true, { bufnr = 0 })
+            end,
             desc = "Refresh & Display Codelens",
             mode = { "n" },
             has = "codeLens",
