@@ -812,70 +812,70 @@ maki.api.create_autocmd("TurnEnd", {
   end,
 })
 
-maki.api.create_autocmd("TurnError", {
-  callback = function(event)
-    local session_id = event.data.session_id
-    local fence = running[session_id]
-    running[session_id] = nil
-    turn_tools[session_id] = nil
-    maki.async.run(function()
-      local ok, err = pcall(function()
-        local locked, updated, update_err = serialized(function()
-          local current, read_err, current_path = read_goal(session_id)
-          if not current then
-            return nil, read_err
-          end
-          local next_record, err
-          if current.status == "auditing" and fence then
-            next_record, err = State.force_pause(
-              current,
-              "turn failed during the completion audit: " .. tostring(event.data.message),
-              os.time()
-            )
-          elseif
-            fence
-            and current.status == "active"
-            and current.execution_id == fence.execution_id
-          then
-            next_record, err = State.request_blocked(
-              current,
-              current.id,
-              current.execution_id,
-              "turn failed: " .. tostring(event.data.message),
-              os.time()
-            )
-          else
-            return nil
-          end
-          if not next_record then
-            return nil, err
-          end
-          local written, write_err = write_goal(current_path, session_id, next_record)
-          if not written then
-            return nil, write_err
-          end
-          return next_record
-        end)
-        if not locked then
-          error(updated, 0)
+local function on_turn_error(event)
+  local session_id = event.data.session_id
+  local fence = running[session_id]
+  running[session_id] = nil
+  turn_tools[session_id] = nil
+  maki.async.run(function()
+    local ok, err = pcall(function()
+      local locked, updated, update_err = serialized(function()
+        local current, read_err, current_path = read_goal(session_id)
+        if not current then
+          return nil, read_err
         end
-        if not updated then
-          if update_err then
-            error(update_err, 0)
-          end
-          refresh_hint(session_id)
-          return
+        local next_record, err
+        if current.status == "auditing" and fence then
+          next_record, err = State.force_pause(
+            current,
+            "turn failed during the completion audit: " .. tostring(event.data.message),
+            os.time()
+          )
+        elseif
+          fence
+          and current.status == "active"
+          and current.execution_id == fence.execution_id
+        then
+          next_record, err = State.request_blocked(
+            current,
+            current.id,
+            current.execution_id,
+            "turn failed: " .. tostring(event.data.message),
+            os.time()
+          )
+        else
+          return nil
         end
-        refresh_hint(session_id)
-        maki.notify("goal blocked after a turn error", "warn", { title = "goal" })
+        if not next_record then
+          return nil, err
+        end
+        local written, write_err = write_goal(current_path, session_id, next_record)
+        if not written then
+          return nil, write_err
+        end
+        return next_record
       end)
-      if not ok then
-        log_warn("turn error [session " .. session_id .. "]: " .. tostring(err))
-        refresh_hint(session_id)
+      if not locked then
+        error(updated, 0)
       end
+      if not updated then
+        if update_err then
+          error(update_err, 0)
+        end
+        refresh_hint(session_id)
+        return
+      end
+      refresh_hint(session_id)
+      maki.notify("goal blocked after a turn error", "warn", { title = "goal" })
     end)
-  end,
-})
+    if not ok then
+      log_warn("turn error [session " .. session_id .. "]: " .. tostring(err))
+      refresh_hint(session_id)
+    end
+  end)
+end
+
+maki.api.create_autocmd("TurnError", { callback = on_turn_error })
 
 maki.api.create_autocmd({ "SessionReset", "SessionEnd" }, {
   callback = function(event)
