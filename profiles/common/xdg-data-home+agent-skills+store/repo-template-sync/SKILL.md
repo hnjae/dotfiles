@@ -28,7 +28,7 @@ REUSE licensing (`REUSE.toml`, SPDX headers, license texts) is out of scope: fol
 | `qt` | module `qt` | `.qmllint.ini` |
 | `cmake` | module `cmake` | `cmake-format.yaml` |
 
-Shared files carry every module's settings. A block wrapped in `# >>> <tag>` and `# <<< <tag>` lines (marker alone on its line, no nesting) belongs to that tag. To render, keep a block's content when its tag is enabled, drop the block when it is not, delete every marker line, and copy the rest verbatim. Tags are the module names plus `reuse` and the env (`shell-nix`, `flake`, or `devenv`). Template files hold no license header, so rendered files get none.
+Shared files carry every module's settings. A block wrapped in `# >>> <tag>` and `# <<< <tag>` lines (marker alone on its line, no nesting) belongs to that tag. To render, keep a block's content when its tag is enabled, drop the block when it is not, delete every marker line, and copy the rest verbatim. Tags are the module names, `reuse`, the env (`shell-nix`, `flake`, or `devenv`), and one of `cc` and `no-cc`: `cc` when `rust`, `c`, or `cpp` is on, because those modules need the C compiler that `mkShell` brings and `mkShellNoCC` leaves out. Template files hold no license header, so rendered files get none.
 
 ## Opt-in modules
 
@@ -54,12 +54,12 @@ Everything else is core and always on, including taplo. The environment is `deve
 
 ## Environment contract
 
-The tool list lives in one place, the `packages` list of `shell-nix/shell.nix.tmpl`, embedded in the dev shell itself. The dev shell must contain every package of the rendered list, together with the repository's own packages in the same list, and run `prek install --force --quiet` when it starts (`shellHook`; `enterShell` in devenv). `--force` removes a `<hook>.legacy` file left by an earlier install; without it prek runs that file as a legacy hook, and when it is itself a prek shim the commit aborts with "migration mode". A Rust toolchain the repository already supplies (`rust-overlay`, `fenix`, devenv's `languages.rust`) meets the `rust` entries when it provides the same executables (`cargo`, `cargo-clippy`, `rustc`, `rustfmt`, `cc`).
+The tool list lives in one place, the `packages` list of `shell-nix/shell.nix.tmpl`, embedded in the dev shell itself. The dev shell must contain every package of the rendered list, together with the repository's own packages in the same list, and run `prek install --force --quiet` when it starts (`shellHook`; `enterShell` in devenv). `--force` removes a `<hook>.legacy` file left by an earlier install; without it prek runs that file as a legacy hook, and when it is itself a prek shim the commit aborts with "migration mode". A Rust toolchain the repository already supplies (`rust-overlay`, `fenix`, devenv's `languages.rust`) meets the `rust` entries when it provides the same executables (`cargo`, `cargo-clippy`, `rustc`, `rustfmt`). A repository whose own checks need a compiler uses `mkShell` even under `no-cc`; that is local customization.
 
 `shell.nix` is a starting point for new `shell-nix` repositories; an existing one keeps its own structure and only gains the missing packages and the hook. A new `shell.nix` takes its tools from stable nixpkgs (`https://flakehub.com/f/NixOS/nixpkgs/0`); switch to `nixpkgs-weekly` or unstable only when the repository needs a package version that stable lacks, and say why in the Sync review. An existing repository keeps the nixpkgs source it already uses. A `flake` repository creates no `shell.nix`: render the same template for its list and hook, and put them in the devShell of its own `flake.nix`:
 
 ```nix
-devShells.default = pkgs.mkShellNoCC {
+devShells.default = pkgs.mkShellNoCC { # pkgs.mkShell under `cc`; craneLib.devShell with `rust`
   packages = with pkgs; [
     # rendered list, plus the repository's own packages
   ];
@@ -69,6 +69,13 @@ devShells.default = pkgs.mkShellNoCC {
     '';
 };
 ```
+
+With the `rust` module, a `flake` repository uses [crane](https://crane.dev):
+
+- The input is `crane.url = "https://flakehub.com/f/ipetkov/crane/*"`. It has no `nixpkgs` input to follow. `craneLib` is `crane.mkLib pkgs`, or `(crane.mkLib pkgs).overrideToolchain` with the repository's own toolchain when it has one.
+- The dev shell is `craneLib.devShell`, which takes the same arguments as `mkShell`. It wraps `mkShell` and adds `cargo`, `clippy`, `rustc`, and `rustfmt` itself, so leave those four out of `packages`, and add no `stdenv.cc`.
+- A package of the repository's own crate is built with `craneLib.buildPackage`, which builds the dependencies as a derivation of their own, so a source edit does not rebuild them. `checks.default` points at that package. A flake with no package needs none.
+- `rustPlatform.buildRustPackage`, naersk, or another builder in its place is a difference. Replacing it rewrites how the package is built, so propose it as a difference of its own and apply it only on approval, then confirm that `nix build` installs the same files as before.
 
 Where the devShell goes in a flake repository:
 
@@ -257,7 +264,7 @@ A difference the user has declined will come up again on the next run: that is e
 
 Run each check and report its result. A check that failed to start does not count as passing; when one cannot run, say which and why.
 
-1. In a `flake` repository, check the dev shell: `git add` new files (flakes ignore untracked ones), then run `nix develop --command sh -c 'for c in <executables>; do command -v "$c" >/dev/null || echo "missing: $c"; done'` with the executable of every package in the rendered list (`cocogitto` provides `cog`, `clippy` provides `cargo-clippy`, `gotools` provides `goimports`, `stdenv.cc` provides `cc`, `clang-tools` provides `clang-format` and `clang-tidy`, `clazy` provides `clazy-standalone`, `cmake-format` also provides `cmake-lint`, `qt6.qtdeclarative` provides `qmlformat` and `qmllint`). It must print nothing. In a `devenv` repository, run the same loop with `devenv shell -- sh -c '...'`.
+1. In a `flake` repository, check the dev shell: `git add` new files (flakes ignore untracked ones), then run `nix develop --command sh -c 'for c in <executables>; do command -v "$c" >/dev/null || echo "missing: $c"; done'` with the executable of every package in the rendered list (`cocogitto` provides `cog`, `clippy` provides `cargo-clippy`, `gotools` provides `goimports`, `mkShell` and `craneLib.devShell` provide `cc`, `clang-tools` provides `clang-format` and `clang-tidy`, `clazy` provides `clazy-standalone`, `cmake-format` also provides `cmake-lint`, `qt6.qtdeclarative` provides `qmlformat` and `qmllint`). It must print nothing. In a `devenv` repository, run the same loop with `devenv shell -- sh -c '...'`.
 2. Run `prek validate-config prek.toml`, `prek run --all-files`, and `prek run --all-files --hook-stage manual`, inside `nix develop` for a flake repository and `devenv shell` for a devenv repository. Report failures that existing repository content causes (for example formatting the new treefmt config would change) instead of fixing unrelated files.
 3. Repeat Sync steps 1–4. Only the differences the user declined may remain.
 

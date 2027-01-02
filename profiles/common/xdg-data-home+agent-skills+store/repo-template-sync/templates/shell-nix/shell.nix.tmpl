@@ -5,7 +5,12 @@ let
     overlays = [ ];
   };
 in
+# >>> cc
+pkgs.mkShell {
+# <<< cc
+# >>> no-cc
 pkgs.mkShellNoCC {
+# <<< no-cc
   packages = with pkgs; [
     # >>> biome
     biome
@@ -15,18 +20,12 @@ pkgs.mkShellNoCC {
     clippy
     rustc
     rustfmt
-    # The linker rustc calls; mkShellNoCC leaves it out.
-    stdenv.cc
     # <<< rust
     # >>> c
     clang-tools
-    # The compiler whose headers clang-tidy reads; mkShellNoCC leaves it out.
-    stdenv.cc
     # <<< c
     # >>> cpp
     clang-tools
-    # The compiler whose headers clang-tidy reads; mkShellNoCC leaves it out.
-    stdenv.cc
     # <<< cpp
     # >>> qt
     clazy
