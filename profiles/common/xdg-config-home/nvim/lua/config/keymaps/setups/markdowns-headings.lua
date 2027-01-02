@@ -30,7 +30,6 @@ local M = {} -- Create a module table (good practice)
 ---@param delta integer The change in heading level (+1 to increase, -1 to decrease).
 function M.adjust_markdown_heading(delta)
   -- Ensure Treesitter is available and the markdown parser is active for the buffer
-  local ts_utils = require("nvim-treesitter.ts_utils")
   local parser = vim.treesitter.get_parser(0, "markdown") -- 0 for current buffer
   if not parser then
     print("Treesitter markdown parser not active for this buffer.")
@@ -45,7 +44,7 @@ function M.adjust_markdown_heading(delta)
   -- NOTE: 이걸로 찾으면 안되는디. <2025-04-25>
   -- 2. Find the Treesitter node at the cursor (using 0-based row)
   -- We look slightly around the cursor column too, as it might land between nodes sometimes
-  local current_node = ts_utils.get_node_at_cursor() -- More robust way
+  local current_node = vim.treesitter.get_node()
 
   if not current_node then
     vim.notify("No Treesitter node found at cursor.", "warn")
@@ -148,12 +147,12 @@ B.setup = function()
   -- Key Mappings
 
   -- Increase Heading level
-  vim.keymap.set("n", "gru", function()
+  vim.keymap.set("n", "<LocalLeader>=", function()
     M.adjust_markdown_heading(1)
   end, { noremap = true, silent = true, desc = "Markdown: Increase Heading Level" })
 
   -- Decrease Heading level
-  vim.keymap.set("n", "grd", function()
+  vim.keymap.set("n", "<LocalLeader>-", function()
     M.adjust_markdown_heading(-1)
   end, { noremap = true, silent = true, desc = "Markdown: Decrease Heading Level" })
 
