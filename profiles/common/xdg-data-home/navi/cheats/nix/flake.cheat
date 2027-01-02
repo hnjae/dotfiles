@@ -25,5 +25,3 @@ nix flake update
 nix flake lock --override-input nixpkgs github:NixOS/nixpkgs/<commit-hash>
 
 $ input: nix flake metadata --json 2>/dev/null | jq '.locks.nodes.root.inputs | keys[]' --- --header "flake inputs"
-
-; --preview 'nix flake metadata {-1}'
