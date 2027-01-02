@@ -16,14 +16,15 @@ Ratatui = "Ratatui"
 ignore-dot = false
 extend-exclude = [
   # Submodules
-  "**/data/zimfw",
+  "modules/zsh/zimfw",
   "**/mpv/script-repos",
   "**/mpv/shaders-repo",
   "**/zsh/modules/**/module",
   "**/_agents/jailbreaks@togg53192-cmd/",
 
   # Managed by own typos.toml
-  "modules/nvim",
+  "modules/nvim/README.md",
+  "modules/nvim/link",
 
   # Generated from gitleaks
   "**/risk-gate/secret-patterns/gitleaks.json",
@@ -31,10 +32,11 @@ extend-exclude = [
   # Unmanaged
   "*.cheat",
   "**/cheat/cheatsheets",
-  "modules/kde",
-  "modules/kitty",
+  "modules/kde/link@desktop",
+  "modules/kde/seed@desktop",
+  "modules/kitty/link@desktop",
   "modules/foot/link@desktop/config/foot/themes",
-  "modules/lazygit",
+  "modules/lazygit/link",
 ]
 
 [type.zsh]

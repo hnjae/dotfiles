@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2022-2026 KIM Hyunjae
 
-[submodule "modules/zsh/link/data/zimfw"]
-	path = modules/zsh/link/data/zimfw
+[submodule "modules/zsh/zimfw"]
+	path = modules/zsh/zimfw
 	url = https://github.com/zimfw/zimfw.git
 [submodule "modules/mpv/link@desktop/config/mpv/script-repos/thumbfast"]
 	path = modules/mpv/link@desktop/config/mpv/script-repos/thumbfast

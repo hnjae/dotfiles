@@ -71,7 +71,7 @@ source "$initfile"
 
 - The signature file is what makes Nix upgrades visible: store mtimes are pinned, so an upgrade changes the store path without changing an mtime that `-ot` can compare. A binary rewritten in place (pnpm shim, `opencode`) needs the mtime check only.
 - `! -s` rejects empty or truncated caches; `|| return 1` keeps a failed generation from writing a signature, so the next shell retries. `zcompile -UR` after every successful write; zsh prefers the newer `.zwc`.
-- Add `_<tool>.zsh`, `_<tool>.zsh.sig`, and `_<tool>.zsh.zwc` to the module's `.gitignore`.
+- Do not add the generated files to a `.gitignore`: they land in the live directory, outside the repo.
 - Cache only output independent of per-shell state. `modules/nodejs` runs `fnm env` on every startup because `FNM_MULTISHELL_PATH` is per shell.
 - Record the measurement that justified the cache in the module comment: `hyperfine` command, tool and zsh versions, and the date, in the existing `# hyperfine ..., <date>:` block. When the win is below measurement noise, say so (`modules/zoxide`).
 

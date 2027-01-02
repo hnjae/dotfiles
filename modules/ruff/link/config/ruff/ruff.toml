@@ -2,7 +2,7 @@ line-length = 79
 
 extend-exclude = [
   # Submodules: vendored, not ours to lint.
-  "modules/zsh/link/data/zimfw",
+  "modules/zsh/zimfw",
 ]
 
 [format]
