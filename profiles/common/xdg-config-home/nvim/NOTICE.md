@@ -6,7 +6,7 @@ This Neovim configuration contains excerpts from the projects below.
 
 - Upstream: [LazyVim](https://github.com/LazyVim/LazyVim).
 - License: Apache License 2.0 (full text below). Copyright (c) 2024 LazyVim. LazyVim has no NOTICE file.
-- Material: `lua/plugins/overrides/lualine.nvim-lint.lua` and `lua/plugins/overrides/editor.grug-far.lua` (excerpts with a source link next to each), and the `mini.ai` excerpts quoted in `CHEATSHEET.md`.
+- Material: `lua/plugins/overrides/ui.lualine.nvim-lint.lua` and `lua/plugins/overrides/editor.grug-far.lua` (excerpts with a source link next to each), and the `mini.ai` excerpts quoted in `CHEATSHEET.md`.
 - Modifications: yes
 - Distribution: this repository distributes the excerpts under AGPL-3.0-or-later, which the Apache License 2.0 permits.
 

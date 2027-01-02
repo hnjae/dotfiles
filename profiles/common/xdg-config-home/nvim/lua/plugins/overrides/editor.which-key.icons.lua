@@ -6,7 +6,6 @@ local icons = require("globals").icons
 ---@type LazySpec
 return {
   [1] = "which-key.nvim",
-  opts_extend = { "spec", "icons.rules" },
   optional = true,
   opts = {
     ---@type wk.Spec[]
