@@ -8,18 +8,17 @@ This directory configures Neovim on top of LazyVim. `README.md` holds the owner'
 
 | Directory | Holds |
 | --- | --- |
-| `visual/` | Appearance of plugins that LazyVim provides, such as icons |
-| `overrides/` | Any other setting of plugins that LazyVim provides |
+| `overrides/` | Settings of plugins that LazyVim provides, including their appearance |
 | `replacements/` | Alternatives to LazyVim defaults, together with the specs that disable those defaults |
 | `extends/` | Plugins and features that LazyVim does not provide and that do not belong to one language |
-| `lang/` | Settings and plugins for one language |
+| `lang/` | Settings and plugins for one language, or for several languages if the file name starts with `_.` |
 | `final/` | Specs that must see the merged result of every other directory |
 
 Do not use `final/` to override the settings of one plugin. Put such a spec in the directory that describes it.
 
 Lazy.nvim loads only the `.lua` files directly inside these directories. It ignores a file in a subdirectory without a message, unless the subdirectory has an `init.lua`.
 
-The owner keeps disabled specs in such subdirectories, for example `extends/_fix/` and `visual/_not-in-use/`. Do not move these specs back unless the owner asks.
+The owner keeps disabled specs in such subdirectories, for example `extends/_fix/` and `overrides/_not-in-use/`. Do not move these specs back unless the owner asks.
 
 ## Language tools
 

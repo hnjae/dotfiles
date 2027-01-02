@@ -30,7 +30,6 @@ require("lazy").setup({
       import = "lazyvim.plugins",
     },
     -- import/override with your plugins
-    { import = "plugins.visual" },
     { import = "plugins.overrides" },
     { import = "plugins.replacements" },
     { import = "plugins.extends" },
