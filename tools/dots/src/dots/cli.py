@@ -91,8 +91,10 @@ def run_setup(repo: Path, plan: Plan) -> bool:
     for name in plan.setup:
         log("INFO", f"running {name}")
         module = repo / "modules" / name.split("/")[1]
-        if subprocess.run([repo / name], cwd=module, check=False).returncode:
-            log("ERR", f"{name} failed")
+        try:
+            subprocess.run([repo / name], cwd=module, check=True)
+        except (OSError, subprocess.CalledProcessError) as error:
+            log("ERR", f"{name} failed: {error}")
             succeeded = False
     return succeeded
 

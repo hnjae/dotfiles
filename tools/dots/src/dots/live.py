@@ -85,19 +85,17 @@ class Sync:
     changes: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
     opened: set[Path] = field(default_factory=set)
+    supplied: set[str] = field(default_factory=set)
 
     def run(self, plan: Plan) -> None:
         """Remove stale links, then create links and seeds."""
+        self.supplied = {*plan.links.values(), *plan.seeds.values()}
         wanted = {
             self.roots.live(target): self.repo / source
             for target, source in plan.links.items()
         }
         state_file = self.roots.state / "links.json"
-        recorded = (
-            json.loads(state_file.read_text(encoding="utf-8"))
-            if state_file.is_file()
-            else {}
-        )
+        recorded = self._read_record(state_file)
         self._remove_stale(wanted, recorded)
         for live, source in sorted(wanted.items()):
             self._attempt(self._link, live, source)
@@ -106,15 +104,39 @@ class Sync:
                 self._seed, self.roots.live(target), self.repo / source
             )
         if self.write:
+            # A stale link that had to stay must be found again next time.
+            links = {
+                **{Path(live): Path(text) for live, text in recorded.items()},
+                **wanted,
+            }
             current = {
                 str(live): str(source)
-                for live, source in wanted.items()
+                for live, source in links.items()
                 if points_to(live, source)
             }
             if current != recorded:
                 state_file.parent.mkdir(parents=True, exist_ok=True)
                 body = json.dumps(current, indent=2, sort_keys=True)
-                state_file.write_text(f"{body}\n", encoding="utf-8")
+                partial = state_file.with_suffix(".tmp")
+                partial.write_text(f"{body}\n", encoding="utf-8")
+                partial.replace(state_file)
+
+    def _read_record(self, state_file: Path) -> dict[str, str]:
+        """Read the links of the last run.
+
+        Without a readable record only dead links can be found, so the damage
+        is reported and the next write replaces the file.
+
+        Returns:
+            The link texts keyed by live path.
+        """
+        try:
+            return json.loads(state_file.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return {}
+        except ValueError:
+            self.changes.append(f"replace the damaged record {state_file}")
+            return {}
 
     def _attempt(
         self, action: Callable[[Path, Path], None], live: Path, source: Path
@@ -133,8 +155,8 @@ class Sync:
         """Remove links that the repository no longer supplies.
 
         The recorded links cover every directory. Dead links into the
-        repository are also searched for in every directory above a wanted link, because a
-        link can predate the record.
+        repository are also searched for in every directory above a wanted
+        link, because a link can predate the record.
         """
         stale = {
             Path(live)
@@ -160,16 +182,25 @@ class Sync:
                     and self._is_ours(entry)
                 ):
                     stale.add(entry)
-        for live in sorted(stale):
-            self.changes.append(f"remove {live}")
-            if self.write:
-                live.unlink()
-                self._prune(live.parent)
+        # _open_parent handles a link that is now a directory of links.
+        for live in sorted(stale - directories):
+            self._attempt(self._remove, live, live)
+
+    def _remove(self, live: Path, _source: Path) -> None:
+        """Remove one stale link and the directories that it leaves empty."""
+        self._unlink_ours(live)
+        self.changes.append(f"remove {live}")
+        if self.write:
+            self._prune(live.parent)
 
     def _prune(self, directory: Path) -> None:
-        """Remove the directories that the last link left empty."""
+        """Remove empty directories, up to a base or a symlinked directory."""
         bases = {*self.roots.paths.values(), self.roots.paths["home"]}
-        while directory not in bases and not any(directory.iterdir()):
+        while (
+            directory not in bases
+            and not directory.is_symlink()
+            and not any(directory.iterdir())
+        ):
             directory.rmdir()
             directory = directory.parent
 
@@ -209,7 +240,8 @@ class Sync:
     def _untracked(self, directory: Path) -> list[str]:
         """List the files that Git does not track, including ignored ones.
 
-        A former submodule holds only what its own repository tracks.
+        A file of the plan is left out: it is configuration that is not staged
+        yet. So is a former submodule, which has its own repository.
 
         Returns:
             The paths relative to the repository.
@@ -223,7 +255,8 @@ class Sync:
             text=True,
             check=True,
         ).stdout
-        return [name for name in output.split("\0") if name]
+        names = {name for name in output.split("\0") if name}
+        return sorted(names - self.supplied)
 
     def _open_parent(self, live: Path) -> bool:
         """Make every directory above a live path a real one.

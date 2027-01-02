@@ -278,6 +278,8 @@ def test_sidecars_and_files_beside_link_are_not_live(world):
         ("modules/app/link@unknown/config/x", ""),
         ("modules/app/lnik@desktop/config/x", ""),
         ("modules/app/setup/not-executable", ""),
+        ("modules/app/setup", ""),
+        ("modules/app/seed/config/app", ""),
         ("modules/app/module.toml", 'link_dirs = ["config/none"]\n'),
         ("modules/app/module.toml", 'default_paths = ["config/app/conf"]\n'),
         ("modules/app/link/config/app/x", "key = ~/.config/app/y\n"),
@@ -302,3 +304,65 @@ def test_check_accepts_declared_and_variable_default_paths(world):
     )
     world.put("modules/app/module.toml", 'default_paths = ["config/app/a"]\n')
     assert world.run("check") == 0
+
+
+def test_check_rejects_a_symlink_out_of_the_repository(world, tmp_path):
+    (tmp_path / "outside").write_text("x")
+    link = world.repo / "modules/app/link/config/app/l"
+    link.symlink_to("../../../../../../outside")
+    assert link.exists()
+    assert world.run("check") == 1
+
+
+@pytest.mark.parametrize("module_stays", [True, False])
+def test_runtime_files_behind_a_dropped_directory_link_block_it(
+    world, module_stays
+):
+    toml = world.put("modules/app/module.toml", 'link_dirs = ["config/app"]\n')
+    world.put(".gitignore", "auth\n")
+    assert world.run("install") == 0
+    live = world.home / ".config/app"
+    (live / "auth").write_text("token")
+    toml.unlink()
+    if not module_stays:
+        (world.repo / "modules/app/link/config/app/conf").unlink()
+    for _ in range(2):
+        assert world.run("status") == 1
+        assert world.run("install") == 1
+        assert (live / "auth").read_text() == "token"
+    (live / "auth").unlink()
+    assert world.run("install") == 0
+    assert not live.is_symlink()
+    assert live.exists() == module_stays
+
+
+def test_a_symlinked_directory_of_the_user_is_followed_and_kept(
+    world, tmp_path
+):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (world.home / ".config").mkdir()
+    (world.home / ".config/app").symlink_to(outside)
+    assert world.run("install") == 0
+    assert (outside / "conf").is_symlink()
+    (world.repo / "modules/app/link/config/app/conf").unlink()
+    assert world.run("install") == 0
+    assert list(outside.iterdir()) == []
+    assert (world.home / ".config/app").is_symlink()
+
+
+def test_a_damaged_record_is_replaced(world):
+    world.run("install")
+    record = world.home / ".local/state/dotfiles/links.json"
+    record.write_text("{")
+    assert world.run("status") == 1
+    assert world.run("install") == 0
+    assert world.run("status") == 0
+
+
+def test_setup_goes_on_when_a_program_cannot_start(world):
+    log = world.home / "log"
+    world.put("modules/app/setup/a", "#!/nonexistent/interpreter\n", 0o755)
+    world.put("modules/app/setup/b", f"#!/bin/sh\necho b >{log}\n", 0o755)
+    assert world.run("install") == 1
+    assert log.read_text() == "b\n"

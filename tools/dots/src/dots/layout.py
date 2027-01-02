@@ -212,8 +212,8 @@ def _overlaps(plan: Plan) -> Iterator[str]:
         parts = target.path.split("/")
         for end in range(1, len(parts)):
             parent = Target(target.root, "/".join(parts[:end]))
-            if parent in plan.links:
-                yield f"{target}: lies inside the link {parent}"
+            if parent in plan.links or parent in plan.seeds:
+                yield f"{target}: lies inside {parent}, which is one file or link"
 
 
 def check_layout(repo: Path) -> list[str]:
@@ -252,8 +252,15 @@ def _check_names(
         if at and tag not in known_tags:
             yield f"{name}: no host in hosts.toml has the tag {tag!r}"
         path = repo / name
-        if kind in KINDS and path.is_symlink() and not path.exists():
-            yield f"{name}: broken symlink"
+        if kind in KINDS and path.is_symlink():
+            if not path.exists():
+                yield f"{name}: broken symlink"
+            elif path.readlink().is_absolute() or not (
+                path.resolve().is_relative_to(repo.resolve())
+            ):
+                yield f"{name}: symlink out of the repository"
+        if not directory and rest and rest[0].partition("@")[0] in KINDS:
+            yield f"{name}: must be a directory"
         if kind != "setup":
             continue
         if len(rest) > 2:  # ruff: ignore[magic-value-comparison]
