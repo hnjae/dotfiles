@@ -1,4 +1,4 @@
 % plocate
 
-% db
-plocate -d /var/cache/<databse>
+# Search file names in a given database
+plocate --database "<db_path>" "<pattern>"
