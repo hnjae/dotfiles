@@ -3,17 +3,21 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: 2022-2027 KIM Hyunjae
 
-# Open a navi cheatsheet in nvim.
+# Open a navi cheatsheet in $VISUAL, $EDITOR, or nvim, whichever is set first.
 #
 # Usage: navi-edit [<sheet> | <search term>...]
 #
 # <sheet> is a file name without `.cheat`, in any folder (`zfs`), or a path
 # below the cheats directory (`nix/flake`). Any other argument searches the
-# contents of all sheets and opens the chosen line.
+# contents of all sheets and opens the chosen line, which needs an editor that
+# accepts `+<line> <file>` (vi, nvim, nano, emacs).
 
 set -euo pipefail
 
 cheats_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/navi/cheats"
+
+# The variable may hold arguments, as in EDITOR="emacsclient -t".
+read -ra editor <<<"${VISUAL:-${EDITOR:-nvim}}"
 
 pick() {
     fzf --select-1 --exit-0 --delimiter=$'\t' \
@@ -22,7 +26,7 @@ pick() {
 }
 
 if [[ $# -eq 1 && $1 == */* && -f "$cheats_dir/$1.cheat" ]]; then
-    exec nvim -- "$cheats_dir/$1.cheat"
+    exec "${editor[@]}" "$cheats_dir/$1.cheat"
 fi
 
 # Symbolic links are listed only for the name lookup: searching their contents
@@ -39,7 +43,7 @@ if [[ $# -eq 1 ]]; then
                 printf '%s\t%s\n' "${file#"$cheats_dir/"}" "$file"
             done | sort | pick --with-nth=1
         )" || exit
-        exec nvim -- "${selected##*$'\t'}"
+        exec "${editor[@]}" "${selected##*$'\t'}"
     fi
 fi
 
@@ -60,4 +64,4 @@ selected="$(
 )" || exit
 
 IFS=$'\t' read -r _ line _ file <<<"$selected"
-exec nvim "+$line" -- "$file"
+exec "${editor[@]}" "+$line" "$file"
