@@ -70,6 +70,7 @@ The same entry runs in two ways: `navi` passes it to `dash -c`, and the zsh widg
 
 - Name variables in lowercase `snake_case` after what they hold: `<branch>`, `<container_id>`. navi takes the value from an environment variable of the same name without asking, so `<HOME>` or `<EDITOR>` never prompts.
 - Replace values left over from an example with variables: a package, file, host, device, address, or size that changes from run to run (`pi install billion-context` becomes `pi install "<package>"`). Do the same with a bare placeholder (`/dev/sdX`, `TOKEN_ID`) and with a shell variable that the user does not export (`"${VG_NAME}"`), which would run as an empty string. Keep a literal only when the entry is about that value, such as a tuned encoder setting or the one remote machine the user has; the description should then name it. To decide, ask whether the user would run exactly this command again.
+- Give two different values two names. navi asks once per name and fills in every occurrence, so `dd if=<path> of=<path>` copies a file onto itself. Write `if="<source>" of="<target>"`.
 - navi pastes the value in as text. Quote the variable (`"<path>"`) when a value can contain spaces or shell characters. Leave it unquoted when the user should be able to type `~`, a glob, or several words.
 - Any `<word>` is a variable, including a redirection without spaces. Write `< in > out`, not `<in>out`. navi has no working escape for it. For a Nix lookup path, write `<nixpkgs/.>` instead of `<nixpkgs>`: it means the same, and navi does not match it.
 
