@@ -23,11 +23,11 @@ Take the style from this file, not from the existing sheets: many predate these 
 
 ## Layout
 
-One file per tool, named after it: `systemctl.cheat`. A pipeline goes in the file of the tool that does the main work.
+One file per command, named after the command the user types, not its package: `MP4Box.cheat` rather than `gpac.cheat`. Put the package name second in the tags. A pipeline goes in the file of the tool that does the main work.
 
-- Folders group the sheets for the user's eye only; navi neither shows nor searches them. Look for the tool's sheet in every folder before you create one, and put a new sheet next to related tools.
+- Folders group the sheets by purpose, such as `video-container/`, and for the user's eye only; navi neither shows nor searches them. Look for the tool's sheet in every folder before you create one, and put a new sheet next to related tools.
 - Subcommands go in the tool's file, so that they share its variables. Split one off as `<tool>-<subcommand>.cheat` only when it has several entries and a suggestion list of its own, as in `git-stash.cheat`, and make `git-stash` its first tag.
-- Programs from one project that are used on their own get separate files, grouped by a folder: `zfs.cheat` and `zpool.cheat` in `zfs/`. Keep a suite whose programs are used together in one file, such as `lvm.cheat` for `pvs`, `vgcreate`, and `lvextend`. A wrapped command belongs to the program it is run for: `direnv exec . codex` goes in `codex.cheat`.
+- Programs from one package that are used on their own get separate files: `mkvmerge.cheat` and `mkvpropedit.cheat`. Keep a suite whose programs are used one after another for one job in a single file with the suite's name, such as `lvm.cheat` for `pvcreate`, `vgcreate`, and `lvcreate`. A wrapped command belongs to the program it is run for: `direnv exec . codex` goes in `codex.cheat`.
 - A separate program with a hyphen in its name gets its own file: `nix-build.cheat` holds the old `nix-build`, while `nix build` and the other subcommands of the new CLI belong in `nix.cheat`.
 
 ```text
