@@ -17,4 +17,4 @@ fi
 
 cd "$script_dir"
 
-exec ./dots install "$@"
+exec ./dotloom install "$@"

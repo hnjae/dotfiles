@@ -27,7 +27,7 @@ verify:
     done
     export HOME="$home"
 
-    '{{ justfile_directory() }}/../../dots' install --skip-setup --host iris 2>/dev/null
+    '{{ justfile_directory() }}/../../dotloom' install --skip-setup --host iris 2>/dev/null
     cc-safety-net explain 'npm install -g left-pad' | grep --quiet 'Status: *BLOCKED' || {
         echo 'cc-safety-net does not apply the rules of this module' >&2
         exit 1

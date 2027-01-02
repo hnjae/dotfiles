@@ -14,14 +14,14 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from externals.manifest import is_plain_path, read_externals
-from externals.store import DIRECTORY
+from .externals.manifest import is_plain_path, read_externals
+from .externals.store import DIRECTORY
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
-    from externals.manifest import External
+    from .externals.manifest import External
 
 ROOTS = ("home", "config", "data", "bin")
 KINDS = ("link", "seed", "setup")

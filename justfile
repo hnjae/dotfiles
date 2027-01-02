@@ -30,11 +30,11 @@ lint:
 # Check that every file of modules/ has a valid place and every external a valid pin.
 [group('ci')]
 layout-check:
-    ./dots check
+    ./dotloom check
 
 # Show how this home directory differs from the repository.
 status:
-    ./dots status
+    ./dotloom status
 
 # Run the ci recipe of every subproject's justfile, in that directory.
 [group('ci')]
@@ -72,10 +72,6 @@ subprojects-ci:
 # Run the repo-wide checks, each subproject's ci, and the tests.
 [group('ci')]
 ci: layout-check lint subprojects-ci agent-skills-test navi-grammar-test
-
-# Pin the newest version of the third-party code in modules/*/external*.toml.
-externals-update *names:
-    tools/externals/externals.py update {{ names }}
 
 update-dotfiles:
     git fetch --all --prune

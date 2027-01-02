@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 import pytest
-from dots.cli import main
+from dotloom.cli import main
 
 XDG = ("BIN", "CACHE", "CONFIG", "DATA", "STATE")
 
@@ -316,7 +316,7 @@ def test_installs_that_run_at_once_all_succeed(world, pin):
     for number in range(50):
         world.put(f"modules/app/link/config/app/{number}/file")
     code = (
-        "import sys; from pathlib import Path; from dots.cli import main; "
+        "import sys; from pathlib import Path; from dotloom.cli import main; "
         "sys.exit(main(Path(sys.argv[1]), ['install', '--host', 'pc']))"
     )
     command = [sys.executable, "-c", code, str(world.repo)]

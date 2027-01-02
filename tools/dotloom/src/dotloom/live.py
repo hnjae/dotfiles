@@ -16,8 +16,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from externals.store import Store
-
+    from .externals.store import Store
     from .layout import Plan, Target
 
 DEFAULT_ROOTS = {

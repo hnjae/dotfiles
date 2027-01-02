@@ -7,9 +7,9 @@ import os
 import subprocess
 
 import pytest
-from externals.cli import main
-from externals.manifest import read_externals
-from externals.store import Store
+from dotloom.cli import main
+from dotloom.externals.manifest import read_externals
+from dotloom.externals.store import Store
 
 URL = "https://example.test/up.git"
 
@@ -17,6 +17,9 @@ URL = "https://example.test/up.git"
 class World:
     def __init__(self, root):
         self.repo = root / "repo"
+        self.repo.mkdir(parents=True)
+        (self.repo / "hosts.toml").write_text('pc = ["desktop"]\n')
+        subprocess.run(["git", "init", "--quiet"], cwd=self.repo, check=True)
         self.upstream = root / "up.git"
         self.store = Store(root / "store")
         self.upstream.mkdir()

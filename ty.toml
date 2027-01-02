@@ -1,5 +1,5 @@
 [environment]
-root = ["./tools/agent-skills/src", "./tools/dots/src", "./tools/externals/src"]
+root = ["./tools/agent-skills/src", "./tools/dotloom/src"]
 
 [src]
 include = ["tools"]
