@@ -1,0 +1,27 @@
+#compdef navi-edit navi-show
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2027 KIM Hyunjae
+
+# Complete the name of a cheatsheet, described by the folder it is in.
+
+local cheats_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/navi/cheats"
+local sheet
+local -a sheets
+
+if ((CURRENT > 2)); then
+    _message 'word to search for'
+    return
+fi
+
+for sheet in "$cheats_dir"/**/*.cheat(N); do
+    sheet="${${sheet#"$cheats_dir"/}%.cheat}"
+    if [[ $sheet == */* ]]; then
+        sheets+=("${sheet:t}:${sheet:h}")
+    else
+        sheets+=("$sheet")
+    fi
+done
+
+# Both commands ignore case, so `mp4b` completes to MP4Box.
+_describe -t cheatsheets 'cheatsheet' sheets -M 'm:{[:lower:]}={[:upper:]}'
