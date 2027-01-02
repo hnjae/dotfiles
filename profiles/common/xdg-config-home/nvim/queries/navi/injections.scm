@@ -4,5 +4,10 @@
 ((command) @injection.content
  (#set! injection.language "bash"))
 
-((option_value) @injection.content
+(map_option
+ (option_value) @injection.content
+ (#set! injection.language "bash"))
+
+(preview_option
+ (option_value) @injection.content
  (#set! injection.language "bash"))
