@@ -3,6 +3,20 @@
 
 local icons = require("globals").icons
 
+-- Buffer-local, to replace the `[[` and `]]` that ftplugins such as python set.
+-- A buffer where aerial has no backend keeps its own section motion.
+-- Operator-pending mode is left alone: aerial jumps to the symbol's name, so
+-- `d]]` would cut a definition line in half.
+---@param bufnr integer
+local function map_section_motion(bufnr)
+  vim.keymap.set({ "n", "x" }, "]]", function()
+    require("aerial").next(vim.v.count1)
+  end, { buffer = bufnr, desc = "symbol-next (aerial)" })
+  vim.keymap.set({ "n", "x" }, "[[", function()
+    require("aerial").prev(vim.v.count1)
+  end, { buffer = bufnr, desc = "symbol-prev (aerial)" })
+end
+
 -- LazyVim's `editor.aerial`
 
 ---@type LazySpec[]
@@ -13,6 +27,18 @@ return {
     opts = {
       backends = { "lsp", "treesitter", "markdown", "asciidoc", "man" },
       lazy_load = false, -- lazy_load is being managed by lazy.nvim
+
+      on_attach = function(bufnr)
+        map_section_motion(bufnr)
+        -- `:edit` runs the ftplugin again, which restores its own mapping.
+        vim.api.nvim_create_autocmd("FileType", {
+          group = vim.api.nvim_create_augroup("aerial_section_motion_" .. bufnr, { clear = true }),
+          buffer = bufnr,
+          callback = function()
+            map_section_motion(bufnr)
+          end,
+        })
+      end,
 
       highlight_on_hover = true,
       autojump = true,

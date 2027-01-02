@@ -62,6 +62,10 @@ return {
 
           { "gD", false },
           { "grD", vim.lsp.buf.declaration, desc = "Goto Declaration" },
+
+          -- aerial 의 symbol 이동에 사용 (editor.aerial.lua). 참조 이동은 `<A-n>`, `<A-p>`.
+          { "]]", false },
+          { "[[", false },
         },
       },
     },
