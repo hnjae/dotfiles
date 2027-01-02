@@ -1,4 +1,4 @@
-% fido, yubikey
+% fido2-token, yubikey
 
 # List all fido keys
 fido2-token -L

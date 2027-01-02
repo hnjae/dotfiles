@@ -1,4 +1,4 @@
-% bento4, mp4dump
+% mp4dump, bento4
 
 # read raw data of mp4
 mp4dump "<input>"

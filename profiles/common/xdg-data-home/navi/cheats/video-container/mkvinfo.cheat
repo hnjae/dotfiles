@@ -1,0 +1,4 @@
+% mkvinfo, mkvtoolnix
+
+# read raw data of mkv
+mkvinfo <input>

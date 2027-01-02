@@ -1,10 +1,4 @@
-% mkvtoolnix, mkvmerge, mkvpropedit, mkvinfo
-
-;   --cropping VIDEO_TRACK_ID:left,top,right,bottom \
-;  --display-dimensions VIDEO_TRACK_ID:widthxheight \
-; --aspect-ratio track_id:ratio (e.g. 0:16/9)
-# crop video without re-encoding (mkv)
-mkvmerge -o "<output>.mkv" --cropping 0:<left>,<top>,<right>,<bottom> --display-dimensions 0:<width>x<height> "<input>"
+% mkvpropedit, mkvtoolnix
 
 # crop video without re-encoding (mkv edit)
 mkvpropedit "<input>" \
@@ -18,6 +12,3 @@ mkvpropedit "<input>" \
 
 # Rotate mkv by degrees (e.g. -90)
 mkvpropedit "<input>" --edit track:v1 --set projection-pose-roll=<degrees>
-
-# read raw data of mkv
-mkvinfo <input>

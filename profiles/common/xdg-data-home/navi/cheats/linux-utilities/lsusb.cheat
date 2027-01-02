@@ -1,4 +1,4 @@
-% lsusb
+% lsusb, usbutils
 
 # List USB devices as a detailed tree
 sudo lsusb --tree -vv

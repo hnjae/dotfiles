@@ -1,4 +1,4 @@
-% gpac, MP4Box
+% MP4Box, gpac
 
 # concat mp4
 MP4Box -cat "<video1>" -cat "<video2>" "<output>.mp4"

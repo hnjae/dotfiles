@@ -1,0 +1,7 @@
+% mkvmerge, mkvtoolnix
+
+;   --cropping VIDEO_TRACK_ID:left,top,right,bottom \
+;  --display-dimensions VIDEO_TRACK_ID:widthxheight \
+; --aspect-ratio track_id:ratio (e.g. 0:16/9)
+# crop video without re-encoding (mkv)
+mkvmerge -o "<output>.mkv" --cropping 0:<left>,<top>,<right>,<bottom> --display-dimensions 0:<width>x<height> "<input>"

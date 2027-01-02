@@ -1,4 +1,4 @@
-% iperf, network
+% iperf3, network
 
 # Run iperf3 Server
 iperf3 -s

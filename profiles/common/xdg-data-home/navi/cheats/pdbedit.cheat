@@ -1,19 +1,19 @@
-% samba, pdbedit, smpasswd
+% pdbedit, samba
 
-# list users
+# List samba users
 sudo pdbedit -L -v
 
-# backup passdb
+# Back up the samba password database
 sudo pdbedit -e smbpasswd:<path>
 
-# import passdb
+# Import a samba password database
 sudo pdbedit -i smbpasswd:<path>
 
-# Create user
+# Create a samba user
 sudo pdbedit -a -u <username>
 
-# Create user without interacting tty
+# Create a samba user without a prompt
 (echo <password>; echo <password>) | sudo pdbedit -a -u <username> -t
 
-# Create user without interacting tty #2
+# Create a samba user from a password file
 sudo pdbedit -a -u <username> -t < <password-file> < <password-file>
