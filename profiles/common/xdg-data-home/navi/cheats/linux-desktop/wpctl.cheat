@@ -1,0 +1,4 @@
+% wpctl, pipewire, sound
+
+# Show pipewire status
+wpctl status

@@ -1,0 +1,4 @@
+% pdfjam, pdf
+
+# merge two-page in single page
+pdfjam <in-pdf> --nup 2x1 --landscape --paper a4paper --outfile <out-pdf>

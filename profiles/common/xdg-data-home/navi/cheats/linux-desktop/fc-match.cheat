@@ -1,7 +1,4 @@
-% fontconfig
-
-# read(scan) font file
-fc-scan <fontfile>
+% fc-match, fontconfig
 
 # find out what matches monospace
 fc-match monospace

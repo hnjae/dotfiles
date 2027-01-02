@@ -27,3 +27,6 @@ qdbus org.kde.Solid.PowerManagement /org/freedesktop/PowerManagement Hibernate
 ; PowerManagement Suspend doesn't really work for some reason, but the Sleep shortcut works.
 # Sleep from KDE
 qdbus org.kde.kglobalaccel /component/org_kde_powerdevil invokeShortcut 'Sleep'
+
+# Lock the KDE screen
+qdbus org.freedesktop.ScreenSaver /ScreenSaver Lock

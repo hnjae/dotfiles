@@ -1,0 +1,4 @@
+% head, coreutils
+
+# capture first few lines of a file/stdout
+head -n <count> <file>

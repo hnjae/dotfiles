@@ -5,3 +5,8 @@ podlet generate pod <pod-id>
 
 # generate from compose
 podlet compose <path-to-compose-file>
+
+# Generate quadlet from podman(docker) command
+podlet podman
+
+; subnes 이 한개라면 ipRanges 에 2개 적는 건 불가능.

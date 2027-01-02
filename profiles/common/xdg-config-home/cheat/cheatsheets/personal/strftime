@@ -1,0 +1,10 @@
+---
+date: 2027-01-02T11:11:15+0900
+lastmod: 2027-01-02T11:11:15+0900
+syntax: markdown
+tags: []
+---
+
+- `%H:%M:%S`: hh:mm:ss
+- `%Y-%m-%d %H:%M:%S`: datetime
+- `%G-W%V-%u`: ISO week with weekday

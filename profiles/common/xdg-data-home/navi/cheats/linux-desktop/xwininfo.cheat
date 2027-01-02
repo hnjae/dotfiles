@@ -1,4 +1,4 @@
-% x11, xserver
+% xwininfo, x11, xserver
 
 # list all x window
 xwininfo -root -tree

@@ -1,0 +1,4 @@
+% skopeo, container
+
+# get tags of image
+skopeo list-tags docker://<uri>

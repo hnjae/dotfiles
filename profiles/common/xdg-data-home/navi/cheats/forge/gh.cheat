@@ -9,8 +9,4 @@ gh pr checkout <pr_number>
 # create worktree
 gh pr checkout <pr_number> --worktree "<worktree_path>"
 
-# remove worktree
-git -C "<repo_path>" worktree remove "<linked_worktree>"
-
 $ pr_number: gh pr list --- --delimiter '\t' --column 1
-$ linked_worktree: git -C "$repo_path" worktree list --porcelain | sed -n 's/^worktree //p' | tail -n +2

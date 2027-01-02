@@ -1,0 +1,6 @@
+% iw, wifi
+
+# Scan wifi networks with iw
+sudo iw dev <wifi_interface> scan
+
+$ wifi_interface: nmcli -t -f device,type device | awk -F: '$2=="wifi"{print $1}'

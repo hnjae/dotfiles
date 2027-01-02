@@ -1,4 +1,4 @@
-% udev
+% udevadm, udev
 
 # Walk device attributes (includes parents)
 udevadm info --attribute-walk  <device>

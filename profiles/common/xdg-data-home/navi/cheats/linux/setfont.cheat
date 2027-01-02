@@ -1,4 +1,4 @@
-% linux-console, setfont
+% setfont, linux-console
 
 # set larger font
 setfont /etc/static/kbd/consolefonts/latarcyrheb-sun32.psfu.gz

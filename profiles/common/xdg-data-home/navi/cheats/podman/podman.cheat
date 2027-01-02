@@ -60,9 +60,6 @@ podman container ls --all --external
 # [!] remove ALL containers
 podman container ls --all --external --format json | jq --raw-output '.[].Id' | xargs --no-run-if-empty podman container rm --force
 
-# get tags of image
-skopeo list-tags docker://<uri>
-
 $ container-id: podman ps --- --header-lines 1 --column 1
 $ container-name: podman ps --format '{{.Names}}'
 $ any_container: podman ps --all --format '{{.Names}}\t{{.Status}}' --- --delimiter '\t' --column 1

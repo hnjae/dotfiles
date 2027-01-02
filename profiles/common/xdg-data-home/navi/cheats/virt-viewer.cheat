@@ -1,0 +1,4 @@
+% virt-viewer, libvirt
+
+# Open a VM on eris in virt-viewer
+virt-viewer --connect "qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock" <vm>

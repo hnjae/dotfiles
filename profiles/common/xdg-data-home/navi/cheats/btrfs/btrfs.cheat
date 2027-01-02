@@ -84,4 +84,12 @@ fd -H -t f \
 # Disable compression on split archives
 fd -H '\.(7z|z)\.\d+$' --exec chattr +m {}
 
+; <DEST_PATH>/<snapshot-dirname> 으로 전송됨.
+# Send a snapshot to another btrfs
+btrfs send "<SOURCE_SNAPSHOT>" | btrfs receive "<DEST_PATH>"
+
+; Receive transid, Received UUID 등의 정보가 있어야함.
+# Check a received subvolume
+btrfs subvolume show <RECEIVED_SNAPSHOT>
+
 $ mountpoint: findmnt -nro TARGET -t btrfs

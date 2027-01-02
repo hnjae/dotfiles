@@ -40,17 +40,11 @@ systemctl <opt_user> cat <systemd_unit>
 # show dependencies
 systemctl show <systemd_unit> -p RequiresMountsFor -p Requires -p After
 
-# analyze critical-chain
-systemd-analyze critical-chain
-
 # import environment $PATH
 systemctl --user import-environment PATH
 
 # show user environment
 systemctl --user show-environment
-
-# Monitor process
-systemd-cgtop
 
 # manage systemd units (third party)
 systemctl-tui

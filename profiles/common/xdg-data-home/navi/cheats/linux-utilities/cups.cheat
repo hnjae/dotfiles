@@ -1,4 +1,4 @@
-% cups, lp, lpadmin, SANE, AirPrint, AirScan, IPP, eSCL, WDS
+% cups, lp, lpadmin, AirPrint, AirScan, IPP, eSCL, WDS
 
 ; Okular 에서 인쇄한다면 reverse 는 반드시 키고 인쇄해라. 그래야지 인쇄 결과 정렬이 올바름.
 ; -o cupsPrintQuality=High
@@ -6,9 +6,6 @@
 
 # Add printer
 lpadmin -p <printer-name> -E -v "ipp://<ip>/ipp/print" -m everywhere
-
-# List Scanner
-scanimage -L
 
 # list printer
 lpstat -p -d -v
@@ -18,9 +15,6 @@ lpadmin -x <printername>
 
 ; # print two-page in single page
 ; lp -o media=A4 -o landscape -o number-up=2
-
-# merge two-page in single page
-pdfjam <in-pdf> --nup 2x1 --landscape --paper a4paper --outfile <out-pdf>
 
 # print pdf
 lp -d <printername> -o media=A4 <target>.pdf

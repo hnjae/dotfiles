@@ -1,0 +1,4 @@
+% pactl, pipewire, sound
+
+# List pipewire sources
+pactl list sources short

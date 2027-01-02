@@ -1,0 +1,4 @@
+% img2pdf, pdf
+
+# create pdf from images
+img2pdf --output "<output>.pdf" --pagesize A4 <images>

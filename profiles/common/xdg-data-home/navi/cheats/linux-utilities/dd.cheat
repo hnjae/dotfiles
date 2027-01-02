@@ -2,3 +2,8 @@
 
 # [!] Copy raw blocks to a file or device
 dd bs=<size> count=<count> if="<source>" of="<target>"
+
+# [!] Wipe first 4 GiB with random data
+dd if=/dev/urandom of=/dev/<device> bs=1M count=4096 status=progress
+
+$ device: lsblk -dno NAME,SIZE,MODEL --- --delimiter '\s+' --column 1

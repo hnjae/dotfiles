@@ -1,4 +1,4 @@
-% mdraid
+% mdadm, mdraid
 
 # Stop the ESP RAID of eris
 sudo mdadm --stop /dev/md/nixos:eris_ESP

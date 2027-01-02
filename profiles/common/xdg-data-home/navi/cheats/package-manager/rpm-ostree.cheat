@@ -1,0 +1,4 @@
+% rpm-ostree, fedora-atomic
+
+# view layerd packages
+rpm-ostree status

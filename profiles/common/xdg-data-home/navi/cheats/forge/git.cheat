@@ -2,26 +2,8 @@
 
 ; function of git checkout is split to switch and restore
 
-$ branch: git for-each-ref --format '%(refname:short)' refs/heads
-$ merge_side: printf '%s\n' ours theirs
-$ merge_branch: git for-each-ref --format '%(refname:short)' refs/heads refs/remotes
-$ remote_branch: git for-each-ref --format '%(refname:short)' refs/remotes
-$ branch_on_remote: git for-each-ref --format '%(refname:lstrip=3)' "refs/remotes/$remote"
-$ remote: git remote
-$ existing_tag: git tag --sort=-creatordate
-$ commit: git log --all --max-count=500 --format='%h%d %s' --- --delimiter ' ' --column 1
-$ commit_file: git ls-tree -r --name-only "$commit"
-$ tracked_file: git ls-files
-$ changed_files: git ls-files --modified --others --exclude-standard --- --multi --expand
-$ conflicted_file: git diff --name-only --relative --diff-filter=U
-$ submodule: git submodule status | awk '{print $2}'
-$ config_key: git config list --name-only
-
 ; git-checkout 의 기능이 switch 랑 restore 로 분할됨 <from git 2.23.0>
 ; https://stackoverflow.com/questions/57265785/whats-the-difference-between-git-switch-and-git-checkout-branch
-
-# run ssh agent
-eval "$(ssh-agent -s)"; ssh-add ~/.ssh/id_ed25519
 
 ; <https://git-scm.com/docs/pretty-formats>
 
@@ -290,8 +272,27 @@ git worktree add <path> -b <new-branch-name>
 # Existing branch add
 git worktree add <path> <branch>
 
+# Remove a worktree of another repository
+git -C "<repo_path>" worktree remove "<linked_worktree>"
+
 ; # Make HEAD to point something
 ; git checkout <commit-alike>
 
 # git fetch branch
 git fetch --all && git switch <branchname>
+
+$ branch: git for-each-ref --format '%(refname:short)' refs/heads
+$ merge_side: printf '%s\n' ours theirs
+$ merge_branch: git for-each-ref --format '%(refname:short)' refs/heads refs/remotes
+$ remote_branch: git for-each-ref --format '%(refname:short)' refs/remotes
+$ branch_on_remote: git for-each-ref --format '%(refname:lstrip=3)' "refs/remotes/$remote"
+$ remote: git remote
+$ existing_tag: git tag --sort=-creatordate
+$ commit: git log --all --max-count=500 --format='%h%d %s' --- --delimiter ' ' --column 1
+$ commit_file: git ls-tree -r --name-only "$commit"
+$ tracked_file: git ls-files
+$ changed_files: git ls-files --modified --others --exclude-standard --- --multi --expand
+$ conflicted_file: git diff --name-only --relative --diff-filter=U
+$ submodule: git submodule status | awk '{print $2}'
+$ config_key: git config list --name-only
+$ linked_worktree: git -C "$repo_path" worktree list --porcelain | sed -n 's/^worktree //p' | tail -n +2

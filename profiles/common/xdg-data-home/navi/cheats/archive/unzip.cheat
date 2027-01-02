@@ -1,0 +1,4 @@
+% unzip, archive
+
+# unzip with specific code
+unzip -O cp949 <archiva_file>

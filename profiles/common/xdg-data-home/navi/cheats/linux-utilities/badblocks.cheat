@@ -16,7 +16,4 @@ badblocks -wsv -b 16384 /dev/<device>
 # [!] run with random pattern
 badblocks -wsv -b 4096 -t random /dev/<device>
 
-# [!] Wipe first 4 GiB with random data
-dd if=/dev/urandom of=/dev/<device> bs=1M count=4096 status=progress
-
 $ device: lsblk -dno NAME,SIZE,MODEL --- --delimiter '\s+' --column 1

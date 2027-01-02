@@ -1,7 +1,4 @@
-% rpm-ostree, bootc
-
-# view layerd packages
-rpm-ostree status
+% bootc, fedora-atomic
 
 # Show the current system image
 sudo bootc status

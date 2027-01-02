@@ -9,3 +9,8 @@ sudo sysctl --system
 ; e.g. sysctl -w kernel.sysrq=1
 # Change a kernel parameter until reboot
 sysctl -w <section-tunable>=<value>
+
+# Print the boot kernel parameters
+bat /proc/cmdline
+
+; To change a kernel parameter permanently, edit the boot loader configuration.

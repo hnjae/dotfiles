@@ -1,4 +1,4 @@
-% dbus, dbus-send
+% dbus-send, dbus
 
 # Get Property
 dbus-send --system --dest="<bus_name>" --print-reply "<object_path>" org.freedesktop.DBus.Properties.Get string:"<interface>" string:"<property>"

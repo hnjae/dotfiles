@@ -1,0 +1,13 @@
+% modprobe, lsmod, kernel
+
+; kernel module
+# list loaded kernel modules
+lsmod
+
+# load kernel module
+sudo modprobe <module-name>
+
+# un-load kernel module
+sudo modprobe -r <loaded_module>
+
+$ loaded_module: lsmod | awk 'NR>1 {print $1}'

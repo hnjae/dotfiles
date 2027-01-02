@@ -45,6 +45,16 @@ flatpak update
 # Kill a running application
 flatpak kill <running_app>
 
+# List default apps
+flatpak permissions desktop-used-apps
+
+# Remove default app
+flatpak permission-remove desktop-used-apps <mime>
+
+; run with out ".desktop" in app name
+# Set the default app of a MIME type
+flatpak permission-set desktop-used-apps <mime> <fromapp> <defaultapp> 3 3
+
 $ installed_app_name: flatpak list --app | awk -F"\t" '{ print $2 }'
 $ installed_remotes: flatpak remote-list | awk '{ print $1 }'
 $ running_app: flatpak ps | awk '{ print $3 }'

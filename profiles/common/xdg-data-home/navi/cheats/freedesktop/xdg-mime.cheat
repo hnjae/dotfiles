@@ -1,0 +1,7 @@
+% xdg-mime, freedesktop
+
+# Set the default app of a MIME type
+xdg-mime default "<desktop_file>" "<mime_type>"
+
+# Show the default app of a MIME type
+xdg-mime query default "<mime_type>"

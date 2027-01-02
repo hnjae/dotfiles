@@ -1,0 +1,4 @@
+% scanimage, sane, scanner
+
+# List Scanner
+scanimage -L

@@ -19,5 +19,8 @@ journalctl --log-size
 # print error log of current boot
 journalctl -b 0 -k -p err --no-pager
 
+# Show podman quadlet generator errors
+journalctl -b | grep -i "quadlet\|podman.*generator"
+
 $ user_unit: systemctl --user list-units --all --plain --no-legend --no-pager --- --column 1 --delimiter '\s+'
 $ system_unit: systemctl list-units --all --plain --no-legend --no-pager --- --column 1 --delimiter '\s+'

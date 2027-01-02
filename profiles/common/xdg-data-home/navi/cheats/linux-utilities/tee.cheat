@@ -1,0 +1,4 @@
+% tee, coreutils
+
+# Write stdin to both stdout and a file
+<command> | tee "<path>"

@@ -1,0 +1,5 @@
+% mkfs.exfat
+
+; windows 에서 인식이 안되니, ms-windows 에서 포맷할 것.
+# [!] mkfs.exfat
+mkfs.exfat -L "<label>" --sector-size 4096 --cluster-size "128KiB" -v "<disk>"

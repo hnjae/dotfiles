@@ -1,4 +1,4 @@
-% kde, plasma
+% kscreen-doctor, kde, plasma
 
 # trun off screen on kde plasma
 kscreen-doctor --dpms off

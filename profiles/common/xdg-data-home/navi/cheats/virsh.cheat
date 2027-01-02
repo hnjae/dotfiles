@@ -27,10 +27,8 @@ virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' vol-list
 # list vol of local system
 sudo virsh -c 'qemu:///system' vol-list default
 
-# Open a VM on eris in virt-viewer
-virt-viewer --connect "qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock" <vm>
-
 ; qemu:///system
 
 ; The VMs of eris have no list: it would need an SSH connection while choosing.
+
 $ local_vm: virsh -c qemu:///system list --all --name
