@@ -1,8 +1,9 @@
 ---
-title: NOTE
 date: 2025-04-07T17:30:03+0900
-lastmod: 2026-01-05T15:20:25+0900
+lastmod: 2027-01-02T12:33:58+0900
 ---
+
+디렉토리 구조, 언어 도구, 아이콘 규칙은 `AGENTS.md` 에 있다.
 
 ## 같이 보기
 
@@ -12,14 +13,6 @@ lastmod: 2026-01-05T15:20:25+0900
 ## Prerequisites
 
 - `make`: `LuaSnip` 을 위해 필요
-
-### Language tools
-
-Mason is disabled. Language servers, linters, formatters, and debug adapters come from the host `PATH`.
-
-If an executable is missing, `lua/plugins/final/executable-gate.lua` turns the feature off without a message. Install the tool on the host to enable it.
-
-An LSP server whose lspconfig `cmd` is a function needs an entry in `function_cmd_binaries` in that file, or the gate cannot see its binary.
 
 ## TODO
 
@@ -37,3 +30,31 @@ An LSP server whose lspconfig `cmd` is a function needs an entry in `function_cm
 ### Neovim 0.12.0
 
 - [feat(lsp): support textDocument/documentColor #33440](https://github.com/neovim/neovim/pull/33440)
+
+## Cheat Sheet
+
+### `:map-table`
+
+```help
+       *map-table*
+         Mode  | Norm | Ins | Cmd | Vis | Sel | Opr | Term | Lang | ~
+Command        +------+-----+-----+-----+-----+-----+------+------+ ~
+[nore]map      | yes  |  -  |  -  | yes | yes | yes |  -   |  -   |
+n[nore]map     | yes  |  -  |  -  |  -  |  -  |  -  |  -   |  -   |
+[nore]map!     |  -   | yes | yes |  -  |  -  |  -  |  -   |  -   |
+i[nore]map     |  -   | yes |  -  |  -  |  -  |  -  |  -   |  -   |
+c[nore]map     |  -   |  -  | yes |  -  |  -  |  -  |  -   |  -   |
+v[nore]map     |  -   |  -  |  -  | yes | yes |  -  |  -   |  -   |
+x[nore]map     |  -   |  -  |  -  | yes |  -  |  -  |  -   |  -   |
+s[nore]map     |  -   |  -  |  -  |  -  | yes |  -  |  -   |  -   |
+o[nore]map     |  -   |  -  |  -  |  -  |  -  | yes |  -   |  -   |
+t[nore]map     |  -   |  -  |  -  |  -  |  -  |  -  | yes  |  -   |
+l[nore]map     |  -   | yes | yes |  -  |  -  |  -  |  -   | yes  |
+```
+
+### 유용한 vim 함수
+
+- `vim.list_extend`
+- `vim.tbl_filter`
+- `vim.tbl_contains`
+- `vim.tbl_deep_extend`
