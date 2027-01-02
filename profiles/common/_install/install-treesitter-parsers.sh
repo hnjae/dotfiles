@@ -11,9 +11,14 @@ dotfiles_root="$(cd -- "$(dirname -- "$0")/../../.." && pwd -P)"
 # shellcheck source=SCRIPTDIR/../../../lib/sh/state.sh
 . "$dotfiles_root/lib/sh/state.sh"
 
-# Hash the Neovim config, so a changed parser list or a new plugin version
-# reruns this step while an unchanged config skips it.
-current_hash="$(hash_tree "$XDG_CONFIG_HOME/nvim")"
+grammar_dir="$dotfiles_root/lib/tree-sitter-navi"
+
+# Hash the Neovim config and the navi grammar, so a changed parser list, a new
+# plugin version, or a changed grammar reruns this step while an unchanged
+# config skips it. Build products stay out of the hash.
+config_hash="$(hash_tree "$XDG_CONFIG_HOME/nvim")"
+grammar_hash="$(hash_tree "$grammar_dir" ! -name parser.so)"
+current_hash="$(printf '%s\n%s\n' "$config_hash" "$grammar_hash" | hash_stdin)"
 
 if state_is_current install-treesitter-parsers.hash "$current_hash"; then
     echo "INFO: Treesitter parsers are up to date; skipping" >&2
@@ -38,19 +43,38 @@ lua
   end
 
   local opts = require("lazyvim.util").opts("nvim-treesitter")
-  local seen, install = {}, {}
+  local seen, normal, forced = {}, {}, {}
   for _, lang in ipairs(opts.ensure_installed or {}) do
     if not seen[lang] then
       seen[lang] = true
-      install[#install + 1] = lang
+      if lang == "navi" then
+        forced[#forced + 1] = lang
+      else
+        normal[#normal + 1] = lang
+      end
     end
   end
 
   local TS = require("nvim-treesitter")
   require("lazyvim.util.treesitter").build(function()
-    TS.install(install, { summary = true }):await(function()
-      vim.cmd("qall")
-    end)
+    local batches = {}
+    if #normal > 0 then
+      batches[#batches + 1] = { langs = normal, opts = { summary = true } }
+    end
+    if #forced > 0 then
+      batches[#batches + 1] = { langs = forced, opts = { summary = true, force = true } }
+    end
+    local function install_next()
+      local batch = table.remove(batches, 1)
+      if not batch then
+        vim.cmd("qall")
+        return
+      end
+      TS.install(batch.langs, batch.opts):await(function()
+        install_next()
+      end)
+    end
+    install_next()
   end)
 EOF
 )"
