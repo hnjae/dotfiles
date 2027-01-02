@@ -4,8 +4,11 @@
 gpg --list-secret-keys --keyid-format=long
 
 # [!] delete key
-gpg --delete-secret-key <email>
+gpg --delete-secret-key "<secret_key>"
 
 ; then type 'trust' and select the trust level
 # Trust a key
-gpg --edit-key <key-id>
+gpg --edit-key "<public_key>"
+
+$ secret_key: gpg --list-secret-keys --with-colons | awk -F: '$1=="uid" {print $10}'
+$ public_key: gpg --list-keys --with-colons | awk -F: '$1=="uid" {print $10}'

@@ -12,3 +12,5 @@ systemd-cryptenroll "/dev/<device>"
 
 # [!] remove slot
 systemd-cryptenroll --wipe-slot=<num> "/dev/<device>"
+
+$ device: lsblk -lno NAME,SIZE,FSTYPE,LABEL --- --delimiter '\s+' --column 1

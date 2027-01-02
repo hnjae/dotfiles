@@ -21,3 +21,5 @@ openSeaChest_Format -d "/dev/<device>" --showSupportedFormats
 
 # [!] set native sector size of seagate drive
 openSeaChest_Format -d "/dev/<device>" --setSectorSize=4096 --confirm this-will-erase-data-and-may-render-the-drive-inoperable
+
+$ device: lsblk -dno NAME,SIZE,MODEL --- --delimiter '\s+' --column 1

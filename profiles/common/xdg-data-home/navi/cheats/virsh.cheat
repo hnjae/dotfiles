@@ -1,7 +1,7 @@
 % virsh, libvirt
 
 # enter console (`<C-]` to exit)
-sudo virsh -c qemu:///system console <vm>
+sudo virsh -c qemu:///system console <local_vm>
 
 # Enter the console of a VM on eris
 virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' console <vm>
@@ -31,3 +31,6 @@ sudo virsh -c 'qemu:///system' vol-list default
 virt-viewer --connect "qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock" <vm>
 
 ; qemu:///system
+
+; The VMs of eris have no list: it would need an SSH connection while choosing.
+$ local_vm: virsh -c qemu:///system list --all --name

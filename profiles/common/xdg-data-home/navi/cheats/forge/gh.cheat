@@ -4,10 +4,13 @@
 BROWSER=true gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key
 
 # switch(checkout) to specific github pr
-gh pr checkout <number>
+gh pr checkout <pr_number>
 
 # create worktree
-gh pr checkout <number> --worktree "<worktree_path>"
+gh pr checkout <pr_number> --worktree "<worktree_path>"
 
 # remove worktree
-git -C "<repo_path>" worktree remove "<worktree_path>"
+git -C "<repo_path>" worktree remove "<linked_worktree>"
+
+$ pr_number: gh pr list --- --delimiter '\t' --column 1
+$ linked_worktree: git -C "$repo_path" worktree list --porcelain | sed -n 's/^worktree //p' | tail -n +2

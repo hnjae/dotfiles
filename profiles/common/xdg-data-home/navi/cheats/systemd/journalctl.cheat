@@ -8,13 +8,16 @@ journalctl -b -1
 journalctl --b -1 -k
 
 # print (-x: --catalog; -u: --unit=)
-journalctl --user -xu <systemd-units>
+journalctl --user -xu <user_unit>
 
 # print log in realtime (-f: --follow)
-journalctl -f --boot=0 --output=short-full --unit=<systemd-units>
+journalctl -f --boot=0 --output=short-full --unit=<system_unit>
 
 # show log size
 journalctl --log-size
 
 # print error log of current boot
 journalctl -b 0 -k -p err --no-pager
+
+$ user_unit: systemctl --user list-units --all --plain --no-legend --no-pager --- --column 1 --delimiter '\s+'
+$ system_unit: systemctl list-units --all --plain --no-legend --no-pager --- --column 1 --delimiter '\s+'

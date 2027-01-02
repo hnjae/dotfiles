@@ -1,15 +1,16 @@
 % nvme, ssd
 
 # print NVMe's LBA Format
-nvme id-ns -H /dev/<path-to-nvme>
+nvme id-ns -H /dev/<nvme_device>
 
 # [!] Change LBA Format
-nvme format --lbaf=<number> /dev/<path-to-nvme>
+nvme format --lbaf=<number> /dev/<nvme_device>
 
 # [!] Sanitize an NVMe drive
-nvme sanitize --sanact=<sanitize_action> /dev/<path-to-nvme>
+nvme sanitize --sanact=<sanitize_action> /dev/<nvme_device>
 
 # [!] Format an NVMe drive
-nvme format /dev/<path-to-nvme>
+nvme format /dev/<nvme_device>
 
 $ sanitize_action: printf '%s\n' '2;block erase' '3;overwrite' '4;crypto erase' --- --delimiter ';' --column 1
+$ nvme_device: lsblk -dno NAME,SIZE,MODEL | grep '^nvme' --- --delimiter '\s+' --column 1

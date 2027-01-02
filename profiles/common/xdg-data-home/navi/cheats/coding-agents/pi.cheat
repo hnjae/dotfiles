@@ -7,4 +7,6 @@ pi mcp list
 pi install "<package>"
 
 # remove pi plugins
-pi remove "<package>"
+pi remove "<installed_package>"
+
+$ installed_package: pi list | awk '/^  [^ ]/ {print $1}'

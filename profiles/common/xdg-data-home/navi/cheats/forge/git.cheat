@@ -2,8 +2,20 @@
 
 ; function of git checkout is split to switch and restore
 
-$ branch: git branch | awk '{print $NF}'
+$ branch: git for-each-ref --format '%(refname:short)' refs/heads
 $ merge_side: printf '%s\n' ours theirs
+$ merge_branch: git for-each-ref --format '%(refname:short)' refs/heads refs/remotes
+$ remote_branch: git for-each-ref --format '%(refname:short)' refs/remotes
+$ branch_on_remote: git for-each-ref --format '%(refname:lstrip=3)' "refs/remotes/$remote"
+$ remote: git remote
+$ existing_tag: git tag --sort=-creatordate
+$ commit: git log --all --max-count=500 --format='%h%d %s' --- --delimiter ' ' --column 1
+$ commit_file: git ls-tree -r --name-only "$commit"
+$ tracked_file: git ls-files
+$ changed_files: git ls-files --modified --others --exclude-standard --- --multi --expand
+$ conflicted_file: git diff --name-only --relative --diff-filter=U
+$ submodule: git submodule status | awk '{print $2}'
+$ config_key: git config list --name-only
 
 ; git-checkout 의 기능이 switch 랑 restore 로 분할됨 <from git 2.23.0>
 ; https://stackoverflow.com/questions/57265785/whats-the-difference-between-git-switch-and-git-checkout-branch
@@ -20,19 +32,19 @@ eval "$(ssh-agent -s)"; ssh-add ~/.ssh/id_ed25519
 git clean -dfX
 
 # git add file
-git add <path>
+git add <changed_files>
 
 # git add part (hunk) of file interactively
-git add --patch <path>
+git add --patch <changed_files>
 
 # Unstage and untrack a file, keep it on disk
-git rm --cached <file>
+git rm --cached "<tracked_file>"
 
 # git diff staged
 git diff --staged
 
 # git diff specific file
-git diff HEAD <file>
+git diff HEAD -- "<tracked_file>"
 
 # [!] Reset branch and files to a commit
 git reset --hard <commit>
@@ -41,42 +53,42 @@ git reset --hard <commit>
 git reset --hard upstream/main
 
 # show specific commit's specific file
-git show <commit>:<path>
+git show "<commit>:./<commit_file>"
 
 ; -s: --source
 # Restore a file from another commit
-git restore -s <commit> -- <file>
+git restore -s <commit> -- "<commit_file>"
 
 ;############################################################################
 ; creating commits; merge
 ;############################################################################
 
 # View "our" version of the file
-git show :2:<conflicted-file>
+git show ":2:./<conflicted_file>"
 
 # View "theirs" version of the file
-git show :3:<conflicted-file>
+git show ":3:./<conflicted_file>"
 
 # remove specific commit
 git revert <commit>
 
-# merge commit
-git merge <commit>
+# Merge a branch
+git merge <merge_branch>
 
 # merge unrelated commits
-git merge <commit> --allow-unrelated-histories
+git merge <merge_branch> --allow-unrelated-histories
 
 # merge unrelated commits with no changes
-git merge <commit> --allow-unrelated-histories --no-commit -s ours
+git merge <merge_branch> --allow-unrelated-histories --no-commit -s ours
 
 # cancel merge
 git merge --abort
 
 # Merge unrelated history, keep our files
-git merge -s ours --allow-unrelated-histories <branch>
+git merge -s ours --allow-unrelated-histories <merge_branch>
 
 # merge with strategy
-git merge -X <merge_side> <commit>
+git merge -X <merge_side> <merge_branch>
 
 ;############################################################################
 ; manipulating branch
@@ -94,7 +106,7 @@ git switch --detach <commit>
 
 ; == `git checkout <tag>`
 # Switch to a tag (detached HEAD)
-git switch --detach '<tag>'
+git switch --detach '<existing_tag>'
 
 ; use `-f` to move an existing branch, or `git reset --hard` on that branch
 # Create a branch at a commit
@@ -111,7 +123,7 @@ git branch -m <new-name>
 git branch --unset-upstream
 
 # Set the upstream branch
-git branch --set-upstream-to=origin/<branch-name>
+git branch --set-upstream-to=<remote_branch>
 
 # make current branch to point specific commit
 git reset <commit>
@@ -173,10 +185,10 @@ git remote add origin git@github.com:<owner>/<repository>.git
 git remote -v
 
 # delete (remove) remote
-git remote remove <origin>
+git remote remove <remote>
 
 # change remote
-git remote set-url <origin> git@github.com:<owner>/<repository>.git
+git remote set-url <remote> git@github.com:<owner>/<repository>.git
 
 # Use SSH only for pushing to origin
 git remote set-url --push origin git@github.com:<owner>/<repository>.git
@@ -185,13 +197,13 @@ git remote set-url --push origin git@github.com:<owner>/<repository>.git
 git config --unset remote.origin.pushurl
 
 # disable push on some remotes
-git remote set-url --push <origin> "DISABLE"
+git remote set-url --push <remote> "DISABLE"
 
 # Push once over SSH without a remote
 git push git@github.com:hnjae/<repo>.git HEAD
 
 # [!] delete remote branch
-git push <origin> -d <branch>
+git push <remote> -d <branch_on_remote>
 
 # git clone latest
 git clone --recurse-submodules --depth 1 <repository>
@@ -223,7 +235,7 @@ git submodule sync --quiet --recursive
 git submodule update --init --recursive
 
 # [!] Remove a git submodule
-git submodule deinit --force -- "<path>" && git rm -- "<path>"
+git submodule deinit --force -- "<submodule>" && git rm -- "<submodule>"
 
 ;#############################################################################
 ; misc
@@ -233,13 +245,13 @@ git submodule deinit --force -- "<path>" && git rm -- "<path>"
 git init --bare "<bare_repo_path>"
 
 # get git config
-git config get <name>
+git config get <config_key>
 
 # git-archive
 git archive --format=tar HEAD | zstd -12 -T0 -o HEAD.tar.zst
 
 # Show the log of a file across renames
-git log --follow --format="%C(auto)%h %aI %s [%an]" -- <path>
+git log --follow --format="%C(auto)%h %aI %s [%an]" -- "<tracked_file>"
 
 # [!] Delete untracked files and directories
 git clean -d --force
@@ -261,7 +273,7 @@ git fetch origin <commit-id>
 
 ; --skip-worktree: 로컬에서 의도적으로 파일을 수정했다는 것을 명시합니다.
 # Ignore local changes to a tracked file
-git update-index --skip-worktree <path>
+git update-index --skip-worktree "<tracked_file>"
 
 # Get superproject root working tree (toplevel)
 git rev-parse --show-superproject-working-tree

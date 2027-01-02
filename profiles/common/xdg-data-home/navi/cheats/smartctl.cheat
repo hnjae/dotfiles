@@ -1,10 +1,10 @@
 % smartctl, smart
 
 # show smart
-smartctl -x "<device>"
+smartctl -x "/dev/<device>"
 
 # show smart of USB-SATA Device
-sudo smartctl --device=sat -x "<device>"
+sudo smartctl --device=sat -x "/dev/<device>"
 
 # start short test
 smartctl -t short "/dev/<device>"
@@ -32,3 +32,5 @@ smartctl --attributes --format=brief --log=selftest "/dev/<device>"
 
 # Show only SMART attribute and test errors
 smartctl --attributes --format=brief --log=selftest --quietmode=errorsonly "/dev/<device>"
+
+$ device: lsblk -dno NAME,SIZE,MODEL --- --delimiter '\s+' --column 1

@@ -4,7 +4,7 @@
 hermes auth list
 
 # logout provider
-hermes logout --provider <provider-name>
+hermes logout --provider <provider>
 
 # update to stable channel
 hermes update --set-channel stable
@@ -16,10 +16,13 @@ hermes gateway restart
 hermes mcp login <mcp-name>
 
 # run specific profile
-hermes --profile=<foo>
+hermes --profile=<profile>
 
 # list profiles
 hermes profile list
 
 # restart gateway
 systemctl --user restart hermes-gateway.service
+
+$ provider: hermes auth list 2>/dev/null | awk '/credentials\):/ {print $1}'
+$ profile: hermes profile list 2>/dev/null | sed -nE 's/^ (◆| )?([a-z0-9][a-z0-9_-]*) .*/\2/p'

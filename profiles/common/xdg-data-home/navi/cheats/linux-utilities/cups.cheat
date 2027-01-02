@@ -42,3 +42,5 @@ lpoptions -p athena -o print-quality=5
 
 # Set best quality on athena (all users)
 sudo lpadmin -p athena -o print-quality-default=5
+
+$ printername: lpstat -e

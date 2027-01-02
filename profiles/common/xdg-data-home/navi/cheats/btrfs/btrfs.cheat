@@ -49,13 +49,13 @@ btrfs qgroup show -pcre <path>
 btrfs -v filesystem defragment -czstd --level 15 -t <target_extent_size> -r "<path>"
 
 # btrfs balance
-btrfs balance start -dusage=50 <path-to-mountpoints>
+btrfs balance start -dusage=50 <mountpoint>
 
 # btrfs balance status
-btrfs balance status <path-to-mountpoints>
+btrfs balance status <mountpoint>
 
 # btrfs balance cancel
-btrfs balance cancel <path-to-mountpoints>
+btrfs balance cancel <mountpoint>
 
 # change label
 btrfs filesystem label <block-device-or-mountpoints> <new-label>
@@ -83,3 +83,5 @@ fd -H -t f \
 ; 분할 압축 파일 (.7z.001, .z.02 등)
 # Disable compression on split archives
 fd -H '\.(7z|z)\.\d+$' --exec chattr +m {}
+
+$ mountpoint: findmnt -nro TARGET -t btrfs

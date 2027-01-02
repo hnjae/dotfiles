@@ -76,8 +76,12 @@ The same entry runs in two ways: `navi` passes it to `dash -c`, and the zsh widg
 
 ### Suggestions
 
-Add a `$` line only when the system can list the values (branches, units, containers, devices). Leave free-form values (a message, a new name, a URL) without one, so that the user types them.
+Add a `$` line only when the system can list the values (branches, units, containers, devices, installed packages, VMs). Leave free-form values (a message, a new name, a URL) without one, so that the user types them.
 
+- To find the candidates, go through the entries that act on something that already exists: `remove`, `delete`, `switch`, `attach`, `start`, `stop`, `login`, `show`. For each one, look in the tool's help for a command that lists those things (`pi list` for `pi remove`), and run it to see its output before you write the filter. If you cannot run it, do not guess the format; report the entry instead.
+- Use different names for an existing value and a new one: `<installed_package>` in `remove`, `<package>` in `install`. With one name, the install entry would offer what is already installed.
+- Prefer machine-readable output (`--format`, `--json`, `--porcelain`) over columns meant for reading, where an empty column shifts the rest.
+- A list does not stop the user from entering another value: Tab takes the typed text as it is, and Enter takes the highlighted line.
 - The list command runs while the user is still choosing, so it must only read, finish quickly, need no `sudo`, and follow the POSIX rules above.
 - Options go after ` --- `. navi splits the line at every `---`, so the list command itself must not contain that string.
 - Useful options: `--column N` (with `--delimiter REGEX`) extracts one column and leaves the others visible for choosing; `--header-lines N` keeps the header out of the choices; `--prevent-extra` refuses values that are not listed.
@@ -114,6 +118,7 @@ Look for, in this order:
 4. entries the user will not find: a description over 45 characters, or one that names the flag instead of the task;
 5. entries that do not earn their place: trivial, duplicated, or obsolete;
 6. example values left in place of variables. Read each command for them, because no check reports these: the command is valid and runs on the wrong target. If you cannot tell whether a literal is intended, list it as a question;
-7. missing or unneeded suggestions, and layout.
+7. values typed by hand that the tool can list, found as described under Suggestions, and lists that are broken or offer the wrong things;
+8. layout.
 
 For each finding give `file:line`, what goes wrong for the user, and the replacement text. Then list what you could not test. If nothing is wrong, say so instead of filling the list with matters of taste.

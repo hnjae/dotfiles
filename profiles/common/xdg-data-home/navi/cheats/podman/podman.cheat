@@ -28,7 +28,7 @@ podman pod create --replace --ip <ip> --label "<label>"
 podman ps -a
 
 # [!] podman rm container
-podman rm <container-id>
+podman rm <any_container>
 
 # remove dangling images
 podman image prune
@@ -49,7 +49,7 @@ sudo podman stats
 sudo podman top <container-name>
 
 # show history of image ()
-sudo podman history <image>
+sudo podman history <local_image>
 
 # [!] remove ALL images
 podman images --all --format=json | jq --raw-output '.[].Id' | xargs --no-run-if-empty podman image rm
@@ -65,3 +65,5 @@ skopeo list-tags docker://<uri>
 
 $ container-id: podman ps --- --header-lines 1 --column 1
 $ container-name: podman ps --format '{{.Names}}'
+$ any_container: podman ps --all --format '{{.Names}}\t{{.Status}}' --- --delimiter '\t' --column 1
+$ local_image: podman images --format '{{.Repository}}:{{.Tag}}'

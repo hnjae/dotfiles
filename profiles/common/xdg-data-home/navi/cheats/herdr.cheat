@@ -1,4 +1,0 @@
-% herdr
-
-# install integration hooks
-herdr integration install <integration>

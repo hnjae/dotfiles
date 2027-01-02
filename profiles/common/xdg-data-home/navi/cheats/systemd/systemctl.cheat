@@ -10,16 +10,16 @@ systemctl <opt_user> list-jobs
 systemctl <opt_user> list-dependencies
 
 # list dependencies of unit
-systemctl <opt_user> list-dependencies -- <unit>
+systemctl <opt_user> list-dependencies -- <systemd_unit>
 
 # list dependencies --all
 systemctl <opt_user> list-dependencies --all
 
 # list dependencies --all of unit
-systemctl <opt_user> list-dependencies --all -- <unit>
+systemctl <opt_user> list-dependencies --all -- <systemd_unit>
 
 # list reverse dependencies of unit
-systemctl <opt_user> list-dependencies --reverse --all -- <unit>
+systemctl <opt_user> list-dependencies --reverse --all -- <systemd_unit>
 
 # list targes
 systemctl list-units --type target
