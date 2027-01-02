@@ -1,0 +1,20 @@
+===
+placeholders and redirections
+===
+# placeholders
+git checkout <branch>
+echo <container-id> <이진접두어>
+cmd < file
+cmd <(subcommand)
+cmd <"<filepath>"
+echo '<nixpkgs/.>' '<filesystem|volume>'
+---
+
+(source_file
+  (entry
+    (description_line)
+    (command
+      (placeholder)
+      (placeholder)
+      (placeholder)
+      (placeholder))))

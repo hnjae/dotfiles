@@ -120,6 +120,10 @@ agent-skills-restore:
 agent-skills-test:
     PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=lib/agent-skills/src python3 -m pytest -p no:cacheprovider lib/agent-skills/tests
 
+[group('navi')]
+navi-grammar-test:
+    cd lib/tree-sitter-navi && tree-sitter test
+
 [group('nvim')]
 nvim-plugin-sync:
     lib/nvim-plugin-sync.sh

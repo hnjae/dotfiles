@@ -1,0 +1,26 @@
+===
+lines with prefixes inside fence keep their kinds
+===
+# before
+```
+% tag inside
+@ dependency inside
+; comment inside
+# description inside
+${EDITOR:-nano} "$f"
+$ inside: still command
+```
+---
+
+(source_file
+  (entry
+    (description_line)
+    (fence_line)
+    (tag_line)
+    (dependency_line)
+    (comment_line))
+  (entry
+    (description_line)
+    (command)
+    (command)
+    (fence_line)))

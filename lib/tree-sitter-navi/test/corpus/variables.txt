@@ -1,0 +1,83 @@
+===
+variable definition with options
+===
+# options
+echo <mapped>
+$ mapped: echo 'false true' --- --map "grep -q t && echo 1 || echo 0" --preview 'cat {}' --column 1 --multi --expand
+---
+
+(source_file
+  (entry
+    (description_line)
+    (command
+      (placeholder))
+    (variable_definition
+      (variable_name)
+      (command)
+      (option_separator)
+      (map_option
+        (option_value))
+      (preview_option
+        (option_value))
+      (option)
+      (option)
+      (option))))
+
+===
+variable continuation
+===
+$ multilinevar: echo "xoo yar" \
+   | tr 'x' 'f' \
+   | tr 'y' 'b'
+---
+
+(source_file
+  (variable_definition
+    (variable_name)
+    (command)))
+
+===
+dollar lines outside and inside fences
+===
+# outside
+$HOME/bin <path>
+${EDITOR:-nano} "$f"
+```
+$HOME/bin <path>
+${EDITOR:-nano} "$f"
+```
+---
+
+(source_file
+  (entry
+    (description_line)
+    (command
+      (placeholder))
+    (variable_definition
+      (variable_name)
+      (command))
+    (fence_line)
+    (command
+      (placeholder))
+    (command)
+    (fence_line)))
+
+===
+placeholders in variable command and option value
+===
+$ target: cp <source> <destination> --- --map "echo <mapped>" --preview 'cat <preview>'
+---
+
+(source_file
+  (variable_definition
+    (variable_name)
+    (command
+      (placeholder)
+      (placeholder))
+    (option_separator)
+    (map_option
+      (option_value
+        (placeholder)))
+    (preview_option
+      (option_value
+        (placeholder)))))

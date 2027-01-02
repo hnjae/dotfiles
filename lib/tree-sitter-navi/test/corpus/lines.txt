@@ -1,0 +1,28 @@
+===
+all line kinds
+===
+; raycast.icon: terminal
+; metacomment
+@ dependency, other
+% tag, other
+
+# description
+git checkout <branch>
+
+$ branch: git branch
+---
+
+(source_file
+  (raycast_icon_line)
+  (comment_line)
+  (dependency_line)
+  (tag_line)
+  (blank_line)
+  (entry
+    (description_line)
+    (command
+      (placeholder))
+    (blank_line)
+    (variable_definition
+      (variable_name)
+      (command))))

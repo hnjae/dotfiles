@@ -1,0 +1,47 @@
+===
+empty line inside a command
+===
+# first
+echo a
+
+echo b
+
+# second
+echo c
+---
+
+(source_file
+  (entry
+    (description_line)
+    (command))
+  (entry
+    (description_line)
+    (command)))
+
+===
+multiline command is one command
+===
+# multiline
+echo one \
+  | grep two \
+  && echo three
+---
+
+(source_file
+  (entry
+    (description_line)
+    (command)))
+
+===
+consecutive commands connect across a blank line
+===
+# blank line
+echo a
+
+echo b
+---
+
+(source_file
+  (entry
+    (description_line)
+    (command)))
