@@ -1,0 +1,4 @@
+% adb, android
+
+# reboot to bootloader
+adb reboot bootloader

@@ -1,0 +1,4 @@
+% fastboot, android
+
+# list fastboot devices
+fastboot devices
