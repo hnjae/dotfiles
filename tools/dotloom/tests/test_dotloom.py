@@ -88,18 +88,18 @@ def test_moving_an_xdg_root_moves_its_links(world, tmp_path, monkeypatch):
     assert (tmp_path / "conf/app/conf").is_symlink()
 
 
-def test_a_guard_that_needs_default_paths_stops_the_install(
+def test_a_guard_that_names_default_paths_is_installed_anyway(
     world, tmp_path, monkeypatch
 ):
     world.put("modules/guard/link/home/.guard/policy", "~/.config/secrets")
     world.put(
         "modules/guard/module.toml",
-        'require_default_paths = ["home/.guard/policy"]\n',
+        'default_paths = ["home/.guard/policy"]\n',
     )
-    assert world.run("install") == 0
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "conf"))
-    assert world.run("install") == 1
-    assert not (tmp_path / "conf").exists()
+    assert world.run("install") == 0
+    assert (world.home / ".guard/policy").is_symlink()
+    assert (tmp_path / "conf/app/conf").is_symlink()
 
 
 def test_tags_select_what_a_host_gets(world):

@@ -20,7 +20,7 @@ This repo has one user, so make clean breaks: skip migrations, shims, and legacy
 - Name a module after its directory below `~/.config`, or after the dot-directory without its dot. Put the files of one topic in one module even when they are live in different places. The KDE desktop is one module, `kde`.
 - Each file is its own symlink inside a real directory, so a file that a program writes next to it stays out of the checkout. After you add, move, or delete a file, `./dotloom install` updates the links; edits need no step.
 - `link_dirs` in `module.toml` lists directories to link as a whole. Use it only for a directory into which no program writes, or for a program that rejects symlinked files.
-- `default_paths` in `module.toml` lists files that name a default XDG path, such as `~/.config`, because their format has no variables. The linker warns about them when an XDG variable differs. `require_default_paths` stops the install instead; use it for a file that protects something by path.
+- `default_paths` in `module.toml` lists files that name a default XDG path, such as `~/.config`, because their format has no variables. When an XDG variable differs, the linker warns about them and installs them anyway: a guard that misses the moved paths still protects the others.
 - To share a file between modules, keep one copy and commit relative symlinks to it.
 - `./dotloom check` verifies these rules and runs in `just ci`. `./dotloom status` shows how the home directory differs. The linker never removes a file, or a link that leads neither into the repository nor into the store of [third-party code](#third-party-code): it reports the path and exits 1. It removes a directory that its last link leaves empty.
 

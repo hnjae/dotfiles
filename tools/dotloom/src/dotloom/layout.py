@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 ROOTS = ("home", "config", "data", "bin")
 KINDS = ("link", "seed", "setup")
-MODULE_KEYS = ("default_paths", "link_dirs", "require_default_paths")
+MODULE_KEYS = ("default_paths", "link_dirs")
 # They describe the file next to them and mean nothing to an application.
 NEVER_LINKED = (".gitignore", ".license")
 
@@ -61,7 +61,6 @@ class Module:
     name: str
     link_dirs: tuple[str, ...] = ()
     default_paths: tuple[str, ...] = ()
-    require_default_paths: tuple[str, ...] = ()
 
     def linked_dir(self, target: Target) -> Target | None:
         """Find the directory that is linked as a whole around a target.
@@ -319,7 +318,7 @@ def _check_names(
 def _check_module(
     repo: Path, module: Module, names: list[str]
 ) -> Iterator[str]:
-    """Check the globs of a ``module.toml`` and its default-path lists.
+    """Check the globs of a ``module.toml`` and its default-path list.
 
     Yields:
         One message per problem.
@@ -343,15 +342,14 @@ def _check_module(
         if not any(matches(parent, (pattern,)) for parent in parents):
             yield f"{config}: link_dirs matches no directory: {pattern}"
 
-    declared = module.default_paths + module.require_default_paths
     used = {path for path, file in linked.items() if _names_default(file)}
     for path in sorted(used):
-        if not matches(path, declared):
+        if not matches(path, module.default_paths):
             yield (
                 f"{linked[path].relative_to(repo)}: names a default XDG path; "
                 f"use the variable or list {path!r} in {config}"
             )
-    for pattern in declared:
+    for pattern in module.default_paths:
         if not any(matches(path, (pattern,)) for path in used):
             yield f"{config}: no default XDG path in {pattern}"
 

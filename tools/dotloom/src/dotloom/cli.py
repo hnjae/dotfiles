@@ -75,26 +75,18 @@ def check(repo: Path) -> int:
     return 1 if problems else 0
 
 
-def check_roots(repo: Path, roots: Roots) -> bool:
-    """Report the files that do not follow a moved XDG directory.
-
-    Returns:
-        Whether the install may go on.
-    """
+def warn_default_paths(repo: Path, roots: Roots) -> None:
+    """Report the files that do not follow a moved XDG directory."""
     if not roots.moved:
-        return True
+        return
     variables = ", ".join(roots.moved)
-    allowed = True
     for module in read_modules(repo).values():
         for path in module.default_paths:
-            log("WARNING", f"{path} names default paths; {variables} differs")
-        for path in module.require_default_paths:
             log(
-                "ERR",
-                f"{path} protects only default paths; {variables} differs",
+                "WARNING",
+                f"{path} names only default paths, "
+                f"but this host sets {variables}",
             )
-            allowed = False
-    return allowed
 
 
 def sync_externals(sync: Sync, plan: Plan) -> bool:
@@ -198,9 +190,10 @@ def main(repo: Path, argv: list[str] | None = None) -> int:
     plan = build_plan(repo, hosts.get(args.host, ()))
     for error in plan.errors:
         log("ERR", error)
-    roots = Roots.from_env(os.environ)
-    if plan.errors or not check_roots(repo, roots):
+    if plan.errors:
         return 1
+    roots = Roots.from_env(os.environ)
+    warn_default_paths(repo, roots)
 
     write = args.command == "install"
     store = Store(roots.paths["data"] / DIRECTORY)
