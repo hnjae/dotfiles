@@ -15,6 +15,9 @@ if TYPE_CHECKING:
 TIMEOUT = 300
 SETTINGS = (
     "core.hooksPath=/dev/null",
+    # The user's settings for their own files must not change fetched ones.
+    "core.attributesFile=/dev/null",
+    "core.autocrlf=false",
     "credential.helper=",
     "http.lowSpeedLimit=1000",
     "http.lowSpeedTime=20",

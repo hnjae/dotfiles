@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from externals.manifest import is_plain_path, read_externals
+from externals.store import DIRECTORY
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -172,13 +173,13 @@ def build_plan(repo: Path, tags: tuple[str, ...]) -> Plan:
     modules = read_modules(repo)
     for name in list_files(repo):
         _, module_name, *rest = name.split("/")
-        if not rest or module_name not in modules:
-            continue
         if (repo / name).is_dir() and not (repo / name).is_symlink():
             plan.errors.append(
                 f"{name}: a nested repository; pin it in external.toml, "
                 "or remove it with `git clean -ffd` if it was a submodule"
             )
+            continue
+        if not rest or module_name not in modules:
             continue
         kind, _, tag = rest[0].partition("@")
         if kind not in KINDS or (tag and tag not in tags):
@@ -250,6 +251,8 @@ def _overlaps(plan: Plan) -> Iterator[str]:
         if count > 1:
             yield f"{target}: supplied by more than one of link, seed, external"
         parts = target.path.split("/")
+        if target.root == "data" and parts[0] == DIRECTORY:
+            yield f"{target}: lies inside the store of the externals"
         for end in range(1, len(parts)):
             parent = Target(target.root, "/".join(parts[:end]))
             if parent in kinds:

@@ -85,6 +85,8 @@ class Sync:
     roots: Roots
     store: Store
     write: bool
+    failed: set[Path] = field(default_factory=set)
+    """Store paths whose old version, and the links into it, must stay."""
     changes: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
     opened: set[Path] = field(default_factory=set)
@@ -168,7 +170,9 @@ class Sync:
         stale = {
             Path(live)
             for live, source in recorded.items()
-            if Path(live) not in wanted and points_to(Path(live), Path(source))
+            if Path(live) not in wanted
+            and points_to(Path(live), Path(source))
+            and not self.failed & {Path(source), *Path(source).parents}
         }
         home = self.roots.paths["home"]
         directories = {

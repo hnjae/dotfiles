@@ -17,6 +17,7 @@ import json
 import shutil
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -25,11 +26,13 @@ from .git import GitError, git
 from .manifest import WHOLE_TREE
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Generator, Iterable
 
     from .manifest import External
 
 WORKERS = 8
+DIRECTORY = "dotfiles-externals"
+"""The name of the store below ``$XDG_DATA_HOME``."""
 
 
 @dataclass(frozen=True)
@@ -72,23 +75,29 @@ class Store:
         """
         return [item for item in externals if not self.is_current(item)]
 
+    @contextmanager
+    def lock(self) -> Generator[None]:
+        """Wait for other installs, and keep them out."""
+        self.trees.mkdir(parents=True, exist_ok=True)
+        with (self.root / ".lock").open("w", encoding="utf-8") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
     def install(
         self, externals: list[External]
     ) -> tuple[list[External], dict[External, str]]:
         """Fetch what is absent and remove what is not listed.
 
-        An item that cannot be fetched keeps the version it had.
+        An item that cannot be fetched keeps the version it had. The caller
+        must hold the lock, because pruning removes unfinished fetches.
 
         Returns:
             The fetched items, and the error of each failed one.
         """
-        self.trees.mkdir(parents=True, exist_ok=True)
-        with (self.root / ".lock").open("w", encoding="utf-8") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            wanted = self.outdated(externals)
-            with ThreadPoolExecutor(WORKERS) as pool:
-                errors = list(pool.map(self._try_fetch, wanted))
-            self._prune({self.link(external) for external in externals})
+        wanted = self.outdated(externals)
+        with ThreadPoolExecutor(WORKERS) as pool:
+            errors = list(pool.map(self._try_fetch, wanted))
+        self._prune({self.link(external) for external in externals})
         failed = {
             item: error
             for item, error in zip(wanted, errors, strict=True)
@@ -159,6 +168,8 @@ class Store:
         """Remove links that are not wanted and trees without a link."""
         for directory in self.root.iterdir():
             if directory == self.trees or not directory.is_dir():
+                continue
+            if directory.is_symlink():  # Not ours, and it leads elsewhere.
                 continue
             for link in directory.iterdir():
                 if link not in wanted and link.is_symlink():

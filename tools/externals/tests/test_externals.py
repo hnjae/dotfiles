@@ -62,7 +62,8 @@ class World:
     def install(self):
         externals, problems = read_externals(self.repo)
         assert not problems
-        fetched, failed = self.store.install(externals)
+        with self.store.lock():
+            fetched, failed = self.store.install(externals)
         return [str(x) for x in fetched], [str(x) for x in failed]
 
 
@@ -102,6 +103,15 @@ def test_a_dot_fetches_the_whole_tree_without_git_data(world):
     tree = (world.store.root / "app/item").resolve()
     assert files(tree) == ["a.txt", "dir/b.txt"]
     assert not (tree / ".git").exists()
+
+
+def test_user_settings_do_not_change_the_content(world, tmp_path):
+    with (tmp_path / ".gitconfig").open("a") as config:
+        config.write("[core]\n\tautocrlf = true\n")
+    world.pin(world.commit({"a.txt": "one\ntwo\n"}))
+    assert world.install() == (["app/item"], [])
+    content = (world.store.root / "app/item/a.txt").read_bytes()
+    assert content == b"one\ntwo\n"
 
 
 def test_a_new_pin_replaces_the_tree_and_an_old_commit_stays_reachable(world):

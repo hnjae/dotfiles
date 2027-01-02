@@ -5,6 +5,7 @@
 
 import os
 import subprocess
+import sys
 
 import pytest
 from dots.cli import main
@@ -301,9 +302,27 @@ def test_a_failed_fetch_leaves_no_dead_link_and_links_the_rest(world, pin):
 def test_a_failed_fetch_keeps_the_link_to_the_old_version(world, pin):
     pin("config/app/third")
     assert world.run("install") == 0
-    pin("config/app/third", commit="0" * 40)
-    assert world.run("install") == 1
-    assert (world.home / ".config/app/third").read_text() == "upstream"
+    for live in ("third", "moved"):
+        pin(f"config/app/{live}", commit="0" * 40)
+        assert world.run("install") == 1
+        assert (world.home / ".config/app/third").read_text() == "upstream"
+    pin("config/app/moved")
+    assert world.run("install") == 0
+    assert not (world.home / ".config/app/third").is_symlink()
+
+
+def test_installs_that_run_at_once_all_succeed(world, pin):
+    pin("config/app/third")
+    for number in range(50):
+        world.put(f"modules/app/link/config/app/{number}/file")
+    code = (
+        "import sys; from pathlib import Path; from dots.cli import main; "
+        "sys.exit(main(Path(sys.argv[1]), ['install', '--host', 'pc']))"
+    )
+    command = [sys.executable, "-c", code, str(world.repo)]
+    runs = [subprocess.Popen(command) for _ in range(4)]
+    assert [run.wait() for run in runs] == [0] * 4
+    assert world.run("status") == 0
 
 
 def test_moving_the_data_root_moves_the_externals(
@@ -325,6 +344,7 @@ def test_moving_the_data_root_moves_the_externals(
         ("etc/app", "external.toml"),
         ("config", "external.toml"),
         ("config/../app", "external.toml"),
+        ("data/dotfiles-externals/app/item/x", "external.toml"),
         ("config/app/third", "external@unknown.toml"),
     ],
 )
@@ -335,8 +355,9 @@ def test_check_rejects_an_external_without_a_valid_place(
     assert world.run("check") == 1
 
 
-def test_check_rejects_a_nested_repository(world):
-    nested = world.put("modules/app/link/config/app/vendor/file").parent
+@pytest.mark.parametrize("name", ["app/link/config/app/vendor", "whole"])
+def test_check_rejects_a_nested_repository(world, name):
+    nested = world.put(f"modules/{name}/file").parent
     assert world.run("check") == 0
     subprocess.run(["git", "init", "--quiet"], cwd=nested, check=True)
     assert world.run("check") == 1

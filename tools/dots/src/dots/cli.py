@@ -10,9 +10,10 @@ import os
 import platform
 import subprocess
 import sys
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
-from externals.store import Store
+from externals.store import DIRECTORY, Store
 
 from .layout import Plan, build_plan, check_layout, read_hosts, read_modules
 from .live import Roots, Sync
@@ -83,18 +84,19 @@ def check_roots(repo: Path, roots: Roots) -> bool:
     return allowed
 
 
-def sync_externals(store: Store, plan: Plan, *, write: bool) -> bool:
+def sync_externals(sync: Sync, plan: Plan) -> bool:
     """Fetch the third-party code of a host, or report what is not fetched.
 
     Returns:
         Whether every item is there now.
     """
-    if not write:
-        outdated = store.outdated(plan.externals)
+    if not sync.write:
+        outdated = sync.store.outdated(plan.externals)
         for external in outdated:
             log("INFO", f"would fetch {external}")
         return not outdated
-    fetched, failed = store.install(plan.externals)
+    fetched, failed = sync.store.install(plan.externals)
+    sync.failed = {sync.store.link(external) for external in failed}
     for external in fetched:
         log("INFO", f"fetch {external}")
     for external, error in failed.items():
@@ -142,10 +144,11 @@ def main(repo: Path, argv: list[str] | None = None) -> int:
         return 1
 
     write = args.command == "install"
-    store = Store(roots.paths["data"] / "dotfiles-externals")
-    complete = sync_externals(store, plan, write=write)
+    store = Store(roots.paths["data"] / DIRECTORY)
     sync = Sync(repo, roots, store, write)
-    sync.run(plan)
+    with store.lock() if write else nullcontext():
+        complete = sync_externals(sync, plan)
+        sync.run(plan)
     for change in sync.changes:
         log("INFO", change if write else f"would {change}")
     for conflict in sync.conflicts:

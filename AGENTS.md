@@ -22,7 +22,7 @@ This repo has one user, so make clean breaks: skip migrations, shims, and legacy
 - `link_dirs` in `module.toml` lists directories to link as a whole. Use it only for a directory into which no program writes, or for a program that rejects symlinked files.
 - `default_paths` in `module.toml` lists files that name a default XDG path, such as `~/.config`, because their format has no variables. The linker warns about them when an XDG variable differs. `require_default_paths` stops the install instead; use it for a file that protects something by path.
 - To share a file between modules, keep one copy and commit relative symlinks to it.
-- `./dots check` verifies these rules and runs in `just ci`. `./dots status` shows how the home directory differs. The linker never removes a file, or a link that leads out of the repository: it reports the path and exits 1. It removes a directory that its last link leaves empty.
+- `./dots check` verifies these rules and runs in `just ci`. `./dots status` shows how the home directory differs. The linker never removes a file, or a link that leads neither into the repository nor into the store of [third-party code](#third-party-code): it reports the path and exits 1. It removes a directory that its last link leaves empty.
 
 ## Third-party code
 
@@ -39,7 +39,7 @@ links = { "thumbfast.lua" = "config/mpv/scripts/thumbfast.lua" }
 - `links` maps a path in that repository to `<root>/<path>`, as below `link/`. List single files where they are enough: only those are downloaded. The path `"."` links the whole tree; use it only when the program loads many files from it.
 - `./dots install` fetches what the host's tags select into `$XDG_DATA_HOME/dotfiles-externals/`, then links it. An item that is already there needs no network. One that cannot be fetched keeps its old version, and the install goes on and exits 1.
 - `just externals-update [<module>/<name>...]` pins the newest version and prints what changed. Review the upstream changes, run `./dots install`, and commit the manifest.
-- `tools/externals/` owns the manifests and the fetched trees, `tools/dots/` the links. Both are stdlib-only, because a new host runs them with its own `python3`.
+- `tools/externals/` reads the manifests and fetches, `tools/dots/` makes the links. Both are stdlib-only, because a new host runs them with its own `python3`.
 
 ## Helper programs
 
