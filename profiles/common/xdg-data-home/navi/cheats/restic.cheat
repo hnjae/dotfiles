@@ -7,44 +7,44 @@
 ; https://github.com/klauspost/compress/blob/master/zstd/README.md
 
 # init repo
-restic --repo <path> --insecure-no-password init
+restic --repo "<repo>" --insecure-no-password init
 
 # init REST server repo
-restic -r rest:http://host:8000/ --insecure-no-password init
+restic -r "rest:http://<host>:<port>/" --insecure-no-password init
 
 # help
 restic help <command>
 
 # backup
-restic --repo <path> --insecure-no-password backup --pack-size 128 <path>
+restic --repo "<repo>" --insecure-no-password backup --pack-size 128 "<path>"
 
 # list snapshots
-restic --repo <path> --insecure-no-password snapshots
+restic --repo "<repo>" --insecure-no-password snapshots
 
 # check
-restic --repo <path> --insecure-no-password check
+restic --repo "<repo>" --insecure-no-password check
 
 # mount
-restic --repo <path> --insecure-no-password mount "<mountpoint>"
+restic --repo "<repo>" --insecure-no-password mount "<mountpoint>"
 
 # [!] prune
-restic --repo <path> --insecure-no-password prune
+restic --repo "<repo>" --insecure-no-password prune
 
 # check --read-data (check data integrity)
-restic --repo <path> --insecure-no-password check --read-data
+restic --repo "<repo>" --insecure-no-password check --read-data
 
 ; dont use forget flag
 # [!] Repair damaged packs
-restic --repo <path> --insecure-no-password repair packs <pack-id>
-restic --repo <path> --insecure-no-password repair snapshots
+restic --repo "<repo>" --insecure-no-password repair packs <pack-id>
+restic --repo "<repo>" --insecure-no-password repair snapshots
 
 ; dont use forget flag
 # Repair a repo with missing data packs
-restic --repo <path> --insecure-no-password repair index
-restic --repo <path> --insecure-no-password repair snapshots
+restic --repo "<repo>" --insecure-no-password repair index
+restic --repo "<repo>" --insecure-no-password repair snapshots
 
 # find
 restic find <file>
 
 # diff
-restic diff <snapshot-id> <snapshot-id>
+restic diff <old_snapshot_id> <new_snapshot_id>

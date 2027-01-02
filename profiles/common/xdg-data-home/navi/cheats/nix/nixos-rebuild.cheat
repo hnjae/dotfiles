@@ -4,10 +4,10 @@
 nixos-rebuild switch
 
 # build
-nixos-rebuild build --flake ".#example"
+nixos-rebuild build --flake ".#<configuration>"
 
 # boot
 nixos-rebuild boot
 
 # remote-build
-nixos-rebuild switch --flake ".#<example>" --target-host <host> --use-remote-sudo
+nixos-rebuild switch --flake ".#<configuration>" --target-host <host> --use-remote-sudo

@@ -7,8 +7,7 @@ sudo sysctl -a | bat
 # print kernel parameter
 bat /proc/cmdline
 
-# permanently edit kernel parameter
-EDIT-BOOTLOADER
+; To change a kernel parameter permanently, edit the boot loader configuration.
 
 ; kernel module
 # list loaded kernel modules

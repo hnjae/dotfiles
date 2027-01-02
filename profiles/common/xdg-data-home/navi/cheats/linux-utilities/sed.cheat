@@ -4,13 +4,13 @@
 ; you can use any character as separator `/`, `|`, `@`, ...
 
 # Replace a string, print to stdout
-sed 's/day/night/g' <file>
+sed 's/<pattern>/<replacement>/g' <file>
 
 # Replace a string inside a file
-sed -i 's/day/night/g' <file>
+sed -i 's/<pattern>/<replacement>/g' <file>
 
 # Replace a string from stdin
-echo 'It is daytime' | sed 's/day/night/g'
+<command> | sed 's/<pattern>/<replacement>/g'
 
 # To remove leading spaces:
 sed -i -r 's/^\s+//g' <file>
@@ -22,10 +22,10 @@ sed '/^$/d' <file>
 sed ':a;N;$!ba;s/\n//g' <file>
 
 # To insert a line before a matching pattern:
-sed '/Once upon a time/i\Chapter 1'
+sed '/<pattern>/i <text>' "<file>"
 
 # To add a line after a matching pattern:
-sed '/happily ever after/a\The end.'
+sed '/<pattern>/a <text>' "<file>"
 
 # remove line with pattern
 sed '/<pattern>/d' "<file>"

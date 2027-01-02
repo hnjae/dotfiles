@@ -4,7 +4,7 @@
 nix-channel --list
 
 # add
-nix-channel --add https://nixos.org/channels/nixos-23.11 nixos
+nix-channel --add https://nixos.org/channels/nixos-<version> nixos
 
 # update
 nix-channel --update

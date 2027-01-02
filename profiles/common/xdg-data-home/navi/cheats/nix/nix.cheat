@@ -61,7 +61,7 @@ nix run
 nix run ".#<app>"
 
 # run package from nixpkgs
-nix run "nixpkgs#vim"
+nix run "nixpkgs#<nixpkgs_package>"
 
 ;#############################################################################
 ; nix shell

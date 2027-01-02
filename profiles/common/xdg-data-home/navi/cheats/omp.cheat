@@ -1,4 +1,4 @@
 % omp, oh-my-pi
 
 # install plugin
-omp plugin install npm:cc-safety-net --dry-run
+omp plugin install npm:<package> --dry-run

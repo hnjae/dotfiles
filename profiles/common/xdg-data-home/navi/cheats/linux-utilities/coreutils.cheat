@@ -4,4 +4,4 @@
 head -n <count> <file>
 
 # Write stdin to both stdout and a file
-echo foo | tee <path>
+<command> | tee "<path>"

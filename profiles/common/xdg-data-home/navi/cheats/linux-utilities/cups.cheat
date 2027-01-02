@@ -25,11 +25,11 @@ pdfjam <in-pdf> --nup 2x1 --landscape --paper a4paper --outfile <out-pdf>
 # print pdf
 lp -d <printername> -o media=A4 <target>.pdf
 
-# print B5-JiS PDF
-lp -d athena -o PageSize=Custom.182x257mm -o print-scaling=none main.pdf
+# Print a B5-JIS PDF on athena
+lp -d athena -o PageSize=Custom.182x257mm -o print-scaling=none "<file>"
 
-# Print a B5-JIS PDF, duplex on long edge
-lp -d athena -o PageSize=Custom.182x257mm -o print-scaling=none -o sides=two-sided-long-edge main.pdf
+# Print a B5-JIS PDF duplex on athena
+lp -d athena -o PageSize=Custom.182x257mm -o print-scaling=none -o sides=two-sided-long-edge "<file>"
 
 # Add printer (use IPP (AirPrint) protocol)
 lpadmin -p <printername> -E -v "ipp://<fqdn>/ipp/print" -m everywhere
@@ -37,8 +37,8 @@ lpadmin -p <printername> -E -v "ipp://<fqdn>/ipp/print" -m everywhere
 # list printer options
 lpoptions -p <printername> -l
 
-# Set best print quality for current user
+# Set best quality on athena (current user)
 lpoptions -p athena -o print-quality=5
 
-# change print-quality=5 as global
+# Set best quality on athena (all users)
 sudo lpadmin -p athena -o print-quality-default=5

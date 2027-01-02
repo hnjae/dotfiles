@@ -1,33 +1,33 @@
 % virsh, libvirt
 
 # enter console (`<C-]` to exit)
-sudo virsh -c qemu:///system console <name>
+sudo virsh -c qemu:///system console <vm>
 
-# enter console on diffrent machine
-virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' console <test>
+# Enter the console of a VM on eris
+virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' console <vm>
 
-# [!] force turn off vm
-virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' destroy <test>
+# [!] Force off a VM on eris
+virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' destroy <vm>
 
-# turn off vm
-virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' shutdown <test>
+# Shut down a VM on eris
+virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' shutdown <vm>
 
-# turn on vm
-virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' start <test>
+# Start a VM on eris
+virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' start <vm>
 
 # list
 sudo virsh -c qemu:///system list --all
 
-# dumpxml
-virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' dumpxml <test>
+# Dump the XML of a VM on eris
+virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' dumpxml <vm>
 
-# list vol
+# List volumes on eris
 virsh -c 'qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock' vol-list default
 
 # list vol of local system
 sudo virsh -c 'qemu:///system' vol-list default
 
-# connect with virt-viewer
-virt-viewer --connect "qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock" test
+# Open a VM on eris in virt-viewer
+virt-viewer --connect "qemu+ssh://tofu@eris/system?socket=/run/libvirt/libvirt-sock" <vm>
 
 ; qemu:///system

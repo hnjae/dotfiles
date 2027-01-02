@@ -55,7 +55,7 @@ pnpm dlx <pkg>
 pnpm add --global <pkg>
 
 # Install a global package with build scripts
-pnpm add --global --allow-build=<esbuild> some-cli
+pnpm add --global --allow-build=<dependency> <pkg>
 
 # Update global packages to latest
 pnpm update --global --latest

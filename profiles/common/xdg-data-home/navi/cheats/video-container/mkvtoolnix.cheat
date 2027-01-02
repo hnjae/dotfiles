@@ -4,20 +4,20 @@
 ;  --display-dimensions VIDEO_TRACK_ID:widthxheight \
 ; --aspect-ratio track_id:ratio (e.g. 0:16/9)
 # crop video without re-encoding (mkv)
-mkvmerge -o out.mkv --cropping 0:0,132,0,132 --display-dimensions 0:1920x816 in.mkv
+mkvmerge -o "<output>.mkv" --cropping 0:<left>,<top>,<right>,<bottom> --display-dimensions 0:<width>x<height> "<input>"
 
 # crop video without re-encoding (mkv edit)
-mkvpropedit in.mkv \
+mkvpropedit "<input>" \
   --edit track:v1 \
-  --set pixel-crop-top=132 \
-  --set pixel-crop-bottom=132 \
-  --set pixel-crop-left=0 \
-  --set pixel-crop-right=0 \
-  --set display-width=1920 \
-  --set display-height=816
+  --set pixel-crop-top=<top> \
+  --set pixel-crop-bottom=<bottom> \
+  --set pixel-crop-left=<left> \
+  --set pixel-crop-right=<right> \
+  --set display-width=<width> \
+  --set display-height=<height>
 
-# Rotate mkv
-mkvpropedit input.webm --edit track:v1 --set projection-pose-roll=-90
+# Rotate mkv by degrees (e.g. -90)
+mkvpropedit "<input>" --edit track:v1 --set projection-pose-roll=<degrees>
 
 # read raw data of mkv
 mkvinfo <input>

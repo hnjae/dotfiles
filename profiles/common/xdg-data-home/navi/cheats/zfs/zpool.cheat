@@ -36,7 +36,7 @@ sudo zpool create \
   -O special_small_blocks=16384 \
   <pool-name> \
   mirror \
-  /dev/disk/by-partlabel/<partlabel> /dev/disk/by-partlabel/<partlabel>
+  /dev/disk/by-partlabel/<partlabel1> /dev/disk/by-partlabel/<partlabel2>
 
 ; -o failmode=continue (default: wait)
 
@@ -44,7 +44,7 @@ sudo zpool create \
 zpool status -v
 
 # manually import a pool
-zpool import -d <block-device> -d <block-device> <poolname>
+zpool import -d <block-device1> -d <block-device2> <poolname>
 
 # import a pool with altroot /mnt
 zpool import -R /mnt -- <poolname>

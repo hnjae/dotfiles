@@ -1,8 +1,7 @@
 % dbus, dbus-send
 
 # Get Property
-dbus-send --system --dest=$BUS_NAME --print-reply $OBJECT_PATH org.freedesktop.DBus.Properties.Get string:com.pgaur.GDBUS string:Status
+dbus-send --system --dest="<bus_name>" --print-reply "<object_path>" org.freedesktop.DBus.Properties.Get string:"<interface>" string:"<property>"
 
 # Set Property
-dbus-send --system --dest=$BUS_NAME --print-reply $OBJECT_PATH org.freedesktop.DBus.Properties.Set string:com.pgaur.GDBUS string:Status variant:uint32:10
-```
+dbus-send --system --dest="<bus_name>" --print-reply "<object_path>" org.freedesktop.DBus.Properties.Set string:"<interface>" string:"<property>" variant:<type>:"<value>"

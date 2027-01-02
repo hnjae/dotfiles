@@ -1,4 +1,6 @@
 % nmap, network
 
 # print lan devices
-sudo nmap -sn 192.168.0.0/24
+sudo nmap -sn <subnet>
+
+$ subnet: ip -4 -o route show scope link | awk '{print $1}'

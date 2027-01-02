@@ -10,7 +10,9 @@ nmcli dev wifi list
 nmcli -f SSID,BSSID,SIGNAL,FREQ,CHAN dev wifi list
 
 # scan with iw
-sudo iw dev wlp1s0 scan
+sudo iw dev <wifi_interface> scan
 
 # get current AP's BSID
 nmcli -t -f active,bssid dev wifi | grep '^yes'
+
+$ wifi_interface: nmcli -t -f device,type device | awk -F: '$2=="wifi"{print $1}'

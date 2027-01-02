@@ -17,7 +17,7 @@ hdparm --set-sector-size 4096 "/dev/<device>"
 ; sg_format --format --size=4096 /dev/sdh
 
 # list available sector size of seagate drive
-openSeaChest_Format -d /dev/sd<X> --showSupportedFormats
+openSeaChest_Format -d "/dev/<device>" --showSupportedFormats
 
 # [!] set native sector size of seagate drive
-openSeaChest_Format -d /dev/sdZ --setSectorSize=4096 --confirm this-will-erase-data-and-may-render-the-drive-inoperable
+openSeaChest_Format -d "/dev/<device>" --setSectorSize=4096 --confirm this-will-erase-data-and-may-render-the-drive-inoperable

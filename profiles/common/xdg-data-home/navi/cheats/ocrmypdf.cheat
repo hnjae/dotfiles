@@ -2,10 +2,10 @@
 
 ; use --output-type pdfa-3 만약 첨부파일이 있을때.
 # OCR a PDF with lossy compression
-ocrmypdf -l "eng+kor" -O 2 --pdfa-image-compression jpeg inupt.pdf out.pdf
+ocrmypdf -l "eng+kor" -O 2 --pdfa-image-compression jpeg "<input>" "<output>.pdf"
 
 # Force OCR, deskew, clean and shrink a PDF
-ocrmypdf -l kor+eng --deskew --rotate-pages --clean --optimize 3 --force-ocr --pdfa-image-compression jpeg --jbig2-lossy input.pdf output.pdf
+ocrmypdf -l kor+eng --deskew --rotate-pages --clean --optimize 3 --force-ocr --pdfa-image-compression jpeg --jbig2-lossy "<input>" "<output>.pdf"
 
 # create pdf from images
-img2pdf --output out.pdf --pagesize A4 *.png
+img2pdf --output "<output>.pdf" --pagesize A4 <images>

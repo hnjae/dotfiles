@@ -4,7 +4,7 @@
 rustic restore <snapshot-id> <path>
 
 # restoring specific-path
-rustic restore <snapshot-id>:<path> <path>
+rustic restore "<snapshot-id>:<snapshot_path>" "<destination>"
 
 # diff
 rustic diff <snapshot-id1> <snapshot-id2>

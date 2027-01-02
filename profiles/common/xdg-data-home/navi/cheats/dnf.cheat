@@ -10,7 +10,7 @@ dnf repoquery --whatrequires <package-name>
 dnf repolist --all
 
 # query installed reason
-dnf repoquery --installed --qf '%{name} %{reason}\n' bash
+dnf repoquery --installed --qf '%{name} %{reason}\n' <package>
 
 # mark installed reason to dependency
-sudo dnf mark dependency vim
+sudo dnf mark dependency <package>

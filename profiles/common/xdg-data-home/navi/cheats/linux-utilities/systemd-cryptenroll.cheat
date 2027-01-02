@@ -4,11 +4,11 @@
 systemd-cryptenroll --tpm2-device=list
 
 ; READ: https://wiki.archlinux.org/title/Trusted_Platform_Module#Accessing_PCR_registers
-# enroll tpm2 with pcr7
-systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0,2,7,12 /dev/sdX
+# Enroll TPM2 with PCR 0, 2, 7 and 12
+systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0,2,7,12 "/dev/<device>"
 
 # view enrolled slot
-systemd-cryptenroll /dev/sdX
+systemd-cryptenroll "/dev/<device>"
 
 # [!] remove slot
-systemd-cryptenroll --wipe-slot=<num> /dev/sdX
+systemd-cryptenroll --wipe-slot=<num> "/dev/<device>"

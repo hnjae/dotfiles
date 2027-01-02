@@ -3,8 +3,8 @@
 ; -i --interactive
 ; -t --tty
 
-# podman run
-podman run --interactive --tty --rm "<image>" --mount=
+# Run a container with a mounted folder
+podman run --interactive --tty --rm --mount="type=bind,source=<host_path>,destination=<container_path>" "<image>"
 
 # Podman run executable
 podman run --interactive --tty --rm "<image>" "/bin/sh"
@@ -12,8 +12,8 @@ podman run --interactive --tty --rm "<image>" "/bin/sh"
 # Podman run executable detach
 podman run --interactive --tty --detach --rm "<image>"
 
-# podman device mount example
-sudo podman run --mount=type=bind,source=./centos-7_x86_64,destination=/mnt --device=/dev/<>:/dev/xvda:rwm -it "centos:7"
+# Run a container with a block device
+sudo podman run --mount="type=bind,source=<host_path>,destination=/mnt" --device="/dev/<device>:/dev/xvda:rwm" -it "<image>"
 
 # Open a shell in a running container
 podman exec -it <container-id> /bin/bash
@@ -22,7 +22,7 @@ podman exec -it <container-id> /bin/bash
 podman pod ls
 
 # podman pod create
-podman pod create --replace --ip <string> --label <string>
+podman pod create --replace --ip <ip> --label "<label>"
 
 # podman pod ps (ps: process)
 podman ps -a

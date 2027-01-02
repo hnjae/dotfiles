@@ -1,4 +1,4 @@
 % hyperfine
 
 # compare commands
-hyperfine --shell=none '<command>' '<command>'
+hyperfine --shell=none '<command1>' '<command2>'

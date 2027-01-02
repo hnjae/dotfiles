@@ -3,10 +3,10 @@
 ; sed alternative
 
 # replace string in file
-sd --preview <before> <after> file.txt
+sd --preview <before> <after> "<file>"
 
 # replace string in file (fixed-strings)
-sd --fixed-strings --preview <before> <after> file.txt
+sd --fixed-strings --preview <before> <after> "<file>"
 
 # replace string in files (fixed-strings)
 fd -t f --exec sd --fixed-strings --preview <before> <after> {}

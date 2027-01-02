@@ -7,7 +7,7 @@ BROWSER=true gh auth login --hostname github.com --git-protocol ssh --web --skip
 gh pr checkout <number>
 
 # create worktree
-gh pr checkout 4 --worktree ~/Projects/pr-4
+gh pr checkout <number> --worktree "<worktree_path>"
 
 # remove worktree
-git -C ~/Projects/nix-config worktree remove ~/Projects/pr-4
+git -C "<repo_path>" worktree remove "<worktree_path>"

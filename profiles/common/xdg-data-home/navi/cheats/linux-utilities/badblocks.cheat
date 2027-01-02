@@ -7,7 +7,7 @@ badblocks -wsv /dev/<device>
 badblocks -wsv -b 4096 /dev/<device>
 
 # [!] run first half for big drive
-badblocks -wsv -b 4096 /dev/<device> 2197291008 0
+badblocks -wsv -b 4096 /dev/<device> <last_block> 0
 
 ; badblocks needs a 32-bit block count; a larger block size avoids the limit.
 # [!] Overwrite-test with 16 KiB blocks

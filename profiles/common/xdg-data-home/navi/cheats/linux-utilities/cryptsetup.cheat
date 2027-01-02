@@ -17,7 +17,7 @@ sudo cryptsetup \
     --sector-size "4096" \
     --label "<label>_LUKS" \
     --use-urandom \
-    --key-file="$KEY_FILE" \
+    --key-file="<keyfile>" \
     luksFormat \
     "/dev/<path-to-block-device>"
 
@@ -68,10 +68,10 @@ cryptsetup -v luksOpen --test-passphrase --key-file "<keyfile>" /dev/<device>
 cryptsetup -v luksRemoveKey /dev/<device> <optional-key-file>
 
 # [!] remove token
-cryptsetup token remove --token-id TOKEN_ID /dev/DEVICE
+cryptsetup token remove --token-id <token_id> "/dev/<device>"
 
 # [!] kill slot
-cryptsetup luksKillSlot /dev/DEVICE SLOT
+cryptsetup luksKillSlot "/dev/<device>" <slot>
 
 # change key
 cryptsetup -v luksChangeKey --key-file "<keyfile>"  "/dev/<device>" "<optional-key-file>"

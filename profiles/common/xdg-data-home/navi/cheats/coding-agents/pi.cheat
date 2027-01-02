@@ -4,7 +4,7 @@
 pi mcp list
 
 # install pi plugins
-pi install billion-context
+pi install "<package>"
 
 # remove pi plugins
-pi remove billion-context
+pi remove "<package>"

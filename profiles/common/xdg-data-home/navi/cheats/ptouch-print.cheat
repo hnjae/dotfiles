@@ -6,7 +6,7 @@
 ptouch-print --info
 
 # Print a label at the largest font size
-ptouch-print --font "Sarasa Gothic K" -t "서랍 A"
+ptouch-print --font "Sarasa Gothic K" -t "<text>"
 
-# print something
-ptouch-print --fontsize 22 --font "Monoplex CJK" -t "2026-10-31"
+# Print a label at font size 22
+ptouch-print --fontsize 22 --font "Monoplex CJK" -t "<text>"
