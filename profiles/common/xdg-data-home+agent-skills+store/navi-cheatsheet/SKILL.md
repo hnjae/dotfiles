@@ -27,6 +27,7 @@ One file per tool, named after it: `systemctl.cheat`. A pipeline goes in the fil
 
 - Folders group the sheets for the user's eye only; navi neither shows nor searches them. Look for the tool's sheet in every folder before you create one, and put a new sheet next to related tools.
 - Subcommands go in the tool's file, so that they share its variables. Split one off as `<tool>-<subcommand>.cheat` only when it has several entries and a suggestion list of its own, as in `git-stash.cheat`, and make `git-stash` its first tag.
+- Programs from one project that are used on their own get separate files, grouped by a folder: `zfs.cheat` and `zpool.cheat` in `zfs/`. Keep a suite whose programs are used together in one file, such as `lvm.cheat` for `pvs`, `vgcreate`, and `lvextend`. A wrapped command belongs to the program it is run for: `direnv exec . codex` goes in `codex.cheat`.
 - A separate program with a hyphen in its name gets its own file: `nix-build.cheat` holds the old `nix-build`, while `nix build` and the other subcommands of the new CLI belong in `nix.cheat`.
 
 ```text
