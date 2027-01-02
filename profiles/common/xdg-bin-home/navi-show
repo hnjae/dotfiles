@@ -9,7 +9,9 @@
 #
 # The sheet is the first of these that exists, in any folder and in any case:
 #   1. the sheet named after as many leading arguments as possible, joined with
-#      `-` (`git stash drop` finds git-stash.cheat, `git rebase` finds git.cheat)
+#      `-` (`git stash drop` finds git-stash.cheat, `git rebase` finds git.cheat).
+#      A joined sheet must run the command as it was typed: `nix build` is not
+#      the program nix-build, so it finds nix.cheat.
 #   2. the sheets that have <command> as a tag (`pvcreate` finds lvm.cheat)
 # Only entries that contain every remaining argument are printed.
 #
@@ -51,9 +53,17 @@ find_by_tag() {
     ((${#found[@]} > 0))
 }
 
-for ((used = $#; used > 0; used--)); do
-    find_by_name "$(IFS=- && echo "${*:1:used}")" && break
+runs_command() {
+    grep -hv '^[;#%$@]' "${found[@]}" | grep -qiF -- "$1"
+}
+
+for ((used = $#; used > 1; used--)); do
+    find_by_name "$(IFS=- && echo "${*:1:used}")" && runs_command "${*:1:used}" && break
+    found=()
 done
+if ((used == 1)) && ! find_by_name "$1"; then
+    used=0
+fi
 if ((used == 0)); then
     used=1
     if ! find_by_tag "$1"; then
