@@ -6,7 +6,7 @@ konsave --list
 # Save profile
 konsave --save "<name>"
 
-# Remove profile
+# [!] Remove profile
 konsave --remove "<name>"
 
 # Apply profile

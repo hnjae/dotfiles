@@ -12,7 +12,7 @@ flatpak override <override_scope> --filesystem=home <installed_app_name>
 # override-show
 flatpak override --show
 
-# override -reset
+# [!] override -reset
 flatpak override --reset
 
 # Show running applications

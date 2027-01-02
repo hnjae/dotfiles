@@ -12,7 +12,7 @@ nix profile add --refresh 'git+https://github.com/hnjae/utils.git?shallow=1#cweb
 # remove nix profile
 nix profile remove <profile>
 
-# gc nix profile
+# [!] gc nix profile
 nix profile wipe-history --older-than 30d
 
 # Upgrade all packages

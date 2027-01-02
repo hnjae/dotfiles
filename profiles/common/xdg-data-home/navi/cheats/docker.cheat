@@ -23,7 +23,7 @@ docker stop <container-id>
 # Stop a running container through SIGKILL
 docker kill <container-id>
 
-# rm all containers
+# [!] rm all containers
 docker rm $(docker ps -a -q)
 
 # list all running containers
@@ -32,7 +32,7 @@ docker ps
 # list all containers
 docker ps -a
 
-# docker container prune (remove all stopped container)
+# [!] Remove all stopped containers
 docker container prune
 
 # exec something from container

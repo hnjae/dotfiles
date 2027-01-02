@@ -12,7 +12,7 @@ git stash pop
 # apply stash (but not drop)
 git stash apply
 
-# drop specific stash
+# [!] drop specific stash
 git stash drop "<stash>"
 
 # Restore a dropped stash by its hash

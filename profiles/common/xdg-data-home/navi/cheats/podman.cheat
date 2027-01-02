@@ -27,7 +27,7 @@ podman pod create --replace --ip <string> --label <string>
 # podman pod ps (ps: process)
 podman ps -a
 
-# podman rm container
+# [!] podman rm container
 podman rm <container-id>
 
 # remove dangling images

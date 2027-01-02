@@ -1,6 +1,6 @@
 % zfs, syncoid
 
-# Basic usage
+# [!] Replicate, delete extra target snapshots
 syncoid --compress=none --recursive --no-rollback --sendoptions="L" --recvoptions="u" --use-hold --delete-target-snapshots -- <src> <dst>
 
 ; NOTE:

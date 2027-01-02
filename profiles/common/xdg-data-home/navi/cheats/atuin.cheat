@@ -1,5 +1,5 @@
 % atuin
 ; https://docs.atuin.sh/reference
 
-# remove history
+# [!] remove history
 atuin search --delete <keyword>

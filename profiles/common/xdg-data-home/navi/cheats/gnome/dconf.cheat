@@ -3,5 +3,5 @@
 # dump
 dconf dump /
 
-# reset
+# [!] reset
 dconf reset <object>

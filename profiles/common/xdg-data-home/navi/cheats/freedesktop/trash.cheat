@@ -1,4 +1,4 @@
 % trash-cli, trash, trash-empty, xdg
 
-# empty
+# [!] Empty the trash of a mountpoint
 trash-empty --trash-dir <mountpoint>

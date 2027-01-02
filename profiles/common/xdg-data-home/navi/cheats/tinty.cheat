@@ -6,4 +6,4 @@ tinty apply <theme>
 # list themes
 tinty list
 
-$ <theme>: tinty list
+$ theme: tinty list

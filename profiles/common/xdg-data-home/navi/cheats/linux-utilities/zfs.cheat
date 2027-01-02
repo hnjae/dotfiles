@@ -125,7 +125,7 @@ zfs set primarycache=metadata <filesystem>
 # create zvol
 zfs create -b <blocksize> -V <size> <zpool>/<zvol-name>
 
-# attach existing disk to zpool to makey mirror v-dev
+# [!] Attach a disk to a pool as a mirror
 sudo zpool attach <poolname> <diskName> <NewDiskPath>
 
 # diff (`-h`: Do not `\0ooo-` escape non-ASCII paths)
@@ -137,7 +137,8 @@ sudo zfs snapshot "<dataset>@<snapshot_name>"
 ; ;;;;;;;;;;;;;;;;;;
 ; L2ARC
 ; ;;;;;;;;;;;;;;;;;;
-# add l2arc to zfs pool with 16KiB ashift (DONT FORGET TO ADD `cache`. THERE IS NO WAY TO ROLLBACK IF NOT PROVIDED.)
+; DONT FORGET TO ADD `cache`. THERE IS NO WAY TO ROLLBACK IF NOT PROVIDED.
+# [!] Add L2ARC to a pool (16 KiB ashift)
 sudo zpool add -o ashift=14 <poolname> cache <block-device>
 
 # remove l2arc from zfs pool

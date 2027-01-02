@@ -33,7 +33,8 @@ restic --repo <path> --insecure-no-password prune
 # check --read-data (check data integrity)
 restic --repo <path> --insecure-no-password check --read-data
 
-# resolve pack errors (dont use forget flag)
+; dont use forget flag
+# [!] Repair damaged packs
 restic --repo <path> --insecure-no-password repair packs <pack-id>
 restic --repo <path> --insecure-no-password repair snapshots
 

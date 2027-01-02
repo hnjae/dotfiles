@@ -15,5 +15,5 @@ fido2-token -L -r /dev/hidraw<number>
 # Get passkeys credential id
 fido2-token -L -k "<rp_id>" /dev/hidraw<number>
 
-# Delete discoverable credential passkeys
+# [!] Delete discoverable credential passkeys
 fido2-token -D -i '<CREDENTIAL_ID_HERE>' /dev/hidraw<number>

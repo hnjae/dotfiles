@@ -1,6 +1,7 @@
 % lvm, pvcreate, vgcreate, lvcreate, vgchange, pvs, vgs, lvs
 
-# create (기본 dataalignment 는 1MiB 인듯?)
+; 기본 dataalignment 는 1MiB 인듯?
+# [!] Create an LVM physical volume
 sudo pvcreate -v <block-device>
 
 # list pv alignment
@@ -9,7 +10,7 @@ sudo pvs -o pv_name,pe_start --units k
 # print pv info
 sudo pvs
 
-# vg create
+# [!] vg create
 vgcreate <vg_name> <blockdevice>
 
 # close vg
