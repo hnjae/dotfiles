@@ -75,18 +75,11 @@ hosts:
 ping:
     direnv exec . ansible all --module-name ping
 
-[doc('Run ansible-lint')]
+[doc('Run ansible-lint and check the playbook syntax')]
 [group('ci')]
 lint:
     direnv exec . ansible-lint --offline
-
-[doc('Check playbook syntax')]
-[group('ci')]
-syntax-check:
     direnv exec . ansible-playbook --syntax-check site.yaml secrets.yaml
 
-alias ci := check
-
-[doc('Lint and syntax-check')]
 [group('ci')]
-check: lint syntax-check
+ci: lint

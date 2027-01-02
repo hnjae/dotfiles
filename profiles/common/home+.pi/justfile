@@ -49,3 +49,6 @@ types-sync:
     set -euo pipefail
     cd "{{ justfile_directory() }}/tooling"
     bun add -d "@earendil-works/pi-coding-agent@$(pi --version | tail -1)"
+
+[group('ci')]
+ci: verify

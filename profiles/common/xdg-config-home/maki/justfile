@@ -22,3 +22,6 @@ test:
         echo "== ${spec}"
         luajit "${spec}"
     done
+
+[group('ci')]
+ci: test

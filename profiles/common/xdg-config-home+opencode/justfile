@@ -80,3 +80,6 @@ plugins-status:
 verify:
     cd "{{ justfile_directory() }}/plugins/cc-style" && bun test
     cd "{{ justfile_directory() }}/plugins/risk-gate" && bun test
+
+[group('ci')]
+ci: verify

@@ -27,9 +27,9 @@ lint:
     prek run --config prek.toml --all-files
     prek run --config prek.toml --all-files --hook-stage manual
 
-# Run every ci-tagged recipe in each profile's justfile, in that directory.
+# Run the ci recipe of every subproject's justfile, in that directory.
 [group('ci')]
-verify:
+subprojects-ci:
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -41,19 +41,28 @@ verify:
         *) continue ;; # the root justfile is the driver
         esac
 
-        recipes="$(just --dump --dump-format json --justfile "$justfile" |
-            jq -r '.recipes[] | select(any(.attributes[]?; .group == "ci")) | .name')"
-        [ -n "$recipes" ] || continue
+        # Look for ci before calling it: with `set fallback`, a missing one
+        # resolves to the root's ci, which would call this recipe again.
+        state="$(just --dump --dump-format json --justfile "$justfile" |
+            jq -r 'if .recipes.ci or .aliases.ci then "ci"
+                elif any(.recipes[].attributes[]?; type == "object" and .group == "ci") then "missing"
+                else "none" end')"
 
-        while IFS= read -r recipe; do
-            echo "==> ${justfile%/*}: $recipe"
-            (cd "${justfile%/*}" && just "$recipe")
-        done <<<"$recipes"
+        case "$state" in
+        ci)
+            echo "==> ${justfile%/*}"
+            (cd "${justfile%/*}" && just ci)
+            ;;
+        missing)
+            echo "$justfile: has recipes in the ci group but no ci recipe" >&2
+            exit 1
+            ;;
+        esac
     done < <(git ls-files '*justfile')
 
-# Run the repo-wide checks, each profile's own checks, and the tests.
+# Run the repo-wide checks, each subproject's ci, and the tests.
 [group('ci')]
-ci: lint verify agent-skills-test navi-grammar-test
+ci: lint subprojects-ci agent-skills-test navi-grammar-test
 
 update-submodules:
     lib/update-submodules.sh

@@ -16,3 +16,6 @@ test:
 
 run:
     ./configure_removed_associations.py
+
+[group('ci')]
+ci: test

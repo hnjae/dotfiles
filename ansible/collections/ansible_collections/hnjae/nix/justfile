@@ -27,3 +27,6 @@ sanity:
 test: unit sanity
 
 check: lint typecheck test
+
+[group('ci')]
+ci: typecheck unit

@@ -14,3 +14,6 @@ upgrade:
 [group('ci')]
 selene:
     git ls-files -z -- '*.lua' | xargs -0 -r selene
+
+[group('ci')]
+ci: selene

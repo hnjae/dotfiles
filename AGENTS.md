@@ -41,7 +41,7 @@ Source `lib/sh/log.sh` for the `log` function, `lib/sh/state.sh` for skip-if-unc
 
 ## Directory checks
 
-A profile justfile owns the checks the root cannot run: those that need the directory's cwd (a tool that reads its config there), its package, or a binary installed for it. A check the root already runs over the same files stays out of the directory. Tag every such recipe `[group('ci')]`, and only recipes without side effects; `just verify` runs each tagged recipe in its own directory, and `just ci` includes it.
+A subproject justfile (a profile's, or one under `ansible/`) owns only the checks the root cannot run: those that need the directory's cwd, its package, or a binary installed for it. Tag each one `[group('ci')]` and make the justfile's `ci` recipe depend on it; the root's `just ci` runs that recipe, so it must have no side effects.
 
 ## Coding agents
 

@@ -14,3 +14,6 @@ _:
 [group('ci')]
 verify:
     cd "{{ justfile_directory() }}/plugins" && bun test
+
+[group('ci')]
+ci: verify
