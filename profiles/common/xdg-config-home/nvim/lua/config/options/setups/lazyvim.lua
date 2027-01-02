@@ -21,6 +21,7 @@ vim.g.snacks_animate = false
 vim.g.lazyvim_picker = "snacks"
 -- vim.g.trouble_lualine = true
 vim.g.lazyvim_prettier_needs_config = true
+vim.g.lazyvim_python_lsp = "ty" -- the python extra reads this while specs are imported, so a plugin `opts` is too late
 -- vim.g.ai_cmp = true
 
 -- vim.g.root_spec = { "lsp", { ".git", "lua" }, "cwd" } -- lazyvim 14.14.0

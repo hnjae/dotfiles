@@ -4,13 +4,6 @@
 ---@type LazySpec[]
 return {
   {
-    [1] = "lazy.nvim",
-    optional = true,
-    opts = function()
-      vim.g.lazyvim_python_lsp = "ty"
-    end,
-  },
-  {
     [1] = "nvim-lspconfig",
     optional = true,
     -- ---@type lspconfig.options
