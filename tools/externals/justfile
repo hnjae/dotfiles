@@ -1,0 +1,19 @@
+#!/usr/bin/env -S just --justfile
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-FileCopyrightText: 2027 KIM Hyunjae
+
+set unstable
+set fallback
+set lazy
+
+_:
+    @just --list
+
+# -P: externals.py in this directory would hide the package of that name.
+[group('ci')]
+test:
+    PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 -P -m pytest -p no:cacheprovider tests
+
+[group('ci')]
+ci: test
