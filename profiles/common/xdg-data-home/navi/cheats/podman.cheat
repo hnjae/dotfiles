@@ -15,7 +15,7 @@ podman run --interactive --tty --detach --rm "<image>"
 # podman device mount example
 sudo podman run --mount=type=bind,source=./centos-7_x86_64,destination=/mnt --device=/dev/<>:/dev/xvda:rwm -it "centos:7"
 
-# Podman run bash in container (-it: interactive tty)
+# Open a shell in a running container
 podman exec -it <container-id> /bin/bash
 
 # podman pod list (ls)

@@ -6,5 +6,5 @@ systemd-inhibit --what=sleep --why=foo sleep 1h
 # No sleep
 systemd-inhibit --what=sleep --why="manual sleep blocking" sleep <1h>
 
-# inhibit idle (no display 화면 꺼짐)
+# Keep the display on (inhibit idle)
 systemd-inhibit --what=idle --why=foo sleep 1h

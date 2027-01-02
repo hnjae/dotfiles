@@ -1,10 +1,10 @@
 % git, git-remote
 
-# 한번만 임의로 push
+# Push once over SSH without a remote
 git push git@github.com:hnjae/<repo>.git HEAD
 
-# 해당 repo에서 앞으로 push만 SSH로:
+# Use SSH only for pushing to origin
 git remote set-url --push origin git@github.com:<owner>/<repo>.git
 
-# 되돌리기
+# Undo the separate push URL of origin
 git config --unset remote.origin.pushurl

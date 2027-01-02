@@ -9,7 +9,8 @@ fido2-token -S /dev/hidraw<number>
 # Changes password
 sudo fido2-token -C /dev/hidraw<number>
 
-# List all discoverable credential passkeys (비-discoverable 방식은 안보임)
+; 비-discoverable 방식은 안보임
+# List discoverable passkeys on a key
 fido2-token -L -r /dev/hidraw<number>
 
 # Get passkeys credential id

@@ -33,10 +33,10 @@ flatpak uninstall <installed_app_name>
 # Add a remote source
 flatpak remote-add --if-not-exists <remote_name> <remote_url>
 
-# List all applications available in a remote source
+# List applications of a remote
 flatpak remote-ls <installed_remotes>
 
-# Show the commit log for a specific application
+# Show the commit log of an application
 flatpak remote-info --log <installed_remotes> <installed_app_name>
 
 # Update installed applications

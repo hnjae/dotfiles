@@ -9,7 +9,8 @@ tailscale status
 # tailscale login
 sudo tailscale login
 
-# Make one tailscale node as exit node (NOTE: `--advertise-exit-node`, `sysctl`, `firewall` 설정을 exit-node 에서 해주어야 함. / +Admin Console 에서 허락해야 함.)
+; `--advertise-exit-node`, `sysctl`, `firewall` 설정을 exit-node 에서 해주어야 함. / +Admin Console 에서 허락해야 함.
+# Use a tailscale node as the exit node
 sudo tailscale set --exit-node=<exit-node-ip> --exit-node-allow-lan-access=true
 
 # Stop using exit node

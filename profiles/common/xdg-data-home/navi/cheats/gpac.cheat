@@ -11,7 +11,8 @@ MP4Box -splitx 0:1991 input.mp4 -out output.mp4
 ; horizontal offset = HOn / HOd
 ; vertical offset = VOn / VOd
 ; mpv does not support clap <https://github.com/mpv-player/mpv/issues/16278> <2026-06-21>
-# crop video without re-encoding (Wn,Wd,Hn,Hd,HOn,HOd,VOn,VOd)
+; clap 인자 순서: Wn,Wd,Hn,Hd,HOn,HOd,VOn,VOd
+# Crop mp4 without re-encoding
 MP4Box -clap 1=1920,1,816,1,0,1,0,1 -out out.mp4 in.mp4
 
 ; MP4Box -clap 1=640,1,358,161,0,1,0,1 -out out.mp4 in.mp4

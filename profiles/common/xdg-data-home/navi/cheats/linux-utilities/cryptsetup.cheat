@@ -56,10 +56,12 @@ cryptsetup luksAddKey /dev/<device> <keyfile>
 # view keyslot
 cryptsetup luksDump /dev/<device>
 
-# check keyslot (열려 있는 device 에도 쓸수 있음)
+; 열려 있는 device 에도 쓸수 있음
+# Test a passphrase against the keyslots
 cryptsetup -v luksOpen --test-passphrase /dev/<device>
 
-# check keyslot (열려 있는 device 에도 쓸수 있음)
+; 열려 있는 device 에도 쓸수 있음
+# Test a key file against the keyslots
 cryptsetup -v luksOpen --test-passphrase --key-file "<keyfile>" /dev/<device>
 
 # [!] remove key

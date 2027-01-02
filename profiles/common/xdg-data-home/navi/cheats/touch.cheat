@@ -1,4 +1,5 @@
 % touch
 
-# Update atime, mtime (uses [[CC]YY]MMDDhhmm[.ss])
+; time: [[CC]YY]MMDDhhmm[.ss]
+# Set atime and mtime of a file
 touch -a -m -t <time> <file>

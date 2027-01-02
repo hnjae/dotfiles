@@ -3,7 +3,7 @@
 # Debug generator
 journalctl -b | grep -i "quadlet\|podman.*generator"
 
-# Generate quadlet from docker-compose (tags: convert)
+# Convert docker-compose to quadlet
 podlet compose "<compose_file>"
 
 # Generate quadlet from podman(docker) command

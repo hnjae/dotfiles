@@ -60,7 +60,8 @@ btrfs balance cancel <path-to-mountpoints>
 # change label
 btrfs filesystem label <block-device-or-mountpoints> <new-label>
 
-# set nocow (RAID 볼륨에는 사용하지 말 것.)
+; RAID 볼륨에는 사용하지 말 것.
+# Disable copy-on-write for a directory
 chattr +C -R <dir>
 
 # increase partition
@@ -79,5 +80,6 @@ fd -H -t f \
   -e mpg -e mpeg -e vob -e ts -e m2ts -e mjpg \
   --exec chattr +m {}
 
-# disable compression on pre-compressed 분할 압축 파일 (.7z.001, .z.02 등)
+; 분할 압축 파일 (.7z.001, .z.02 등)
+# Disable compression on split archives
 fd -H '\.(7z|z)\.\d+$' --exec chattr +m {}

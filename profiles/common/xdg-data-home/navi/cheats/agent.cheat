@@ -9,10 +9,10 @@ devenv shell -- codex -a on-request --sandbox danger-full-access
 # run codex with devenv with readonly
 devenv shell -- codex --sandbox read-only
 
-# run codex with nix develop with danger-full-access
+# Run codex in nix develop with full access
 nix develop '.#default' --command codex -a on-request --sandbox danger-full-access
 
-# run codex with specific nix develop with danger-full-access
+# Run codex in repo-named devShell, full access
 nix develop ".#${PWD##*/}" --command codex -a on-request --sandbox danger-full-access
 
 # run codex with direnv (sandboxed)
@@ -30,7 +30,7 @@ codex --sandbox workspace-write -a on-request
 # run codex with devenv with with READONLY
 codex --sandbox read-only
 
-# run codex with devenv with with READONLY with spark
+# Run codex read-only with the spark model
 codex --sandbox read-only --model gpt-5.3-codex-spark
 
 # run opencode in YOLO Mode

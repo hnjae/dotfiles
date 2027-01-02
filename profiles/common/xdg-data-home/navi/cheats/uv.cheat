@@ -6,10 +6,11 @@ uv add <dependencies>
 # add dev dependencies
 uv add --dev <dependencies>
 
-# Update(sync) project's environment (pyproject.toml & uv.lock)
+; pyproject.toml & uv.lock
+# Sync the project environment
 uv sync
 
-# Sync with uv.lock (Install package described in uv.lock)
+# Sync exactly what uv.lock describes
 uv sync --frozen
 
 # Update uv.lock
@@ -19,7 +20,7 @@ uv lock
 uv run <toolname>
 
 ; uvx: alias of uv tool run
-# Run command/script/tool in separate environment
+# Run a tool in a separate environment
 uvx <toolname>
 
 # install package at `$HOME` level

@@ -1,7 +1,7 @@
 % rsync
 
 ; -s: --secluded-args avoids letteing the remote shell modify filenames
-# 정확히 동일하게 복사 붙여넣기
+# Copy files exactly, with all attributes
 rsync --info=progress2 -h -aHAXWEs --numeric-ids --no-inc-recursive -- <src> <dst>
 
 # MTP, Windows Filesystem

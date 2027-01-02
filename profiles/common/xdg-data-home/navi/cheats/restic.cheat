@@ -38,7 +38,8 @@ restic --repo <path> --insecure-no-password check --read-data
 restic --repo <path> --insecure-no-password repair packs <pack-id>
 restic --repo <path> --insecure-no-password repair snapshots
 
-# resolve when data packs are missing (dont use forget flag)
+; dont use forget flag
+# Repair a repo with missing data packs
 restic --repo <path> --insecure-no-password repair index
 restic --repo <path> --insecure-no-password repair snapshots
 

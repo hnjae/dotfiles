@@ -30,7 +30,8 @@ systemctl <opt_user> status
 # list queued jobs
 systemctl <opt_user> list-jobs
 
-# help (`[Unit]`의 `Documentation` 조회 )
+; `[Unit]`의 `Documentation` 조회
+# Open documentation of a unit
 systemctl <opt_user> help <systemd_unit>
 
 # cat unit

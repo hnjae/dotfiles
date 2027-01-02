@@ -1,9 +1,10 @@
 % ocrmypdf, img2pdf
 
-# loosy (use --output-type pdfa-3 만약 첨부파일이 있을때.)
+; use --output-type pdfa-3 만약 첨부파일이 있을때.
+# OCR a PDF with lossy compression
 ocrmypdf -l "eng+kor" -O 2 --pdfa-image-compression jpeg inupt.pdf out.pdf
 
-# force ocr + deskew + clean (when ocr) + rotate + loosy jpeg convert + aggressive optimize
+# Force OCR, deskew, clean and shrink a PDF
 ocrmypdf -l kor+eng --deskew --rotate-pages --clean --optimize 3 --force-ocr --pdfa-image-compression jpeg --jbig2-lossy input.pdf output.pdf
 
 # create pdf from images

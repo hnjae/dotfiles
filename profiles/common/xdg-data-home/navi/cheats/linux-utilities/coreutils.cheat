@@ -3,5 +3,5 @@
 # capture first few lines of a file/stdout
 head -n <count> <file>
 
-# reads from stdin and writes to stdout and files
+# Write stdin to both stdout and a file
 echo foo | tee <path>

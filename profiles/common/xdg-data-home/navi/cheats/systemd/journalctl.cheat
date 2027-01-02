@@ -3,7 +3,8 @@
 # print last boot systemd log (-b: --boot[=ID])
 journalctl -b -1
 
-# print last boot systemd log (only kernel)(-k: --dmesg)
+; -k: --dmesg
+# Show kernel log of the previous boot
 journalctl --b -1 -k
 
 # print (-x: --catalog; -u: --unit=)

@@ -2,7 +2,7 @@
 
 ; -g:--global
 
-# create `pnpm-lock.yaml` from another package manager's lockfile
+# Import a lockfile from npm or yarn
 pnpm import <lockfile>
 
 # npm ci
@@ -14,7 +14,7 @@ pnpm install
 # npm i <pkg>
 pnpm add <pkg>
 
-# pnpm remove from `package.json` and `node_modules`
+# Remove a package from the project
 pnpm remove <pkg>
 
 # pnpm prune
@@ -32,7 +32,8 @@ pnpm init
 # npx @eslint/config https://pnpm.io/cli/dlx
 pnpm dlx "<package>"
 
-# Create a project from a create-* or @foo/create-* starter kit. https://pnpm.io/cli/create
+; create-* or @foo/create-*; https://pnpm.io/cli/create
+# Create a project from a starter kit
 pnpm create <react-app> <project-name>
 
 # pnpm-workspace install
@@ -53,10 +54,10 @@ pnpm dlx <pkg>
 # install package at global ($HOME scope)
 pnpm add --global <pkg>
 
-# install package at global allowing build scipt ($HOME scope)
+# Install a global package with build scripts
 pnpm add --global --allow-build=<esbuild> some-cli
 
-# update packages to its latest at global scope ($HOME scope)
+# Update global packages to latest
 pnpm update --global --latest
 
 # debug dependency at global scope

@@ -1,6 +1,7 @@
 % tar, archive
 
-# extract tar archive (`tar` will auto-detect the compression type)
+; `tar` will auto-detect the compression type
+# Extract a tar archive
 tar -xv -f <archive>
 $ archive: fd "\.tar" --max-depth=1 --type f
 

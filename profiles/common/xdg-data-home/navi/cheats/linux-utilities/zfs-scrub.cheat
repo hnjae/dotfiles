@@ -17,14 +17,15 @@ sudo zpool scrub -p <pool>
 # Show scrubbing status
 sudo zpool status -v <pool>
 
-# Only scrub files with known data errors as reported by 'zpool status -v'
+; as reported by 'zpool status -v'
+# Scrub only files with known errors
 sudo zpool scrub -e <pool>
 
 # Wait until scrub ends
 zpool wait -t scrub -- <pool>
 
-# Scrub recent scrubbed/written data (start from date)
+# Scrub data written since a date
 zpool scrub -S <date> --  <pool>
 
-# Scrub old scrubbed/written data (until end of date)
+# Scrub data written until a date
 zpool scrub -E <date> --  <pool>

@@ -18,7 +18,8 @@ ffmpeg -i "<input>" -c copy -metadata "comment=<comment>" "<output>"
 # encode low-bitrate opus
 ffmpeg -i "<input>" -c:a libopus -vbr:a on -b:a 24k -compression_level:a 10 -application:a voip "<output>.opus"
 
-# encode high-bitrate opus (use 480k/672k for 6/8 channel)
+; use 480k/672k for 6/8 channel
+# Encode high-bitrate opus
 ffmpeg -i "<input>" -c:a libopus -vbr:a on -b:a 192k -compression_level:a 10 -application:a audio "<output>.opus"
 
 # encode flac

@@ -5,7 +5,7 @@
 # print info
 ptouch-print --info
 
-# print something (font 크기 자동으로 최대 크기로 선택)
+# Print a label at the largest font size
 ptouch-print --font "Sarasa Gothic K" -t "서랍 A"
 
 # print something

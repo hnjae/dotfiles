@@ -3,7 +3,7 @@
 # build default.nix
 nix-build
 
-# build default.nix using host machine (not using remote builds)
+# Build default.nix without remote builders
 nix-build --builders ""
 
 # build pkgs from nixpkgs

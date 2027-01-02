@@ -3,5 +3,6 @@
 # Use package in your shell
 nix shell 'nixpkgs#<package-name>'
 
-# Use specific package in your shell (or you can use `nix shell`)
+; or you can use `nix shell`
+# Open nix-shell with a package
 nix-shell -p <package-name>

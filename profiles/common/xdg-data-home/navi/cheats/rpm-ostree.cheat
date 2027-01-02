@@ -3,7 +3,7 @@
 # view layerd packages
 rpm-ostree status
 
-# To find out what image your system currently uses, run the following command:
+# Show the current system image
 sudo bootc status
 
 # upgrade image

@@ -3,7 +3,8 @@
 # Walk device attributes (includes parents)
 udevadm info --attribute-walk  <device>
 
-# query all device info (P: Path; N: Name (KERNEL), E: Environment, S: Symbolic Link)
+; P: Path; N: Name (KERNEL), E: Environment, S: Symbolic Link
+# Show all udev info of a device
 udevadm info --query=all --name="/dev/<device>"
 
 # query all device properties (Environment)

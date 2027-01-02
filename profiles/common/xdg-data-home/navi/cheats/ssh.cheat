@@ -1,6 +1,7 @@
 % ssh
 
-# run command (does not follows environments in /etc/profile)
+; does not follow environments in /etc/profile
+# Run a remote command
 ssh <dst> <command>
 
 # run command with TTY
@@ -9,5 +10,5 @@ ssh -t <dst> <command>
 # ssh tunnel
 ssh -L "<local_port>:<target_host>:<target_port>" <dst>
 
-# ssh tunnel remote device's localhost port to localhost
+# Forward a remote localhost port to here
 ssh -L <port-local>:localhost:<port-remote> <dst>

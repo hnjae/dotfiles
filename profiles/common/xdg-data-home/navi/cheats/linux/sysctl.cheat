@@ -6,5 +6,6 @@ sudo sysctl -a | bat
 # Apply settings from all sysctl config files
 sudo sysctl --system
 
-# change kernel state variable; e.g. sysctl -w kernel.sysrq=1
+; e.g. sysctl -w kernel.sysrq=1
+# Change a kernel parameter until reboot
 sysctl -w <section-tunable>=<value>

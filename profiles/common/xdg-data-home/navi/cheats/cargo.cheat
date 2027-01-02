@@ -9,7 +9,7 @@ cargo clippy
 # run lintter with pedantic category (clippy)
 cargo clippy -- -W clippy::pedantic
 
-# run lintter with restriction category (clippy)
+# Run clippy with restriction lints
 cargo clippy -- -W clippy::restriction
 
 # run lintter with nursery category (clippy)
@@ -18,5 +18,6 @@ cargo clippy -- -W clippy::nursery
 # Update dependency (Cargo.lock)
 cargo update
 
-# Upgrade dependency (Cargo.toml; requires cargo-edit)
+; requires cargo-edit
+# Upgrade dependencies in Cargo.toml
 cargo upgrade

@@ -1,6 +1,7 @@
 % nix, repl, flake
 
-# run nix repl (and run `:l <nixpkgs> to load nixpkgs)
+; run `:l <nixpkgs>` to load nixpkgs
+# Open nix repl
 nix repl
 
 # run nix repl with nixpkgs

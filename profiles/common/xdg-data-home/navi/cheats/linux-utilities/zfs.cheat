@@ -52,10 +52,11 @@ zpool import -d <block-device> -d <block-device> <poolname>
 # import a pool with altroot /mnt
 zpool import -R /mnt -- <poolname>
 
-# import a pool with altroot /mnt and readonly (YOU SHOULD LOAD-KEY AFTER IMPORTING THE POOL)
+; YOU SHOULD LOAD-KEY AFTER IMPORTING THE POOL
+# Import a pool read-only under /mnt
 zpool import -R /mnt -o readonly=on -- <poolname>
 
-# import a pool with different name (rename a pool)
+# Import a pool under a new name (rename)
 zpool import <poolname> <new-name>
 
 # import all pool
@@ -78,13 +79,13 @@ zfs set quota=none <dataset-name>
 # rename dataset
 zfs rename <old-dataset> <new-dataset>
 
-# 특정 옵션을 inherit 하게 -r 변경
+# Reset a property to inherited, recursively
 zfs inherit -rS <eg-atime> <pool>/<dataset>
 
 # Load zfs key
 zfs load-key -- <dataset>
 
-# keylocation을 prompt로 오버라이드해서 키 로드
+# Load a zfs key from the prompt
 zfs load-key -L prompt <dataset>
 
 # load all key
@@ -128,7 +129,8 @@ zfs create -b <blocksize> -V <size> <zpool>/<zvol-name>
 # [!] Attach a disk to a pool as a mirror
 sudo zpool attach <poolname> <diskName> <NewDiskPath>
 
-# diff (`-h`: Do not `\0ooo-` escape non-ASCII paths)
+; -h: Do not `\0ooo-` escape non-ASCII paths
+# Show changes between two snapshots
 zfs diff -h <oldsnapshot> <newsnapshot>
 
 # snapshot
@@ -147,7 +149,7 @@ sudo zpool remove <poolname> <block-device>
 # use l2arc as metadata cache
 sudo zpool set secondarycache=metadata tan
 
-# use l2arc as general cache (metadata and data)
+# Use L2ARC for data and metadata
 sudo zpool set secondarycache=all tan
 
 ; ;;;;;;;;;;;;;;;;;;
@@ -160,13 +162,14 @@ zpool iostat -v <poolname>
 zpool list -p <poolname>
 
 ; misc
-# Wait for all operations in the pool to complete (discard, replace, remove, resilver, scrub, trim, ...)
+; discard, replace, remove, resilver, scrub, trim, ...
+# Wait for all pool operations to finish
 zpool wait -- <poolname>
 
 ; ;;;;;;;;;;;;;;;;;;
 ; debug
 ; ;;;;;;;;;;;;;;;;;;
-# Print wait status every <interval> seconds with datetime
+# Show pool wait status at an interval
 zpool wait -T d -- <poolname> <interval>
 
 # iostate (refresh every 30 seconds)

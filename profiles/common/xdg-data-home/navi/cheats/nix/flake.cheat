@@ -15,7 +15,7 @@ nix flake show
 # list templates
 nix flake show templates
 
-# update individual inputs (you can repeat --update-input)
+# Update one flake input
 nix flake update <input>
 
 # update inputs

@@ -6,7 +6,8 @@ flatpak permissions desktop-used-apps
 # Remove default app
 flatpak permission-remove desktop-used-apps <mime>
 
-# Set default app (run with out ".desktop" in app name)
+; run with out ".desktop" in app name
+# Set the default app of a MIME type
 flatpak permission-set desktop-used-apps <mime> <fromapp> <defaultapp> 3 3
 
 # See current default apps

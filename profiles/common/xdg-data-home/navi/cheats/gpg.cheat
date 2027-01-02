@@ -6,5 +6,6 @@ gpg --list-secret-keys --keyid-format=long
 # [!] delete key
 gpg --delete-secret-key <email>
 
-# trust key (then type 'trust' and select the trust level)
+; then type 'trust' and select the trust level
+# Trust a key
 gpg --edit-key <key-id>

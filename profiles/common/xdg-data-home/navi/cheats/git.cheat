@@ -25,7 +25,7 @@ git add <path>
 # git add part (hunk) of file interactively
 git add --patch <path>
 
-# git rm only in stage area (not in working directory)
+# Unstage and untrack a file, keep it on disk
 git rm --cached <file>
 
 # git diff staged
@@ -43,7 +43,8 @@ git reset --hard upstream/main
 # show specific commit's specific file
 git show <commit>:<path>
 
-# git restore specific file from other commit (-s: --source)
+; -s: --source
+# Restore a file from another commit
 git restore -s <commit> -- <file>
 
 ;############################################################################
@@ -81,28 +82,32 @@ git merge -X <merge_side> <commit>
 # switch branch
 git switch <branch>
 
-# switch to orphan branch (branch with no commit)
+# Create an orphan branch with no commits
 git switch --orphan <branch-name>
 
-# switch to specific commit (== `git checkout <commit>`)
+; == `git checkout <commit>`
+# Switch to a commit (detached HEAD)
 git switch --detach <commit>
 
-# switch to specific tag (== `git checkout <tag>`)
+; == `git checkout <tag>`
+# Switch to a tag (detached HEAD)
 git switch --detach '<tag>'
 
-# make other branch to point commit (use `-f` to force) (or use `git reset --hard` on that branch)
+; use `-f` to move an existing branch, or `git reset --hard` on that branch
+# Create a branch at a commit
 git branch <branch> <commit>
 
 # delete branch
 git branch -d <branch>
 
-# move/rename branch (CANNOT RENAME REMOTE BRANCH)
+; CANNOT RENAME REMOTE BRANCH
+# Rename the current branch
 git branch -m <new-name>
 
-# Unset upstream branch (local branch 와 remote branch 의 연결을 끊음)
+# Unset the upstream branch
 git branch --unset-upstream
 
-# Set upstream branch (local branch 와 remote branch 의 연결을 설정)
+# Set the upstream branch
 git branch --set-upstream-to=origin/<branch-name>
 
 # make current branch to point specific commit
@@ -111,21 +116,21 @@ git reset <commit>
 # Make current branch up-to-date
 git rebase upstream/main
 
-# origin 의 어떤 source 만 fetch 하고 있는지 확인
+# Show which refs are fetched from origin
 git config --get remote.origin.fetch
 
-# origin 의 모든 것을 fetch 하도록 설정.
+# Fetch all branches from origin from now on
 git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
 
 ;#############################################################################
 ; rebase; cherry-pick
 ;############################################################################
-# NOTE: don't forget to set export NO_VERIFY=1 while rebase
+; NOTE: don't forget to set export NO_VERIFY=1 while rebase
 
 # cherry-pick other commit's changes to `HEAD`
 git cherry-pick <commit>
 
-# cherry-pick other commit's changes to `HEAD` but DO NOT commit (like restore all files in that commit)
+# Cherry-pick changes without committing
 git cherry-pick -n <commit>
 
 # git rebase
@@ -194,7 +199,7 @@ git clone --recurse-submodules --branch <branch-name> "git@<githubdotcom>:<owner
 # git-archive
 git archive --format=tar HEAD | zstd -12 -T0 -o HEAD.tar.zst
 
-# Display logs of a specific file (특정 파일의 로그를 출력)
+# Show the log of a file across renames
 git log --follow --format="%C(auto)%h %aI %s [%an]" -- <path>
 
 # [!] Delete untracked files and directories
@@ -203,16 +208,20 @@ git clean -d --force
 # [!] Discard all changes and untracked files
 git reset --hard && git clean --force -dx
 
-# fetch unshallow (`--depth` 옵션으로 clone 했을 경우, 전체 history 를 fetch)
+; `--depth` 옵션으로 clone 했을 경우
+# Fetch full history of a shallow clone
 git fetch --unshallow
 
-# fetch shallow-since (`--depth` 옵션으로 clone 했을 경우, 특정 시점 부터의 history 를 fetch)
+; `--depth` 옵션으로 clone 했을 경우
+# Fetch shallow clone history since a date
 git fetch --shallow-since="<2025-05-01>"
 
-# fetch specific commit (`--depth` 옵션으로 clone 했을 경우, 특정 시점 부터의 commit 부터 fetch)
+; `--depth` 옵션으로 clone 했을 경우
+# Fetch a commit into a shallow clone
 git fetch origin <commit-id>
 
-# Ignore local modification(updates) of file. --skip-worktree: 로컬에서 의도적으로 파일을 수정했다는 것을 명시합니다.
+; --skip-worktree: 로컬에서 의도적으로 파일을 수정했다는 것을 명시합니다.
+# Ignore local changes to a tracked file
 git update-index --skip-worktree <path>
 
 # Get superproject root working tree (toplevel)

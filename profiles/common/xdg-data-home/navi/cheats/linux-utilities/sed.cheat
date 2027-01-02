@@ -3,19 +3,19 @@
 ; sed is being used to replace character of output
 ; you can use any character as separator `/`, `|`, `@`, ...
 
-# To replace all occurrences of "day" with "night" and write to stdout:
+# Replace a string, print to stdout
 sed 's/day/night/g' <file>
 
-# To replace all occurrences of "day" with "night" within <file>:
+# Replace a string inside a file
 sed -i 's/day/night/g' <file>
 
-# To replace all occurrences of "day" with "night" on stdin:
+# Replace a string from stdin
 echo 'It is daytime' | sed 's/day/night/g'
 
 # To remove leading spaces:
 sed -i -r 's/^\s+//g' <file>
 
-# To remove empty lines and print results to stdout:
+# Print a file without empty lines
 sed '/^$/d' <file>
 
 # To replace newlines in multiple lines:

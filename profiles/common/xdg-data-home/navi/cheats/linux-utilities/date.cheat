@@ -3,10 +3,12 @@
 # print utc datetime
 date --utc -- '+%Y-%m-%dT%H:%M:%SZ'
 
-# print utc datetime (in ms); busybox 등에서는 %N 지원 안함
+; busybox 등에서는 %N 지원 안함
+# Print UTC datetime in milliseconds
 date --utc -- '+%Y-%m-%dT%H:%M:%S.%3NZ'
 
-# print utc datetime (in ns); busybox 등에서는 %N 지원 안함
+; busybox 등에서는 %N 지원 안함
+# Print UTC datetime in nanoseconds
 date --utc -- '+%Y-%m-%dT%H:%M:%S.%NZ'
 
 # print utc datetime in short-form
@@ -15,13 +17,16 @@ date --utc -- '+%Y%m%dT%H%M%SZ'
 # print datetime in local timezone (ISO-8601)
 date --iso-8601=seconds
 
-# print datetime in microseconds precision in local timezone (ISO-8601)
+; ISO-8601
+# Print local datetime in milliseconds
 date -- '+%Y-%m-%dT%H:%M:%S.%3N%:z'
 
-# print datetime in nanoseconds precision in local timezone (ISO-8601)
+; ISO-8601
+# Print local datetime in nanoseconds
 date --iso-8601=ns
 
-# print local datetime with alphabetic time zone abrv (e.g. KST) (NOT ISO-8601 compliant)
+; NOT ISO-8601 compliant
+# Print local datetime with zone name (KST)
 date -- '+%Y-%m-%dT%H:%M:%S.%3N%Z'
 
 # print current date
