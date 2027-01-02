@@ -1,9 +1,0 @@
-% traefik
-
-; 12 salt rounds; use `apacheHttpd` package
-# Create a basicauth password file (bcrypt)
-htpasswd -B -C 12 -c "<password_file>" <username>
-
-; use basicauth with https instead
-; # generate digestauth password (use `apacheHttpd` package)
-; htdigest -c <file> <realm> <username>
