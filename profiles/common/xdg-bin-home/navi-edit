@@ -7,8 +7,8 @@
 #
 # Usage: navi-edit [<sheet> | <search term>...]
 #
-# <sheet> is a file name without `.cheat`, in any folder (`zfs`), or a path
-# below the cheats directory (`nix/flake`). Any other argument searches the
+# <sheet> is a file name without `.cheat`, in any folder and in any case
+# (`zfs`, `mp4box`), or a path below the cheats directory (`nix/nix`). Any other argument searches the
 # contents of all sheets and opens the chosen line, which needs an editor that
 # accepts `+<line> <file>` (vi, nvim, nano, emacs).
 
@@ -34,7 +34,8 @@ fi
 if [[ $# -eq 1 ]]; then
     named=()
     while IFS= read -r -d '' file; do
-        [[ ${file##*/} == "$1.cheat" ]] && named+=("$file")
+        base="${file##*/}"
+        [[ ${base,,} == "${1,,}.cheat" ]] && named+=("$file")
     done < <(find "$cheats_dir/" -name '*.cheat' \( -type f -o -type l \) -print0)
 
     if ((${#named[@]} > 0)); then
